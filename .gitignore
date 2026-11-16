@@ -1,0 +1,13 @@
+# Secrets - wallet private keys and RPC keys live here, never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Ape / Vyper build output
+.build/
