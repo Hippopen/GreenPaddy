@@ -1,0 +1,177 @@
+# GreenPaddy interfaces (draft v0.3, 17/11/2026)
+
+Owner: Lê Thiên Đạt. Reviewers: Nguyễn Xuân Bảo (tests), Nguyễn Thanh Lộc (DApp).
+
+This file fixes the names everyone uses, so the test plan, the mock-ups and the code match.
+It can still change until the **interface freeze at the end of Week 4**. After that, announce every change in the group.
+
+---
+
+## 1. Conventions
+
+| Thing | Rule | Example |
+|---|---|---|
+| Amounts | 18 decimals, 1 token = 1 t CO2e | 25 credits = `25 * 10**18` |
+| Season code | `year * 10 + s`, s = 1 early (Winter–Spring), 2 mid (Summer–Autumn), 3 late (Autumn–Winter) | 2026 early = `20261` |
+| Field ID on-chain | Only `fieldHash = keccak256("<salt>:<fieldId>")`, computed off-chain by the admin with ONE registry salt | `0xa90f58fc…78c5` |
+| Field-season key | `keccak256(abi_encode(fieldHash, season))`, computed inside the contract | `0x812a393c…978f` |
+| Registered area | Hundredths of a hectare (`uint256`) | 5.25 ha = `525` |
+| Nonce | `bytes32`, unique per approval | `keccak256("approval-0001")` |
+
+---
+
+## 2. GreenPaddyCredit.vy (ERC-20 credit token)
+
+### Functions
+
+| Function | Who calls it | What it does |
+|---|---|---|
+| `setVerifier(verifier: address, allowed: bool)` | admin | Adds or revokes a trusted verifier key |
+| `registerField(fieldHash: bytes32, cooperative: address, registeredArea: uint256)` | admin | Registers a field once, linked to its cooperative |
+| `submitReport(fieldHash: bytes32, season: uint256, amount: uint256, evidenceHash: bytes32)` | the field's cooperative only | Records the claim publicly; no credits yet. Can be resubmitted (overwritten) until the field-season is credited |
+| `approveAndMint(fieldHash: bytes32, season: uint256, amount: uint256, evidenceHash: bytes32, nonce: bytes32, v: uint8, r: bytes32, s: bytes32)` | anyone (usually the DApp) | Checks the verifier's signature and that it matches the submitted report, then mints to `fieldCooperative[fieldHash]`, never to `msg.sender` |
+| `retire(amount: uint256, beneficiary: String[64])` | credit holder | Burns credits and records the retirement |
+| `transfer`, `approve`, `transferFrom`, `balanceOf`, `totalSupply` | anyone | Standard ERC-20 |
+
+### Checks in `submitReport`, in order
+
+1. The field is registered → `field not registered`
+2. `amount > 0` → `zero amount`
+3. `msg.sender == fieldCooperative[fieldHash]` → `not cooperative`
+4. The field-season is not credited yet → `already credited`
+5. `amount <= registeredArea * MAX_PER_HA` (cap: 6 t CO2e per ha per season, above the highest field-study value of about 5.2) → `over cap`
+
+Then: store `reportedAmount[key]` and `reportedEvidence[key]`, emit `ReportSubmitted`.
+
+### Checks in `approveAndMint`, in order
+
+1. The field is registered → `field not registered`
+2. `amount > 0` → `zero amount`
+3. `credited[fieldSeasonKey]` is False (one issuance per field-season) → `already credited`
+4. A report exists for this field-season → `no report`
+5. `amount <= reportedAmount[key]` and `evidenceHash == reportedEvidence[key]` → `report mismatch`
+6. `usedNonces[nonce]` is False (no replay) → `nonce used`
+7. The recovered signer is a trusted verifier → `bad signature`
+
+Then: set `credited[key] = True`, `usedNonces[nonce] = True`, mint, emit `CreditsMinted`. The cap does not need to be checked again: the minted amount can never exceed the report, and the report was capped.
+
+The checks run in exactly this order, and the first one that fails decides the revert message. Consequences for testing:
+
+- Replaying an approval that was already used fails at check 3 (`already credited`), before the nonce check.
+- To test check 6 (`nonce used`) on its own, submit a report for a different, not-yet-credited field-season, then sign an approval for it that reuses an old nonce.
+
+**Why a report must come first.** Every claim becomes public before anyone can approve it, rejected claims stay visible, and the verifier can never mint more than the cooperative publicly claimed or with different evidence. This turns `submitReport` into a real check against a verifier colluding with a cooperative, which the lecturer flagged as a risk.
+
+**Recipient rule (front-running).** Credits always go to the cooperative stored by `registerField`. Who submits the transaction does not matter, so copying a signed approval and submitting it first only pays the gas; the credits still reach the right cooperative. The recipient is bound through the signed `fieldSeasonKey` → `fieldHash` → registered cooperative.
+
+### Signed message (must match the Python side exactly)
+
+```
+msg_hash = keccak256(abi_encode(fieldSeasonKey, amount, evidenceHash, nonce, chain.id, self))
+#          types:        bytes32,       uint256, bytes32,      bytes32, uint256,  address
+prefixed = keccak256(concat(b"\x19Ethereum Signed Message:\n32", msg_hash))
+signer   = ecrecover(prefixed, v, r, s)
+```
+
+The Python reference is `approval_hash()` in `docs/week3/onchain_example.py`. Proving that Python and Vyper produce the same hash is the **first task of Phase 2**.
+
+### Storage
+
+| Name | Type | Purpose |
+|---|---|---|
+| `admin` | `address` | Registers fields and verifiers |
+| `isVerifier` | `HashMap[address, bool]` | Trusted verifier keys (revocable) |
+| `fieldCooperative` | `HashMap[bytes32, address]` | fieldHash → cooperative (zero = not registered) |
+| `registeredArea` | `HashMap[bytes32, uint256]` | fieldHash → area in 0.01 ha |
+| `credited` | `HashMap[bytes32, bool]` | fieldSeasonKey → already minted |
+| `reportedAmount` | `HashMap[bytes32, uint256]` | fieldSeasonKey → claimed amount (0 = no report) |
+| `reportedEvidence` | `HashMap[bytes32, bytes32]` | fieldSeasonKey → claimed evidence hash |
+| `usedNonces` | `HashMap[bytes32, bool]` | nonce → already used |
+| `balanceOf`, `totalSupply`, `allowance` | standard | ERC-20 |
+
+### Events
+
+| Event | Fields |
+|---|---|
+| `FieldRegistered` | fieldHash (indexed), cooperative (indexed), registeredArea |
+| `ReportSubmitted` | fieldSeasonKey (indexed), cooperative (indexed), amount, evidenceHash |
+| `CreditsMinted` | fieldSeasonKey (indexed), cooperative (indexed), amount, evidenceHash, verifier, nonce |
+| `CreditRetired` | buyer (indexed), amount, beneficiary |
+| `VerifierSet` | verifier (indexed), allowed |
+| `Transfer`, `Approval` | standard ERC-20 |
+
+### Revert messages (Bảo's tests check these)
+
+| Message | When |
+|---|---|
+| `not admin` | Non-admin calls `setVerifier` or `registerField` |
+| `field exists` | Registering a fieldHash that is already registered (also blocks the same field for a second cooperative) |
+| `field not registered` | Submitting or minting for an unknown field |
+| `zero amount` | Amount 0 in `submitReport`, `approveAndMint`, `retire`, `list` or `buy` |
+| `not cooperative` | `submitReport` called by anyone other than the field's cooperative |
+| `already credited` | Second mint, or a new report, for a field-season that is already credited |
+| `no report` | Minting a field-season that has no submitted report |
+| `report mismatch` | Approved amount above the reported amount, or a different evidence hash |
+| `nonce used` | Replaying an approval |
+| `bad signature` | Signer is not a trusted verifier, or any signed value was changed |
+| `over cap` | Reported amount above the area cap |
+| `insufficient balance` | Retiring or transferring more than you hold |
+| `insufficient allowance` | `transferFrom` above the approved amount, including `list()` without `approve` first |
+
+---
+
+## 3. Marketplace.vy
+
+**Constructor:** `__init__(credit: address, payment: address)`. Both token addresses are passed in at deployment, so tests can plug in a mock or malicious payment token (for the reentrancy test).
+
+**Escrow:** `list()` pulls the credits from the seller with `transferFrom` (the seller must call `approve` on the credit token first) and the marketplace holds them until they are sold or the listing is cancelled. While listed, the seller cannot transfer or retire those credits.
+
+| Function | Who calls it | What it does |
+|---|---|---|
+| `list(amount: uint256, price: uint256) -> uint256` | credit holder | Moves credits into escrow; returns `listingId`. `price` is TestUSD per credit (18 decimals) |
+| `cancel(listingId: uint256)` | seller | Returns unsold credits |
+| `buy(listingId: uint256, amount: uint256)` | buyer | One atomic step: TestUSD to seller, credits to buyer. `@nonreentrant` |
+
+Events: `Listed(listingId, seller, amount, price)`, `Sold(listingId, buyer, amount, paid)`, `Cancelled(listingId)`.
+
+Reverts: `not seller`, `not enough listed`, `zero amount`, `payment failed`.
+
+**Which message a test should expect:**
+
+- Buying without enough TestUSD, or without approving TestUSD: the token itself reverts first, so tests expect TestUSD's `insufficient balance` or `insufficient allowance`, not `payment failed`.
+- `payment failed` only appears with a non-standard token that returns False instead of reverting. Test it with a mock token.
+- `list()` without approving the credits first: the credit token reverts with `insufficient allowance`.
+- Reentrancy: the message from `@nonreentrant` depends on the Vyper version, so the reentrancy test only checks that the call reverts and that balances and the listing are unchanged, not the exact message.
+
+## 4. TestUSD.vy
+
+Standard ERC-20 with 18 decimals, plus `mint(to: address, amount: uint256)` (admin only) to hand out test money. Uses the same messages as the credit token: `insufficient balance`, `insufficient allowance`.
+
+---
+
+## 5. Off-chain files
+
+### risk_scores.csv (from Nhi, read by the verifier screen)
+
+| Column | Type | Meaning |
+|---|---|---|
+| `report_id` | text | Same ID as in field_reports.csv |
+| `risk_score` | float | Higher = more unusual |
+| `flag` | 0/1 | 1 = verifier should check closely |
+| `flag_rule`, `flag_registry`, `flag_ai` | 0/1 | Which check raised the flag (optional) |
+
+---
+
+## 6. Open questions (answer by Wed 18/11)
+
+- **Lộc:** do the screens need anything that is not listed here (for example a function to list my fields)?
+- **Bảo:** are the revert messages enough for every test in the attack plan?
+- **Everyone:** is `MAX_PER_HA = 6` t CO2e a sensible cap?
+
+---
+
+## Changelog
+
+- **v0.3 (17/11):** second review by Bảo. Added `insufficient allowance`; amount 0 is rejected everywhere (`zero amount`); only the field's cooperative can submit a report (`not cooperative`); minting now requires a matching report (`no report`, `report mismatch`), and the cap moved to `submitReport`; clarified which message tests expect for payment errors and reentrancy.
+- **v0.2 (17/11):** answers to Bảo's questions. Credits always go to the registered cooperative, never `msg.sender` (front-running). Check order and its effect on the replay and nonce tests. Marketplace constructor takes both token addresses; listing moves credits into escrow.
+- **v0.1 (17/11):** first draft.
