@@ -1,0 +1,21 @@
+<header><b>GreenPaddy</b><nav><span>Cooperative</span><span class="on">Verifier</span><span>Buyer</span></nav><div>Verifier 0x7099...79C8</div></header>
+<link rel="stylesheet" href="styles.css">
+<div class="wrap">
+ <div class="card full"><h3>Report queue (from risk_scores.csv)</h3>
+  <table><tr><th>Report</th><th>Cooperative</th><th>Season</th><th>Claim (t)</th><th>AI risk</th><th>Flag raised by</th></tr>
+  <tr class="sel"><td>R-0012</td><td>Coop An Giang</td><td>20261</td><td>25</td><td><span class="b low">low 0.12</span></td><td>none</td></tr>
+  <tr><td>R-0017</td><td>Coop Can Tho</td><td>20261</td><td>48</td><td><span class="b high">high 0.91</span></td><td>rule, ai</td></tr>
+  <tr><td>R-0021</td><td>Coop Dong Thap</td><td>20261</td><td>30</td><td><span class="b med">medium 0.55</span></td><td>registry</td></tr></table></div>
+ <div class="card"><h3>Details: R-0012</h3>
+  <div class="kv"><span>Field</span><span><code>0xa90f...78c5</code> (5.25 ha)</span>
+  <span>Claim vs formula</span><span>25 t claimed, 22 t by formula</span>
+  <span>Rainfall</span><span>310 mm in season</span>
+  <span>Water logs</span><span>14 entries</span>
+  <span>Evidence hash</span><span><code>0x7be2...c40d</code></span></div></div>
+ <div class="card"><h3>Decision</h3>
+  <div><span class="btn">Approve and sign</span><span class="btn red">Reject</span></div>
+  <div><code>sign message, then approveAndMint()</code></div>
+  <div class="ok">Approved. Transaction hash 0x5d2a...e913 - event CreditsMinted</div>
+  <div class="ok" style="border-color:#c62828;background:#fff">Reject: report R-0021 marked <span class="b high">rejected</span> (DApp only)</div>
+  <div class="err">Error example: already credited</div></div>
+</div>
