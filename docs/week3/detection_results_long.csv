@@ -1,0 +1,29 @@
+fraud_type,detector,precision,recall,f1,n_eval,n_positive
+inflated_claim,Isolation Forest,0.2222222222222222,0.6666666666666666,0.3333333333333333,962,12
+inflated_claim,Rule,0.7272727272727273,0.6666666666666666,0.6956521739130435,962,12
+inflated_claim,Registry checks,0.0,0.0,0.0,962,12
+inflated_claim,Combined,0.16363636363636364,0.75,0.26865671641791045,962,12
+phantom_awd,Isolation Forest,0.15151515151515152,0.7142857142857143,0.25,957,7
+phantom_awd,Rule,0.0,0.0,0.0,957,7
+phantom_awd,Registry checks,0.0,0.0,0.0,957,7
+phantom_awd,Combined,0.09803921568627451,0.7142857142857143,0.1724137931034483,957,7
+duplicate_evidence,Isolation Forest,0.0,0.0,0.0,956,6
+duplicate_evidence,Rule,0.0,0.0,0.0,956,6
+duplicate_evidence,Registry checks,0.2727272727272727,1.0,0.42857142857142855,956,6
+duplicate_evidence,Combined,0.11538461538461539,1.0,0.20689655172413793,956,6
+inflated_area,Isolation Forest,0.15151515151515152,0.7142857142857143,0.25,957,7
+inflated_area,Rule,0.0,0.0,0.0,957,7
+inflated_area,Registry checks,0.30434782608695654,1.0,0.4666666666666667,957,7
+inflated_area,Combined,0.1320754716981132,1.0,0.23333333333333334,957,7
+slight_inflation,Isolation Forest,0.0,0.0,0.0,959,9
+slight_inflation,Rule,0.0,0.0,0.0,959,9
+slight_inflation,Registry checks,0.0,0.0,0.0,959,9
+slight_inflation,Combined,0.0,0.0,0.0,959,9
+duplicate_field,Isolation Forest,0.0,0.0,0.0,959,9
+duplicate_field,Rule,0.0,0.0,0.0,959,9
+duplicate_field,Registry checks,0.36,1.0,0.5294117647058824,959,9
+duplicate_field,Combined,0.16363636363636364,1.0,0.28125,959,9
+All fraud,Isolation Forest,0.391304347826087,0.36,0.375,1000,50
+All fraud,Rule,0.7272727272727273,0.16,0.26229508196721313,1000,50
+All fraud,Registry checks,0.5789473684210527,0.44,0.5,1000,50
+All fraud,Combined,0.43902439024390244,0.72,0.5454545454545454,1000,50

@@ -1,0 +1,29 @@
+{
+  "seed": 42,
+  "split": {
+    "train": 3000,
+    "validation": 1000,
+    "test": 1000
+  },
+  "train_fraud_rate": 0.05,
+  "validation_fraud_rate": 0.05,
+  "test_fraud_rate": 0.05,
+  "numeric_features": [
+    "reported_area_ha",
+    "area_ratio",
+    "days",
+    "drain_events",
+    "season_rain_mm",
+    "log_entries",
+    "logs_per_day",
+    "claim_per_ha",
+    "claim_vs_formula"
+  ],
+  "categorical_features": [
+    "season"
+  ],
+  "best_contamination": 0.05,
+  "validation_best_f1": 0.36363636363636365,
+  "manual_review_share": 0.082,
+  "note": "Isolation Forest fit uses X_train only; labels are used only for validation tuning and final test scoring."
+}
