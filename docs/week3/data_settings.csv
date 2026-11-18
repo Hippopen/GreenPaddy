@@ -1,0 +1,34 @@
+Parameter,Value,Reason / note
+Cooperatives,50,Enough organisational diversity while keeping a small cross-silo-style registry.
+Fields per cooperative,20,"50 x 20 = 1,000 persistent registered fields."
+Registered fields,"1,000",Fixed field identity and registered area across seasons.
+Sites,8,"Long Xuyen, Rach Gia, Cao Lanh, Can Tho, Soc Trang, Vi Thanh, Tra Vinh, Tan An."
+Years,2019-2025,Matches the available project rainfall window.
+Seasons,early / mid / late,Mapped to Winter-Spring / Summer-Autumn / Autumn-Winter.
+Season-years per field,5 distinct combinations,"Produces exactly 5,000 base reports without honest field-season duplicates."
+Reports,"5,000",Target size in Week 3 plan.
+Registered area distribution,"Lognormal, median about 5 ha; clipped 0.5-25 ha",Actual median in generated registry: 5.00 ha.
+Honest reported area,Equal to registered area,Makes area inflation a registry-verifiable inconsistency rather than random measurement noise.
+Water regime mix,75% multiple drainage / 25% single drainage,Project assumption representing AWD-heavy mitigation reports.
+Season length,Uniform integer 90-110 days,Typical simulation window; same range as v1.
+Field variability,Lognormal multiplicative noise sigma=0.15,Represents field-to-field variability.
+Reporting noise,Normal multiplicative noise sigma=0.05,Small reporting/measurement noise around the simulated true reduction.
+Rain factor,"clip(1 - (season_rain_mm - 400)/1500, 0.6, 1.0)",Project modelling assumption: wet seasons reduce achievable drying.
+Rainfall source,Open-Meteo ERA5 cache,Current run uses ERA5 for 8/8 sites; synthetic rainfall is fallback only if cache/API data are unavailable.
+CH4 GWP100,28,Project uses IPCC AR5 100-year GWP.
+South Tier-2 EF,early 1.95; mid 1.83; late 2.20 kg CH4/ha/day,Vietnam-specific national factors used by the project.
+Water scaling factors,flooded 1.00; single drainage 0.71; multiple drainage 0.55,IPCC 2019 Refinement water-regime factors.
+Fraud rate,5%,"250 fraud reports out of 5,000."
+Fraud mix,"6 types, balanced",42 each for inflated_claim / phantom_awd / duplicate_evidence / inflated_area; 41 each for slight_inflation / duplicate_field.
+inflated_claim,claim_per_ha x 1.6-3.0,Deliberately easy case for the >1.5x formula rule.
+phantom_awd,Wet-season weighted; ideal AWD-like claim; logs reduced to 20-50%,Contextual fraud intended to need anomaly features rather than a single formula threshold.
+duplicate_evidence,Reuse another report evidence_hash,Deterministic registry/hash check.
+inflated_area,reported_area_ha x 1.3-2.0 of registered area,Total claim rises through area while per-ha claim remains plausible.
+slight_inflation,claim_per_ha x 1.10-1.20,Intentionally stays below the 1.5x rule threshold.
+duplicate_field,Different coop claims an already-reported field in same season-year,Detected by field-season registry consistency.
+AI features,"reported_area_ha, area_ratio, days, drain_events, season_rain_mm, log_entries, logs_per_day, claim_per_ha, claim_vs_formula, season","No labels, IDs, hashes, coop_id or field_id are used for Isolation Forest training."
+Split,60% train / 20% validation / 20% test,Stratified by is_fraud with fixed seed; final numbers are test-only.
+Split counts,3000 / 1000 / 1000,Train / validation / test.
+Random seed,42,Reproducibility.
+Isolation Forest contamination candidates,"0.01, 0.02, 0.03, 0.05, 0.08, 0.10",Selected by validation F1 only.
+Selected contamination,0.05,Best validation F1 = 0.364.
