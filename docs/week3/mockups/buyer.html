@@ -1,0 +1,23 @@
+<header><b>GreenPaddy</b><nav><span>Cooperative</span><span>Verifier</span><span class="on">Buyer</span></nav><div>Buyer 0x3C44...93BC</div></header>
+<link rel="stylesheet" href="styles.css">
+<div class="wrap">
+ <div class="card full"><h3>My balances</h3>
+  <div class="stat"><div><b>40</b>Credits (balanceOf)</div><div><b>1,200</b>TestUSD</div><div><b>10</b>Credits retired so far</div></div></div>
+ <div class="card full"><h3>Marketplace listings</h3>
+  <table><tr><th>Listing</th><th>Cooperative</th><th>Available</th><th>Price (TestUSD)</th><th>Buy amount</th><th></th></tr>
+  <tr><td>#1</td><td>Coop An Giang</td><td>10</td><td>12.0</td><td><div class="in sm">5</div></td><td><span class="btn" style="margin:0">Buy</span></td></tr>
+  <tr><td>#2</td><td>Coop Can Tho</td><td>25</td><td>11.5</td><td><div class="in sm">10</div></td><td><span class="btn" style="margin:0">Buy</span></td></tr></table>
+  <code>approve() on TestUSD, then buy()</code>
+  <div class="ok">Bought 5 from listing #1. Credit balance 35 to 40 - event Sold, paid 60 TestUSD</div>
+  <div class="err">Error example: not enough listed</div></div>
+ <div class="card"><h3>Retire credits</h3>
+  <label>Amount</label><div class="in">10</div>
+  <label>Beneficiary (max 64 characters)</label><div class="in">ACME Foods Ltd - 2026 footprint</div>
+  <div><span class="btn alt">Retire</span> <code>retire()</code></div>
+  <div class="ok">Retired 10 credits. Transaction hash 0x9ab4...17ce - event CreditRetired</div>
+  <div class="err">Error example: insufficient balance</div></div>
+ <div class="card"><h3>My retirements</h3>
+  <table><tr><th>Amount</th><th>Beneficiary</th><th>Tx hash</th></tr>
+  <tr><td>10</td><td>ACME Foods Ltd - 2026 footprint</td><td><code>0x9ab4...17ce</code></td></tr>
+  <tr><td>5</td><td>Green Lab Hanoi</td><td><code>0x1f60...b2d8</code></td></tr></table></div>
+</div>
