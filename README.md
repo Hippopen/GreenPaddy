@@ -4,7 +4,7 @@
 
 IS355 Blockchain Technology, final project. Group A2 (Carbon Credit), Level 3, Track A (with AI/ML).
 
-> Status (16/11/2026): proposal reviewed, Week 3 sprint in progress. Next deadline: **Friday 20/11/2026**, Week 3 progress report.
+> Status (19/11/2026): Week 3 deliverables in review. Next deadline: **Friday 20/11/2026**, Week 3 progress report.
 
 ---
 
@@ -169,7 +169,7 @@ The three *new* types answer the lecturer's comment that fraud must be harder th
 - **The AI never mints anything.** It only points the human verifier at reports worth checking.
 - **Optional (Phase 2):** an XGBoost regressor that predicts each field's expected reduction.
 
-Expected honest story: registry checks catch duplicates and inflated area, the rule catches big inflation, and the AI is most useful for phantom AWD and slight inflation. Each check covers what the others miss.
+Week 3 results per fraud type are in `docs/week3/` (Nhi's Week 3 report). One honest finding: **no detector catches `slight_inflation`** (recall 0 for all four), because a 10–20% overstatement stays within normal field-to-field variation. Catching it would need independent evidence such as satellite or sensor data, so we report it as a limitation.
 
 ---
 
@@ -297,25 +297,28 @@ greenpaddy/
 ├── contracts/     Vyper contracts (credit token, marketplace, TestUSD)
 ├── tests/         pytest suite, including attack tests
 ├── scripts/       deployment scripts (Ape)
-├── Data/          generate_reports.py, data/field_reports.csv, data/rainfall_cache.csv
+├── Data/          generate_reports.py, field_reports.csv, rainfall_cache.csv
 ├── dapp/          Streamlit app and dashboard
 └── docs/          reports, week 3 material, interfaces.md
 ```
 
 **Generate the dataset (Anaconda Prompt):**
 
+Run everything from the **repo root**, not from inside `Data/`:
+
 ```bash
 conda create -n greenpaddy python=3.11 -y
 conda activate greenpaddy
-conda install pandas numpy requests -y
-cd /d "path\to\greenpaddy\Data"
-python generate_reports.py
+conda install pandas numpy requests scikit-learn -y
+cd /d "path\to\GreenPaddy"
+python Data/generate_reports.py
+python scripts/evaluate_detectors.py
 ```
 
-- Output: `data/field_reports.csv`
-- The first run downloads real rainfall and saves it to `data/rainfall_cache.csv`; later runs reuse it.
-- Same seed (42) + same cache = exactly the same dataset for everyone.
-- Use `--offline` without internet, `--refresh-rain` to re-download rainfall.
+- The generator writes `Data/field_reports.csv` and reuses the real rainfall in `Data/rainfall_cache.csv`.
+- Same seed (42) + same rainfall cache = a byte-identical dataset for everyone.
+- `evaluate_detectors.py` reads `Data/field_reports.csv` and produces the detection results per fraud type.
+- For all options: `python Data/generate_reports.py --help`.
 
 Setup steps for the contracts and the DApp will be added here in Phase 2–3.
 
@@ -338,7 +341,7 @@ We state these openly in the report:
 - **Not certified credits.** Field-level estimates like ours do not meet Verra or Gold Standard requirements. GreenPaddy credits are a demonstration.
 - **Testnet only.** Vietnam does not expect rice credit sales before 2027–28.
 - **Single verifier key.** A central trust point; 2-of-3 signatures are future work.
-- **The AI cannot catch everything.** A careful cheater with realistic numbers can pass; independent data such as satellite images would be needed.
+- **The AI cannot catch everything.** A careful cheater with realistic numbers can pass: in our tests, slight over-claiming of 10–20% was caught by none of the checks. Independent data such as satellite images would be needed.
 
 ---
 
