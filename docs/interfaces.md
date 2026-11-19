@@ -1,4 +1,4 @@
-# GreenPaddy interfaces (draft v0.3, 17/11/2026)
+# GreenPaddy interfaces (draft v0.4, 18/11/2026)
 
 Owner: Lê Thiên Đạt. Reviewers: Nguyễn Xuân Bảo (tests), Nguyễn Thanh Lộc (DApp).
 
@@ -13,8 +13,10 @@ It can still change until the **interface freeze at the end of Week 4**. After t
 |---|---|---|
 | Amounts | 18 decimals, 1 token = 1 t CO2e | 25 credits = `25 * 10**18` |
 | Season code | `year * 10 + s`, s = 1 early (Winter–Spring), 2 mid (Summer–Autumn), 3 late (Autumn–Winter) | 2026 early = `20261` |
-| Field ID on-chain | Only `fieldHash = keccak256("<salt>:<fieldId>")`, computed off-chain by the admin with ONE registry salt | `0xa90f58fc…78c5` |
-| Field-season key | `keccak256(abi_encode(fieldHash, season))`, computed inside the contract | `0x812a393c…978f` |
+| Field ID (off-chain) | Identifies the physical plot independently of the cooperative: cadastral map sheet + parcel number. Never a cooperative prefix such as C07-F12 | `commune01/sheet12/parcel457` |
+| Field ID on-chain | Only `fieldHash = keccak256("<salt>:<fieldId>")`, computed off-chain by the admin with ONE registry salt | `0x0de6383f…c7c5` |
+| Registry salt | One secret for the whole registry, read from `.env` (`GREENPADDY_SALT`), which git ignores. Never committed | — |
+| Field-season key | `keccak256(abi_encode(fieldHash, season))`, computed inside the contract | `0x8ecd1793…915d` |
 | Registered area | Hundredths of a hectare (`uint256`) | 5.25 ha = `525` |
 | Nonce | `bytes32`, unique per approval | `keccak256("approval-0001")` |
 
@@ -172,6 +174,7 @@ Standard ERC-20 with 18 decimals, plus `mint(to: address, amount: uint256)` (adm
 
 ## Changelog
 
+- **v0.4 (18/11):** field IDs must be cooperative-independent (cadastral plot IDs), otherwise one shared salt does not stop the same plot being registered twice; the real salt lives in `.env`; example values updated.
 - **v0.3 (17/11):** second review by Bảo. Added `insufficient allowance`; amount 0 is rejected everywhere (`zero amount`); only the field's cooperative can submit a report (`not cooperative`); minting now requires a matching report (`no report`, `report mismatch`), and the cap moved to `submitReport`; clarified which message tests expect for payment errors and reentrancy.
 - **v0.2 (17/11):** answers to Bảo's questions. Credits always go to the registered cooperative, never `msg.sender` (front-running). Check order and its effect on the replay and nonce tests. Marketplace constructor takes both token addresses; listing moves credits into escrow.
 - **v0.1 (17/11):** first draft.
