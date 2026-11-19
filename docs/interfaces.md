@@ -1,4 +1,4 @@
-# GreenPaddy interfaces (draft v0.4, 18/11/2026)
+# GreenPaddy interfaces (draft v0.5, 19/11/2026)
 
 Owner: Lê Thiên Đạt. Reviewers: Nguyễn Xuân Bảo (tests), Nguyễn Thanh Lộc (DApp).
 
@@ -147,7 +147,7 @@ Reverts: `not seller`, `not enough listed`, `zero amount`, `payment failed`.
 
 ## 4. TestUSD.vy
 
-Standard ERC-20 with 18 decimals, plus `mint(to: address, amount: uint256)` (admin only) to hand out test money. Uses the same messages as the credit token: `insufficient balance`, `insufficient allowance`.
+Standard ERC-20 with 18 decimals, plus `mint(to: address, amount: uint256)` (admin only) to hand out test money. Uses the same messages as the credit token: `insufficient balance`, `insufficient allowance`, and `not admin` when anyone other than the admin calls `mint`.
 
 ---
 
@@ -164,16 +164,19 @@ Standard ERC-20 with 18 decimals, plus `mint(to: address, amount: uint256)` (adm
 
 ---
 
-## 6. Open questions (answer by Wed 18/11)
+## 6. Decisions (closed 19/11)
 
-- **Lộc:** do the screens need anything that is not listed here (for example a function to list my fields)?
-- **Bảo:** are the revert messages enough for every test in the attack plan?
-- **Everyone:** is `MAX_PER_HA = 6` t CO2e a sensible cap?
+- **DApp screens (Lộc):** every function and event name used in the mock-ups is still valid in this version. No new contract function is needed for Week 3: the list of a cooperative's fields is read off-chain from `FieldRegistered` events.
+- **Revert messages (Bảo):** every message in the attack test plan exists here. Row E2 (TestUSD `mint` by a non-admin) now expects `not admin`.
+- **Cap (everyone):** keep `MAX_PER_HA` = 6 t CO2e per ha per season. In the v2 dataset the highest honest claim is 4.20 t CO2e per ha, so the cap never blocks an honest report.
+
+If either decision is wrong, reply in the group; the interface stays open until the end of Week 4.
 
 ---
 
 ## Changelog
 
+- **v0.5 (19/11):** TestUSD `mint` by a non-admin reverts `not admin` (test E2); open questions closed (section 6).
 - **v0.4 (18/11):** field IDs must be cooperative-independent (cadastral plot IDs), otherwise one shared salt does not stop the same plot being registered twice; the real salt lives in `.env`; example values updated.
 - **v0.3 (17/11):** second review by Bảo. Added `insufficient allowance`; amount 0 is rejected everywhere (`zero amount`); only the field's cooperative can submit a report (`not cooperative`); minting now requires a matching report (`no report`, `report mismatch`), and the cap moved to `submitReport`; clarified which message tests expect for payment errors and reentrancy.
 - **v0.2 (17/11):** answers to Bảo's questions. Credits always go to the registered cooperative, never `msg.sender` (front-running). Check order and its effect on the replay and nonce tests. Marketplace constructor takes both token addresses; listing moves credits into escrow.
