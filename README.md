@@ -1,1 +1,377 @@
 # GreenPaddy
+
+**Blockchain-based carbon credits for low-emission rice in the Mekong Delta, with AI-assisted verification.**
+
+IS355 Blockchain Technology, final project. Group A2 (Carbon Credit), Level 3, Track A (with AI/ML).
+
+> Status (16/11/2026): proposal reviewed, Week 3 sprint in progress. Next deadline: **Friday 20/11/2026**, Week 3 progress report.
+
+---
+
+## Contents
+
+1. [The project in one minute](#1-the-project-in-one-minute)
+2. [Key ideas explained](#2-key-ideas-explained)
+3. [How the system works](#3-how-the-system-works)
+4. [What we build](#4-what-we-build)
+5. [The data](#5-the-data)
+6. [The AI check](#6-the-ai-check)
+7. [The smart contracts](#7-the-smart-contracts)
+8. [Research questions](#8-research-questions)
+9. [Scope](#9-scope)
+10. [Plan and timeline](#10-plan-and-timeline)
+11. [Team and roles](#11-team-and-roles)
+12. [Lecturer feedback and our response](#12-lecturer-feedback-and-our-response)
+13. [Repository and how to run](#13-repository-and-how-to-run)
+14. [Limitations](#14-limitations)
+15. [Main sources](#15-main-sources)
+16. [FAQ](#16-faq)
+
+---
+
+## 1. The project in one minute
+
+**The problem.** Flooded rice fields release methane, a gas that heats the planet much more than CO2. In Vietnam, rice produces about 60% of agricultural greenhouse gas emissions. Farmers can cut methane by about a third by draining their fields a few times per season (called AWD), but they earn nothing extra for the effort, so few do it. Carbon credits could pay them, but credits are easy to count twice or resell after they have been used.
+
+**Our solution.** GreenPaddy turns each tonne of avoided pollution into a digital carbon credit that companies can buy:
+
+1. A rice cooperative reports how much methane its fields avoided.
+2. An AI flags reports that look suspicious.
+3. A human verifier checks the report and signs an approval.
+4. A smart contract creates (mints) the credits, but only once per field per season.
+5. A company buys the credits and the farmers get paid.
+6. When the company uses the credits, they are destroyed (burned), so nobody can sell them again.
+
+**In one sentence:** GreenPaddy pays Mekong Delta farmers for the methane they don't emit, and every tonne is screened by AI, signed by a verifier, counted once on-chain, and burned when used.
+
+---
+
+## 2. Key ideas explained
+
+| Term | Plain meaning |
+|---|---|
+| **Methane (CH4)** | A greenhouse gas made by bacteria in flooded rice fields |
+| **AWD** | Alternate wetting and drying: draining the field a few times per season to cut methane |
+| **Carbon credit** | A certificate proving 1 tonne of CO2-equivalent was avoided. Vietnamese: *tín chỉ carbon* (not *tín dụng*) |
+| **Retire** | Using a credit to offset your own pollution. The credit is cancelled forever |
+| **MRV** | Measurement, Reporting and Verification: proving the reduction really happened |
+| **Blockchain** | A shared record book kept by many computers; past entries cannot be secretly changed |
+| **Smart contract** | A program on the blockchain that enforces the rules automatically |
+| **Token (ERC-20)** | A standard digital unit. In GreenPaddy, 1 token = 1 tonne CO2e |
+| **Mint / burn** | Create tokens / destroy tokens |
+| **Digital signature (ECDSA)** | Proof that a message came from a specific private key. How the verifier approves a report |
+| **Hash** | A unique fingerprint of data. Change one letter and the fingerprint changes |
+| **Testnet (Sepolia)** | A practice copy of Ethereum with free test money |
+| **Gas** | The small fee every blockchain transaction costs |
+| **Isolation Forest** | An AI method that spots unusual data points |
+
+**An analogy:** think of concert tickets. Each field-season is one seat, so only one ticket can ever be printed for it. The verifier is the box office, checking the seat is real before printing. The AI is the security guard spotting fake-looking requests. Retiring a credit is tearing the ticket at the door.
+
+---
+
+## 3. How the system works
+
+```mermaid
+flowchart TD
+    F[Cooperative] -->|report + evidence hash| A[AI check<br/>Isolation Forest]
+    A -->|risk score| V[Verifier<br/>signs approval]
+    V -->|signed approval| C[GreenPaddyCredit.vy<br/>Sepolia]
+    C -->|mint tokens, once per field-season| F
+    F -->|list credits| K[Marketplace.vy]
+    B[Buyer company] -->|pay TestUSD| K
+    K -->|credits| B
+    B -->|retire = burn| C
+    C -->|event logs| D[Streamlit DApp + dashboard]
+```
+
+**One season, step by step:**
+
+1. The admin registers a field (as a salted hash, never names or coordinates).
+2. The cooperative drains its fields during the season (about 100 days).
+3. It uploads evidence (water-level logs, photos) and submits a report with the evidence hash.
+4. The AI scores the report. Normal reports pass quietly; odd ones get flagged.
+5. The verifier reviews the report and the risk score, then signs an approval.
+6. The contract checks the signature and that this field-season was never credited, then mints the tokens.
+7. The cooperative lists its credits on the marketplace.
+8. A company buys them with TestUSD; money goes to the cooperative, credits to the buyer, in one transaction.
+9. The company retires the credits: tokens are burned and a public `CreditRetired` record stays forever.
+
+Only the smart contracts run on-chain. The AI and the evidence files stay off-chain, because running AI or storing photos on a blockchain would be far too expensive.
+
+---
+
+## 4. What we build
+
+The course requires 5 components. Here is how GreenPaddy covers each one:
+
+| Required component | GreenPaddy |
+|---|---|
+| **Blockchain** | Vyper contracts on the Ethereum Sepolia testnet; ERC-20 credit token; TestUSD test stablecoin |
+| **Smart contract** | Signed minting, one issuance per field-season, retirement by burning, fixed-price marketplace |
+| **Data and analytics** | Dashboard built from on-chain event logs; RQ1 income range |
+| **AI / ML** | Isolation Forest fraud screening compared with a rule and registry checks (RQ2) |
+| **DApp** | Streamlit app with screens for cooperatives, verifiers and buyers |
+
+**Tech stack:** Python 3.10+, Vyper 0.4.3, Ape Framework, web3.py, pandas, scikit-learn, pytest, Streamlit, Sepolia, a local test chain (Anvil).
+
+---
+
+## 5. The data
+
+Real field-level reports and fraud cases are not public, so we **simulate** them from official methods and real weather. The report must always say the data is simulated.
+
+**How a credit amount is calculated (Equation 1):**
+
+```
+ΔE = EF × (1 − SFw) × t × GWP / 1000
+```
+
+| Symbol | Meaning | Value | Source |
+|---|---|---|---|
+| ΔE | Avoided emissions per hectare per season | tonnes CO2e | result |
+| EF | Daily methane under continuous flooding | 1.95 / 1.83 / 2.20 kg CH4/ha/day (early / mid / late season, South) | Nguyen et al. (2026), Vietnam's national Tier 2 factors |
+| SFw | Water-regime scaling factor | 1.00 flooded, 0.71 single drainage, 0.55 multiple drainage | IPCC 2019 Refinement, Eq. 5.1 |
+| t | Season length | about 100 days | RiceAtlas, Nguyen et al. |
+| GWP | Global warming potential of methane | 28 | IPCC AR5 |
+
+Result: about **2.3–2.8 t CO2e per hectare per season**. A Mekong field study measured about 4.8–5.2, so our estimates are **conservative** (we under-credit rather than over-credit).
+
+**Real data used:** daily rainfall (ERA5 reanalysis, via the free Open-Meteo API) for 8 Mekong Delta sites, 2019–2025. Heavy rain makes drainage harder, so honest fields achieve smaller reductions in wet seasons.
+
+**Fraud types (labelled, about 5% of reports):**
+
+| Fraud type | What the cheater does | What reveals it |
+|---|---|---|
+| `inflated_claim` | Claims 1.6–3× the real reduction | Claim far above the formula |
+| `phantom_awd` | Field stayed flooded, but claims full drainage | Few water logs; wet season |
+| `duplicate_evidence` | Reuses another report's evidence files | Same evidence hash |
+| `inflated_area` *(new)* | Reports a bigger area than registered | Reported area > registered area |
+| `slight_inflation` *(new)* | Claims only 10–20% too much | Hard: stays under the rule threshold |
+| `duplicate_field` *(new)* | Two cooperatives claim the same field in one season | Same field-season key |
+
+The three *new* types answer the lecturer's comment that fraud must be harder than "numbers above the formula".
+
+**Data structure (generator v2, Week 3):** cooperatives → fields (each with a registered area) → one report per field per season, about 5,000 reports. Every setting is listed in the data settings table.
+
+---
+
+## 6. The AI check
+
+- **Model:** Isolation Forest (unsupervised). It never sees the fraud labels while learning; labels are only used to score it.
+- **Split:** 60% train, 20% validation, 20% test. The `contamination` setting is chosen on the validation set; final numbers come from the test set only.
+- **Features:** area, season length, drainage events, season rainfall, water-log entries, claim per hectare, claim vs formula, area ratio, logs per day. Never the label, fraud type, report ID or evidence hash.
+- **Compared detectors:**
+  1. Isolation Forest
+  2. Rule: flag any claim above 1.5× the formula
+  3. Registry checks: duplicate evidence hash, duplicate field-season, area above registered
+  4. All combined
+- **Measured per fraud type:** precision, recall and F1, plus the share of reports a verifier must check by hand.
+- **The AI never mints anything.** It only points the human verifier at reports worth checking.
+- **Optional (Phase 2):** an XGBoost regressor that predicts each field's expected reduction.
+
+Expected honest story: registry checks catch duplicates and inflated area, the rule catches big inflation, and the AI is most useful for phantom AWD and slight inflation. Each check covers what the others miss.
+
+---
+
+## 7. The smart contracts
+
+**On-chain data:**
+
+| Item | Type | Purpose |
+|---|---|---|
+| `fieldSeasonKey` | bytes32 | Unique key for one field in one season |
+| `amount` | uint256 | Credits minted (1 token = 1 t CO2e, 18 decimals) |
+| `evidenceHash` | bytes32 | Fingerprint of the evidence files |
+| `verifier` | address | Who approved (recovered with `ecrecover`) |
+| `usedNonces` | HashMap[bytes32, bool] | Each approval can be used once (no replay) |
+| `credited` | HashMap[bytes32, bool] | Each field-season can be minted once |
+| `CreditRetired` | event (buyer, amount, beneficiary) | Permanent public proof of retirement |
+
+**Privacy (salted hash):** `fieldHash = keccak256(salt + ":" + fieldId)` and `fieldSeasonKey = keccak256(abi_encode(fieldHash, season))`. The salt is **one secret for the whole registry**, stored in `.env` and never committed. The field ID must identify the physical plot independently of the cooperative (cadastral map sheet + parcel number). With a per-cooperative salt, or IDs carrying a cooperative prefix, the same plot could be registered twice and slip through.
+
+**What the verifier signs:** fieldSeasonKey, amount, evidenceHash, nonce, chain ID and contract address together. Changing any of them invalidates the signature.
+
+**Attacks our tests must prove are blocked:** double issuance, replayed signature, signature reused on another chain or contract, fake verifier, tampered amount, same field claimed by two cooperatives, resale after retirement, reentrancy in the marketplace, buying without funds.
+
+**Known trust point:** there is a single verifier key, which could collude with a cooperative. Today's mitigations: AI flags, public approval events, key revocation. A 2-of-3 verifier signature scheme is future work.
+
+---
+
+## 8. Research questions
+
+| RQ | Question | How we answer it |
+|---|---|---|
+| **RQ1** | How many credits and how much income can one hectare earn per season? | Credit range (2.3–2.8 vs 4.8–5.2 t) × at least 2 sourced credit prices |
+| **RQ2** | Does the AI catch false claims that a simple rule misses, and how many reports still need a human? | Precision, recall, F1 per fraud type; manual-review share; sensitivity runs |
+| **RQ3** | What does each blockchain action cost, and do tests prove cheating is blocked? | Gas per mint, sale and retirement on Sepolia; attack tests |
+
+---
+
+## 9. Scope
+
+| We will build | We will not build |
+|---|---|
+| Credit token: signed minting, one issuance per field-season, transfer, retirement | Real field measurements or satellite checks |
+| Fixed-price marketplace with TestUSD | Certification under Verra, Gold Standard or a national registry |
+| Simulated dataset with 6 fraud types and real rainfall | Real money or mainnet deployment |
+| Isolation Forest vs rule vs registry checks | 2-of-3 verifier signatures (future work) |
+| Streamlit DApp and dashboard | Credit price forecasting |
+| pytest suite and Sepolia deployment | A professional audit or a mobile app |
+
+---
+
+## 10. Plan and timeline
+
+Dates after 20/11 are **estimates** (one deadline every Friday) until the course schedule is confirmed.
+
+| Phase | When | Goal | Main deliverables | Targets |
+|---|---|---|---|---|
+| **0. Proposal** | Weeks 1–2 | Topic and proposal | Proposal, registration, dataset v1 | Done |
+| **1. Week 3 sprint** | 16–20/11/2026 | Answer the lecturer's feedback | Week 3 report, generator v2, AI results per fraud type, on-chain table, test plan, mock-ups | T1–T5 |
+| **2. Build** | Weeks 4–6, to ~11/12 | Every part works on a local chain | Contracts + tests, final model, DApp v1, dashboard v1 | T6, T7 |
+| **3. Integrate and test** | Weeks 7–8, to ~25/12 | Full flow on Sepolia; final RQ results | Deployed contracts, demo flow, RQ1–RQ3 results | T8–T11 |
+| **4. Report and demo** | Weeks 9–10, to ~08/01/2027 | Submit and defend | Code, report PDF, slides, demo video, README | T12 |
+
+**Targets:**
+
+| ID | Target | Deadline |
+|---|---|---|
+| T1 | Week 3 progress report submitted | 20/11/2026 |
+| T2 | Harder, realistic dataset (6 fraud types, settings table) | 18/11/2026 |
+| T3 | Honest AI evaluation (split, per-type results) | 18/11/2026 |
+| T4 | On-chain design fixed | 18/11/2026 |
+| T5 | Fair, agreed roles | 16/11/2026 |
+| T6 | Contracts work on a local chain | ~11/12/2026 |
+| T7 | DApp v1 works locally | ~11/12/2026 |
+| T8 | Full flow on Sepolia | ~25/12/2026 |
+| T9 | RQ1 answered | ~25/12/2026 |
+| T10 | RQ2 answered | ~25/12/2026 |
+| T11 | RQ3 answered | ~25/12/2026 |
+| T12 | Final deliverables submitted | ~08/01/2027 |
+
+The full task list (49 tasks with IDs, deadlines, hours and owners) is in `GreenPaddy_Project_Plan.xlsx`.
+
+---
+
+## 11. Team and roles
+
+| Member | Role | Focus |
+|---|---|---|
+| Lê Thiên Đạt (leader) | Role 1: blockchain lead | Credit contract, coordination, integration, final submission |
+| Nguyễn Xuân Bảo | Role 2: marketplace, testing, deployment | Marketplace + TestUSD, all tests, Sepolia, RQ3 |
+| Nguyễn Thanh Lộc | Role 3: DApp developer | Streamlit screens, wallet connection, demo video |
+| Nguyễn Thị Quỳnh Nhi | Role 4: data and AI | Generator, Isolation Forest, RQ1 and RQ2 |
+| Huỳnh Lê Đức Phú | Role 5: research, dashboard, report editor | Related work, dashboard, report assembly, slides |
+
+Each role is about 36–40 hours over the project and includes coding work. Each member has a role brief and a Week 3 work plan (Word files).
+
+**Reviewer pairs this week:** Bảo reviews Đạt, Đạt reviews Bảo and Phú, Phú reviews Lộc, Lộc reviews Nhi.
+
+**Team rules:** update your task status weekly; say so the same day if you're blocked for more than a day; every task needs a reviewer before it counts as done; never commit private keys or `.env`.
+
+---
+
+## 12. Lecturer feedback and our response
+
+The lecturer praised the Vietnamese context, the clear formula and calibration check, the contract design, the baselines and the role split.
+
+| Comment | Priority | Our response | Tasks |
+|---|---|---|---|
+| Data and fraud are self-made; add harder fraud types; report per type | High | 3 new fraud types; results per fraud type | W3-03, W3-04, W3-07 |
+| State data parameters; train/validation/test split | High | Settings table; 60/20/20 split; contamination on validation | W3-05, W3-06 |
+| RQ1 as a range with a credit price | Medium | Income table with sourced prices | W3-15, I-07 |
+| Single verifier key is a trust point | Medium | Risk paragraph; 2-of-3 as future work | W3-11 |
+| Field IDs could identify farmers | Medium | Salted hash with one registry salt | W3-09, B-01 |
+| Add a peer-reviewed dMRV or fraud paper | Week 3 | Lovell (2019), ISPRS IJGI | W3-14 |
+| AI vs rule per fraud type + manual-review share | Week 3 | Results table | W3-07, I-05 |
+| On-chain data table | Week 3 | Table with all 6 items | W3-08 |
+
+---
+
+## 13. Repository and how to run
+
+**Planned folders:**
+
+```
+greenpaddy/
+├── contracts/     Vyper contracts (credit token, marketplace, TestUSD)
+├── tests/         pytest suite, including attack tests
+├── scripts/       deployment scripts (Ape)
+├── Data/          generate_reports.py, data/field_reports.csv, data/rainfall_cache.csv
+├── dapp/          Streamlit app and dashboard
+└── docs/          reports, week 3 material, interfaces.md
+```
+
+**Generate the dataset (Anaconda Prompt):**
+
+```bash
+conda create -n greenpaddy python=3.11 -y
+conda activate greenpaddy
+conda install pandas numpy requests -y
+cd /d "path\to\greenpaddy\Data"
+python generate_reports.py
+```
+
+- Output: `data/field_reports.csv`
+- The first run downloads real rainfall and saves it to `data/rainfall_cache.csv`; later runs reuse it.
+- Same seed (42) + same cache = exactly the same dataset for everyone.
+- Use `--offline` without internet, `--refresh-rain` to re-download rainfall.
+
+Setup steps for the contracts and the DApp will be added here in Phase 2–3.
+
+**Project documents:**
+
+| File | What it is |
+|---|---|
+| `GreenPaddy_IS355_Proposal_DRAFT.docx` | The reviewed proposal |
+| `GreenPaddy_Project_Plan.xlsx` | Targets, timeline, 49 tasks, owners, workload |
+| `GreenPaddy_Role1–5_*.docx` | Role briefs |
+| `GreenPaddy_Week3_<name>.docx` | Each member's Week 3 work plan |
+
+---
+
+## 14. Limitations
+
+We state these openly in the report:
+
+- **Simulated data.** It shows the system and method work under realistic conditions; it does not measure real fraud rates or real-farm accuracy.
+- **Not certified credits.** Field-level estimates like ours do not meet Verra or Gold Standard requirements. GreenPaddy credits are a demonstration.
+- **Testnet only.** Vietnam does not expect rice credit sales before 2027–28.
+- **Single verifier key.** A central trust point; 2-of-3 signatures are future work.
+- **The AI cannot catch everything.** A careful cheater with realistic numbers can pass; independent data such as satellite images would be needed.
+
+---
+
+## 15. Main sources
+
+- C. Nguyen et al., "Quantifying methane emissions from rice cultivation in Vietnam: A site-level evaluation of IPCC Tier 1–3 approaches for inventory design," *Environmental Challenges*, vol. 23, 101524, 2026. doi:10.1016/j.envc.2026.101524
+- A. Sipthorpe et al., "Blockchain solutions for carbon markets are nearing maturity," *One Earth*, vol. 5, no. 7, pp. 779–791, 2022. doi:10.1016/j.oneear.2022.06.004
+- R. J. Lovell, "Identifying Alternative Wetting and Drying (AWD) Adoption in the Vietnamese Mekong River Delta: A Change Detection Approach," *ISPRS Int. J. Geo-Inf.*, vol. 8, no. 7, 312, 2019. doi:10.3390/ijgi8070312
+- N. Atzei, M. Bartoletti and T. Cimoli, "A survey of attacks on Ethereum smart contracts (SoK)," POST 2017, LNCS 10204, pp. 164–186.
+- F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation forest," IEEE ICDM 2008, pp. 413–422.
+- IPCC, *2019 Refinement to the 2006 IPCC Guidelines*, Vol. 4, Ch. 5 (Section 5.5, rice cultivation).
+- Verra, "Verra addresses crypto instruments and tokens," 2022 (the Toucan lesson: retired credits must not live on as tokens).
+
+The full IEEE reference list (24 sources) is in the proposal.
+
+---
+
+## 16. FAQ
+
+**Why do we need a blockchain? Couldn't a database do this?**
+A database would work, but everyone (farmers, verifiers, buyers, a future exchange) would have to trust whoever runs it. The blockchain makes every credit public and makes double counting and resale after use impossible, without a single trusted operator.
+
+**Is the data real?**
+The rainfall is real. The field reports are simulated from Vietnam's official emission factors and the IPCC method, because real reports are not public. Our honest claims fall inside published real-world ranges.
+
+**What exactly does the AI do?**
+It gives each report a risk score so the verifier knows which ones to check closely. It never creates or blocks credits on its own.
+
+**Who buys the credits, and what do they get?**
+A company that wants to offset its pollution. After retiring the credits it gets no tokens back, but a permanent public record it can show in its sustainability report.
+
+**What happens to the farmer?**
+The cooperative receives the payment when its credits are sold. That is the incentive to drain fields and cut methane.
+
+**Can these credits be sold today?**
+No. This is a research prototype on a testnet. Vietnam expects rice credit sales from 2027–28 at the earliest.
