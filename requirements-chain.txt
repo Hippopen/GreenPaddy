@@ -1,0 +1,17 @@
+# Environment 2: Vyper contracts, Ape tests, gas runs and Sepolia scripts.
+# Python 3.12.3 in WSL Ubuntu 24.04 (Ape does not build natively on Windows:
+# eth-ape 0.8.55 pins numpy<2 and needs a C compiler for safe-pysha3).
+#   python3 -m venv ~/gp-chain && ~/gp-chain/bin/pip install -r requirements-chain.txt
+#   curl -L https://foundry.paradigm.xyz | bash && foundryup      # anvil (not a pip package)
+# Exact versions from versions.txt (25/11/2026).
+eth-ape==0.8.55
+ape-vyper==0.8.13
+ape-foundry==0.8.14
+vyper==0.4.3
+web3==7.16.0
+eth-account==0.13.7
+eth-abi==5.2.0
+eth-utils==5.3.1
+hypothesis==6.170.17
+pytest==8.4.2
+python-dotenv==1.2.4

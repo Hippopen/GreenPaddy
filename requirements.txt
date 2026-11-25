@@ -1,0 +1,11 @@
+# Environment 1: data generation, AI screening and report scripts.
+# Python 3.13.2 on Windows (.venv). Exact versions from versions.txt (25/11/2026).
+#   python -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt
+# Contracts and tests use a separate environment: see requirements-chain.txt.
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+scipy==1.18.1
+matplotlib==3.11.2
+requests==2.34.2
+python-docx==1.2.0
