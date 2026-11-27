@@ -55,6 +55,8 @@ def main():
     ap.add_argument("--data", default="Data/field_reports.csv")
     ap.add_argument("--out-dir", default="docs/week3")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--risk-out", default="",
+                    help="optional CSV with risk score and flags for every report (what the verifier sees)")
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
 
@@ -133,6 +135,20 @@ def main():
     rule_test = rule_full[test_idx].astype(int)
     registry_test = registry_full[test_idx].astype(int)
     combined_test = ((ai_test == 1) | (rule_test == 1) | (registry_test == 1)).astype(int)
+
+    if args.risk_out:
+        # risk = -score_samples: higher is more anomalous; flag_ai is risk > -offset_ (same as predict == -1)
+        X_all = pre.transform(df)
+        risk = -final_model.score_samples(X_all)
+        flag_ai = (final_model.predict(X_all) == -1).astype(int)
+        risk_df = pd.DataFrame({
+            "report_id": df["report_id"], "split": split,
+            "risk": risk.round(4), "risk_threshold": round(float(-final_model.offset_), 4),
+            "flag_ai": flag_ai, "flag_rule": rule_full.astype(int), "flag_registry": registry_full.astype(int),
+        })
+        risk_df["flag"] = risk_df[["flag_ai", "flag_rule", "flag_registry"]].max(axis=1)
+        os.makedirs(os.path.dirname(args.risk_out) or ".", exist_ok=True)
+        risk_df.to_csv(args.risk_out, index=False)
 
     detectors = {
         "Isolation Forest": ai_test,
