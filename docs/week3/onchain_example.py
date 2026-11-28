@@ -29,6 +29,19 @@ BUYER = Account.from_key(keccak(text="greenpaddy demo buyer"))
 SEASONS = {"early": 1, "mid": 2, "late": 3}
 
 
+def canonical_field_id(raw):
+    """One canonical form for every field ID before hashing (interfaces v0.7, section 1).
+
+    "<commune code>/<map sheet>/<parcel>": spaces trimmed, lowercase, the 5-digit commune
+    code kept as written, map sheet and parcel numbers without leading zeros.
+    """
+    parts = [p.strip() for p in raw.strip().lower().split("/")]
+    if len(parts) != 3 or not all(p.isdigit() for p in parts) or len(parts[0]) != 5:
+        raise ValueError(f"not a cadastral field ID: {raw!r}")
+    commune, sheet, parcel = parts
+    return f"{commune}/{int(sheet)}/{int(parcel)}"
+
+
 def field_hash(field_id, salt=REGISTRY_SALT):
     """Computed off-chain by the admin. Only this hash ever goes on-chain."""
     return keccak(text=f"{salt}:{field_id}")
@@ -65,7 +78,7 @@ def short(b):
 
 
 if __name__ == "__main__":
-    PLOT = "commune01/sheet12/parcel457"     # cadastral-style ID, independent of the cooperative
+    PLOT = canonical_field_id(" 99999/012/0457 ")   # fictional commune code; -> "99999/12/457"
     fh = field_hash(PLOT)
     code = season_code(2026, "early")
     key = field_season_key(fh, code)
@@ -73,7 +86,11 @@ if __name__ == "__main__":
     amount = 25 * 10**18                     # 25 credits = 25 t CO2e, 18 decimals
     nonce = keccak(text="approval-0001")
 
-    print("1. Values in the on-chain table")
+    print("0. Canonical field ID")
+    print(f"   ' 99999/012/0457 ' -> {PLOT}")
+    print(f"   same hash for both spellings: {field_hash(canonical_field_id('99999/12/457')) == fh}")
+
+    print("\n1. Values in the on-chain table")
     print(f"   fieldHash       {short(fh)}")
     print(f"   season code     {code}")
     print(f"   fieldSeasonKey  {short(key)}")

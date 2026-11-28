@@ -1,4 +1,4 @@
-# GreenPaddy interfaces (draft v0.6, 28/11/2026)
+# GreenPaddy interfaces (draft v0.7, 28/11/2026)
 
 Owner: Lê Thiên Đạt. Reviewers: Nguyễn Xuân Bảo (tests), Nguyễn Thanh Lộc (DApp).
 
@@ -13,11 +13,11 @@ It can still change until the **interface freeze at the end of Week 4 (Fri 04/12
 |---|---|---|
 | Amounts | 18 decimals, 1 token = 1 t CO2e | 25 credits = `25 * 10**18` |
 | Season code | `year * 10 + s`, s = 1 early (Winter–Spring), 2 mid (Summer–Autumn), 3 late (Autumn–Winter) | 2026 early = `20261` |
-| Field ID (off-chain) | Identifies the physical plot independently of the cooperative: cadastral map sheet + parcel number. Never a cooperative prefix such as C07-F12 | `commune01/sheet12/parcel457` |
-| Canonical field ID | Before hashing, every field ID goes through one Python function `canonical_field_id()`: trim spaces, lowercase, format `<commune code>/<map sheet>/<parcel>`, numbers without leading zeros. Used by every script that hashes a field | `" 30292/012/0457 "` → `30292/12/457` |
-| Field ID on-chain | Only `fieldHash = keccak256("<salt>:<fieldId>")`, computed off-chain by the admin with ONE registry salt | `0x0de6383f…c7c5` |
+| Field ID (off-chain) | Identifies the physical plot independently of the cooperative: cadastral map sheet + parcel number. Never a cooperative prefix such as C07-F12 | `99999/12/457` (fictional commune code) |
+| Canonical field ID | Before hashing, every field ID goes through `canonical_field_id()` (in `docs/week3/onchain_example.py`, later moved to the admin script): trim spaces, lowercase, format `<commune code>/<map sheet>/<parcel>`; the 5-digit commune code is kept as written, map sheet and parcel lose leading zeros. Used by every script that hashes a field | `" 99999/012/0457 "` → `99999/12/457` |
+| Field ID on-chain | Only `fieldHash = keccak256("<salt>:<fieldId>")`, computed off-chain by the admin with ONE registry salt | `0x691e8cc2…ce21` (demo salt) |
 | Registry salt | One secret for the whole registry, read from `.env` (`GREENPADDY_SALT`), which git ignores. Never committed | — |
-| Field-season key | `keccak256(abi_encode(fieldHash, season))`, computed inside the contract | `0x8ecd1793…915d` |
+| Field-season key | `keccak256(abi_encode(fieldHash, season))`, computed inside the contract | `0xe01164b1…38e3` (2026 early season) |
 | Registered area | Hundredths of a hectare (`uint256`) | 5.25 ha = `525` |
 | Nonce | `bytes32`, unique per approval | `keccak256("approval-0001")` |
 
@@ -144,7 +144,7 @@ The Python reference is `approval_hash()` in `docs/week3/onchain_example.py`. Pr
 | `cancel(listingId: uint256)` | seller | Returns unsold credits |
 | `buy(listingId: uint256, amount: uint256)` | buyer | One atomic step: TestUSD to seller, credits to buyer. `@nonreentrant` |
 | `listings(listingId) -> (seller, amount, price)` | anyone (view) | Public getter; `amount` is what is still for sale |
-| `nextListingId() -> uint256` | anyone (view) | Public getter; the DApp loops from 0 to nextListingId − 1 |
+| `nextListingId() -> uint256` | anyone (view) | Public getter. Listing IDs **start at 1** (0 means “no listing”); the DApp loops from 1 to nextListingId − 1 |
 
 **Price and rounding.** `price` is TestUSD base units per whole credit (10¹⁸ credit units). The buyer pays `cost = (amount * price + 10**18 - 1) // 10**18`, rounded **up**, so the seller never loses a fraction.
 
@@ -202,6 +202,7 @@ If either decision is wrong, reply in the group; the interface stays open until 
 
 ## Changelog
 
+- **v0.7 (28/11):** example field ID changed to the canonical form `99999/12/457` and example hashes recomputed; `canonical_field_id()` added to `onchain_example.py`; listing IDs start at 1.
 - **v0.6 (28/11):** answers to Bảo's questions H1–H7: listing getters, rounding up in `buy`, standard `Transfer`/`Approval` events, `transferAdmin`, on-chain evidence reuse check (`evidence used`, now check 6 of 8), `zero area`, canonical field ID.
 - **v0.5 (19/11):** TestUSD `mint` by a non-admin reverts `not admin` (test E2); open questions closed (section 6).
 - **v0.4 (18/11):** field IDs must be cooperative-independent (cadastral plot IDs), otherwise one shared salt does not stop the same plot being registered twice; the real salt lives in `.env`; example values updated.
