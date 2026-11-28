@@ -137,16 +137,19 @@ def main():
     combined_test = ((ai_test == 1) | (rule_test == 1) | (registry_test == 1)).astype(int)
 
     if args.risk_out:
-        # risk = -score_samples: higher is more anomalous; flag_ai is risk > -offset_ (same as predict == -1)
+        # Columns follow docs/interfaces.md section 5 (read by the verifier screen), then two extras.
+        # risk_score = -score_samples: higher is more unusual; flag_ai is risk_score > -offset_
+        # (same as predict == -1).
         X_all = pre.transform(df)
-        risk = -final_model.score_samples(X_all)
         flag_ai = (final_model.predict(X_all) == -1).astype(int)
+        flag_rule, flag_registry = rule_full.astype(int), registry_full.astype(int)
         risk_df = pd.DataFrame({
-            "report_id": df["report_id"], "split": split,
-            "risk": risk.round(4), "risk_threshold": round(float(-final_model.offset_), 4),
-            "flag_ai": flag_ai, "flag_rule": rule_full.astype(int), "flag_registry": registry_full.astype(int),
+            "report_id": df["report_id"],
+            "risk_score": (-final_model.score_samples(X_all)).round(4),
+            "flag": flag_ai | flag_rule | flag_registry,
+            "flag_rule": flag_rule, "flag_registry": flag_registry, "flag_ai": flag_ai,
+            "split": split, "risk_threshold": round(float(-final_model.offset_), 4),
         })
-        risk_df["flag"] = risk_df[["flag_ai", "flag_rule", "flag_registry"]].max(axis=1)
         os.makedirs(os.path.dirname(args.risk_out) or ".", exist_ok=True)
         risk_df.to_csv(args.risk_out, index=False)
 

@@ -414,7 +414,7 @@ card("Step 3 · Screening: Isolation Forest + rule + registry (off-chain)", [
                    "    m = IsolationForest(300 trees, contamination=c, seed).fit(X_train)\n"
                    "    f1[c] = F1(y_val, m.predict(X_val) == -1)     # labels: validation only\n"
                    "c_best = argmax f1 (ties: higher recall, then smaller c); refit\n"
-                   "risk = -m.score_samples(X); flag_ai = risk > -m.offset_\n"
+                   "risk_score = -m.score_samples(X); flag_ai = risk_score > -m.offset_\n"
                    "flag_rule = claim_vs_formula > threshold          # 1.5 (Week 3)\n"
                    "flag_registry = dup(evidence_hash) | dup(field, season, year)\n"
                    "                | reported_area > registered_area\n"
@@ -423,10 +423,11 @@ card("Step 3 · Screening: Isolation Forest + rule + registry (off-chain)", [
                    f"{', '.join(str(c) for c in C_PICKS)}); random_state = model seed; rule threshold 1.5 (tuned "
                    f"alternative: {TH}, Section C); duplicates flag both reports of a pair."),
     ("Libraries / tools", "scikit-learn 1.9.1 (`IsolationForest`, `precision_recall_fscore_support`), pandas 3.1.1, numpy 2.5.5."),
-    ("Output", f"`docs/week4/risk_scores.csv` (5,000 rows: report_id, split, risk, risk_threshold, flag_ai, flag_rule, "
-               f"flag_registry, flag) and the per-type tables. Example: `{rx.report_id}, {rx.split}, risk {rx.risk:.3f}, "
-               f"threshold {rx.risk_threshold:.3f}, flag_ai {rx.flag_ai}, flag_rule {rx.flag_rule}, flag_registry "
-               f"{rx.flag_registry}, flag {rx.flag}` (the report used in Bảo's card T4-08)."),
+    ("Output", f"`docs/week4/risk_scores.csv` in the interfaces v0.5 §5 format (5,000 rows: report_id, risk_score, "
+               f"flag, flag_rule, flag_registry, flag_ai, plus split and risk_threshold) and the per-type tables. "
+               f"Example: `{rx.report_id}, risk_score {rx.risk_score:.3f}, flag {rx.flag}, flag_rule {rx.flag_rule}, "
+               f"flag_registry {rx.flag_registry}, flag_ai {rx.flag_ai}, {rx.split}, threshold {rx.risk_threshold:.3f}` "
+               f"(the report used in Bảo's card T4-08)."),
     ("Runs", "Off-chain: `python scripts/evaluate_detectors.py --data Data/data/field_reports.csv --risk-out "
              "docs/week4/risk_scores.csv`; repeated over seeds by `scripts/pilot_seeds.py`."),
     ("Correctness check", "`fit` receives X_train only (no y). The Isolation Forest flags ≈ c of the test set "
