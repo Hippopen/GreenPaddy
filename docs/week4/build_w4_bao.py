@@ -474,7 +474,8 @@ t4("T4-08 · Colluding verifier and cooperative",
    "1) Submit report. 2) Submit approval. 3) Look up the report's flags.",
    "Mint succeeds (64.866 credits to A): no on-chain check can stop it. Off-chain (pilot, 25/11/2026, "
    "scripts/evaluate_detectors.py settings: seed 42, contamination 0.05, Isolation Forest trained on the train split): "
-   "risk score 0.624 against a flag threshold of 0.544 (99.94th percentile of 5 000 reports), flag_ai = 1, flag_rule = 1.",
+   "risk score 0.624 (99.9th percentile of 5 000 reports) against a flag threshold of 0.544 (94.9th percentile: "
+   "256 of 5 000 reports score above it), flag_ai = 1, flag_rule = 1.",
    "Pass if the mint succeeds and the risk score and flags are written into the test log next to the transaction hash.",
    "test_colluding_verifier_under_cap (Anvil). **Limit:** 8 of the 37 under-cap inflated_claim reports and 38 of the 41 "
    "slight_inflation reports are flagged by no detector (same pilot); with a colluding verifier these are minted and "
