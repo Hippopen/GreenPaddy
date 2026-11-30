@@ -1,0 +1,748 @@
+{
+  "pilot_run": "2026-11-27 11:20 UTC",
+  "setting": {
+    "data": "Data/data/field_reports.csv",
+    "split_seed": 42,
+    "model_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "split": [
+      3000,
+      1000,
+      1000
+    ],
+    "features": [
+      "reported_area_ha",
+      "area_ratio",
+      "days",
+      "drain_events",
+      "season_rain_mm",
+      "log_entries",
+      "logs_per_day",
+      "claim_per_ha",
+      "claim_vs_formula",
+      "season_early",
+      "season_late",
+      "season_mid"
+    ],
+    "contamination_grid": [
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.08,
+      0.1
+    ],
+    "rule_threshold": 1.5,
+    "rule_grid": [
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      2.0
+    ],
+    "rule_threshold_tuned_on_validation": 1.3,
+    "python": "3.13.2",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "machine": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+  },
+  "runs": [
+    {
+      "model_seed": 1,
+      "best_contamination": 0.03,
+      "validation_f1": 0.4419,
+      "manual_review_share": 0.064,
+      "step3_seconds": 3.96
+    },
+    {
+      "model_seed": 2,
+      "best_contamination": 0.05,
+      "validation_f1": 0.3774,
+      "manual_review_share": 0.084,
+      "step3_seconds": 4.26
+    },
+    {
+      "model_seed": 3,
+      "best_contamination": 0.03,
+      "validation_f1": 0.4186,
+      "manual_review_share": 0.069,
+      "step3_seconds": 4.26
+    },
+    {
+      "model_seed": 4,
+      "best_contamination": 0.03,
+      "validation_f1": 0.4138,
+      "manual_review_share": 0.066,
+      "step3_seconds": 4.26
+    },
+    {
+      "model_seed": 5,
+      "best_contamination": 0.03,
+      "validation_f1": 0.4222,
+      "manual_review_share": 0.064,
+      "step3_seconds": 4.26
+    }
+  ],
+  "manual_review_share": {
+    "mean": 0.0694,
+    "sd": 0.0084
+  },
+  "combined_minus_rule_f1": {
+    "per_seed": [
+      0.3517,
+      0.2899,
+      0.3427,
+      0.3411,
+      0.3517
+    ],
+    "mean": 0.3354,
+    "s_d": 0.0259
+  },
+  "run_count": {
+    "formula": "n = (2.8 * s_d / delta)^2",
+    "delta": 0.05,
+    "n_raw": 2.107,
+    "n_rounded_up": 3,
+    "n_used": 5
+  },
+  "step2_seconds": 0.052,
+  "metrics": {
+    "Isolation Forest | inflated_claim": {
+      "precision_mean": 0.3445,
+      "precision_std": 0.0716,
+      "recall_mean": 0.65,
+      "recall_std": 0.0913,
+      "f1_mean": 0.4421,
+      "f1_std": 0.0614,
+      "tp_mean": 7.8,
+      "tp_std": 1.0954
+    },
+    "Rule | inflated_claim": {
+      "precision_mean": 0.7273,
+      "precision_std": 0.0,
+      "recall_mean": 0.6667,
+      "recall_std": 0.0,
+      "f1_mean": 0.6957,
+      "f1_std": 0.0,
+      "tp_mean": 8.0,
+      "tp_std": 0.0
+    },
+    "Registry checks | inflated_claim": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Combined | inflated_claim": {
+      "precision_mean": 0.2025,
+      "precision_std": 0.0238,
+      "recall_mean": 0.7,
+      "recall_std": 0.0456,
+      "f1_mean": 0.3129,
+      "f1_std": 0.0279,
+      "tp_mean": 8.4,
+      "tp_std": 0.5477
+    },
+    "Combined without IF | inflated_claim": {
+      "precision_mean": 0.3077,
+      "precision_std": 0.0,
+      "recall_mean": 0.6667,
+      "recall_std": 0.0,
+      "f1_mean": 0.4211,
+      "f1_std": 0.0,
+      "tp_mean": 8.0,
+      "tp_std": 0.0
+    },
+    "Combined without rule | inflated_claim": {
+      "precision_mean": 0.1984,
+      "precision_std": 0.0238,
+      "recall_mean": 0.65,
+      "recall_std": 0.0913,
+      "f1_mean": 0.3022,
+      "f1_std": 0.0294,
+      "tp_mean": 7.8,
+      "tp_std": 1.0954
+    },
+    "Combined without registry | inflated_claim": {
+      "precision_mean": 0.3227,
+      "precision_std": 0.0596,
+      "recall_mean": 0.7,
+      "recall_std": 0.0456,
+      "f1_mean": 0.4373,
+      "f1_std": 0.0557,
+      "tp_mean": 8.4,
+      "tp_std": 0.5477
+    },
+    "Rule (tuned 1.3) | inflated_claim": {
+      "precision_mean": 0.3704,
+      "precision_std": 0.0,
+      "recall_mean": 0.8333,
+      "recall_std": 0.0,
+      "f1_mean": 0.5128,
+      "f1_std": 0.0,
+      "tp_mean": 10.0,
+      "tp_std": 0.0
+    },
+    "Combined (rule tuned 1.3) | inflated_claim": {
+      "precision_mean": 0.1869,
+      "precision_std": 0.017,
+      "recall_mean": 0.8667,
+      "recall_std": 0.0457,
+      "f1_mean": 0.3069,
+      "f1_std": 0.0223,
+      "tp_mean": 10.4,
+      "tp_std": 0.5477
+    },
+    "Isolation Forest | phantom_awd": {
+      "precision_mean": 0.2576,
+      "precision_std": 0.0733,
+      "recall_mean": 0.7143,
+      "recall_std": 0.0,
+      "f1_mean": 0.3735,
+      "f1_std": 0.086,
+      "tp_mean": 5.0,
+      "tp_std": 0.0
+    },
+    "Rule | phantom_awd": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Registry checks | phantom_awd": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Combined | phantom_awd": {
+      "precision_mean": 0.1322,
+      "precision_std": 0.0211,
+      "recall_mean": 0.7143,
+      "recall_std": 0.0,
+      "f1_mean": 0.2224,
+      "f1_std": 0.0309,
+      "tp_mean": 5.0,
+      "tp_std": 0.0
+    },
+    "Combined without IF | phantom_awd": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Combined without rule | phantom_awd": {
+      "precision_mean": 0.1389,
+      "precision_std": 0.0249,
+      "recall_mean": 0.7143,
+      "recall_std": 0.0,
+      "f1_mean": 0.2318,
+      "f1_std": 0.0362,
+      "tp_mean": 5.0,
+      "tp_std": 0.0
+    },
+    "Combined without registry | phantom_awd": {
+      "precision_mean": 0.2234,
+      "precision_std": 0.053,
+      "recall_mean": 0.7143,
+      "recall_std": 0.0,
+      "f1_mean": 0.3374,
+      "f1_std": 0.0652,
+      "tp_mean": 5.0,
+      "tp_std": 0.0
+    },
+    "Rule (tuned 1.3) | phantom_awd": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Combined (rule tuned 1.3) | phantom_awd": {
+      "precision_mean": 0.0999,
+      "precision_std": 0.0127,
+      "recall_mean": 0.7143,
+      "recall_std": 0.0,
+      "f1_mean": 0.1751,
+      "f1_std": 0.0199,
+      "tp_mean": 5.0,
+      "tp_std": 0.0
+    },
+    "Isolation Forest | duplicate_evidence": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Rule | duplicate_evidence": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Registry checks | duplicate_evidence": {
+      "precision_mean": 0.2727,
+      "precision_std": 0.0,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.4286,
+      "f1_std": 0.0,
+      "tp_mean": 6.0,
+      "tp_std": 0.0
+    },
+    "Combined | duplicate_evidence": {
+      "precision_mean": 0.1544,
+      "precision_std": 0.0242,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.2669,
+      "f1_std": 0.0371,
+      "tp_mean": 6.0,
+      "tp_std": 0.0
+    },
+    "Combined without IF | duplicate_evidence": {
+      "precision_mean": 0.25,
+      "precision_std": 0.0,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.4,
+      "f1_std": 0.0,
+      "tp_mean": 6.0,
+      "tp_std": 0.0
+    },
+    "Combined without rule | duplicate_evidence": {
+      "precision_mean": 0.1621,
+      "precision_std": 0.0285,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.2781,
+      "f1_std": 0.0434,
+      "tp_mean": 6.0,
+      "tp_std": 0.0
+    },
+    "Combined without registry | duplicate_evidence": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Rule (tuned 1.3) | duplicate_evidence": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Combined (rule tuned 1.3) | duplicate_evidence": {
+      "precision_mean": 0.1175,
+      "precision_std": 0.0147,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.2101,
+      "f1_std": 0.0239,
+      "tp_mean": 6.0,
+      "tp_std": 0.0
+    },
+    "Isolation Forest | inflated_area": {
+      "precision_mean": 0.2316,
+      "precision_std": 0.0787,
+      "recall_mean": 0.6286,
+      "recall_std": 0.1278,
+      "f1_mean": 0.3331,
+      "f1_std": 0.0971,
+      "tp_mean": 4.4,
+      "tp_std": 0.8944
+    },
+    "Rule | inflated_area": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Registry checks | inflated_area": {
+      "precision_mean": 0.3043,
+      "precision_std": 0.0,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.4667,
+      "f1_std": 0.0,
+      "tp_mean": 7.0,
+      "tp_std": 0.0
+    },
+    "Combined | inflated_area": {
+      "precision_mean": 0.1755,
+      "precision_std": 0.0269,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.2979,
+      "f1_std": 0.04,
+      "tp_mean": 7.0,
+      "tp_std": 0.0
+    },
+    "Combined without IF | inflated_area": {
+      "precision_mean": 0.28,
+      "precision_std": 0.0,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.4375,
+      "f1_std": 0.0,
+      "tp_mean": 7.0,
+      "tp_std": 0.0
+    },
+    "Combined without rule | inflated_area": {
+      "precision_mean": 0.184,
+      "precision_std": 0.0317,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.3098,
+      "f1_std": 0.0467,
+      "tp_mean": 7.0,
+      "tp_std": 0.0
+    },
+    "Combined without registry | inflated_area": {
+      "precision_mean": 0.2002,
+      "precision_std": 0.0598,
+      "recall_mean": 0.6286,
+      "recall_std": 0.1278,
+      "f1_mean": 0.3006,
+      "f1_std": 0.079,
+      "tp_mean": 4.4,
+      "tp_std": 0.8944
+    },
+    "Rule (tuned 1.3) | inflated_area": {
+      "precision_mean": 0.0556,
+      "precision_std": 0.0,
+      "recall_mean": 0.1429,
+      "recall_std": 0.0,
+      "f1_mean": 0.08,
+      "f1_std": 0.0,
+      "tp_mean": 1.0,
+      "tp_std": 0.0
+    },
+    "Combined (rule tuned 1.3) | inflated_area": {
+      "precision_mean": 0.1345,
+      "precision_std": 0.0165,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.2367,
+      "f1_std": 0.0261,
+      "tp_mean": 7.0,
+      "tp_std": 0.0
+    },
+    "Isolation Forest | slight_inflation": {
+      "precision_mean": 0.0061,
+      "precision_std": 0.0136,
+      "recall_mean": 0.0222,
+      "recall_std": 0.0497,
+      "f1_mean": 0.0095,
+      "f1_std": 0.0213,
+      "tp_mean": 0.2,
+      "tp_std": 0.4472
+    },
+    "Rule | slight_inflation": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Registry checks | slight_inflation": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Combined | slight_inflation": {
+      "precision_mean": 0.0042,
+      "precision_std": 0.0093,
+      "recall_mean": 0.0222,
+      "recall_std": 0.0497,
+      "f1_mean": 0.007,
+      "f1_std": 0.0157,
+      "tp_mean": 0.2,
+      "tp_std": 0.4472
+    },
+    "Combined without IF | slight_inflation": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Combined without rule | slight_inflation": {
+      "precision_mean": 0.0042,
+      "precision_std": 0.0093,
+      "recall_mean": 0.0222,
+      "recall_std": 0.0497,
+      "f1_mean": 0.007,
+      "f1_std": 0.0157,
+      "tp_mean": 0.2,
+      "tp_std": 0.4472
+    },
+    "Combined without registry | slight_inflation": {
+      "precision_mean": 0.0061,
+      "precision_std": 0.0136,
+      "recall_mean": 0.0222,
+      "recall_std": 0.0497,
+      "f1_mean": 0.0095,
+      "f1_std": 0.0213,
+      "tp_mean": 0.2,
+      "tp_std": 0.4472
+    },
+    "Rule (tuned 1.3) | slight_inflation": {
+      "precision_mean": 0.0556,
+      "precision_std": 0.0,
+      "recall_mean": 0.1111,
+      "recall_std": 0.0,
+      "f1_mean": 0.0741,
+      "f1_std": 0.0,
+      "tp_mean": 1.0,
+      "tp_std": 0.0
+    },
+    "Combined (rule tuned 1.3) | slight_inflation": {
+      "precision_mean": 0.025,
+      "precision_std": 0.0045,
+      "recall_mean": 0.1333,
+      "recall_std": 0.0497,
+      "f1_mean": 0.0419,
+      "f1_std": 0.0086,
+      "tp_mean": 1.2,
+      "tp_std": 0.4472
+    },
+    "Isolation Forest | duplicate_field": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Rule | duplicate_field": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Registry checks | duplicate_field": {
+      "precision_mean": 0.36,
+      "precision_std": 0.0,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.5294,
+      "f1_std": 0.0,
+      "tp_mean": 9.0,
+      "tp_std": 0.0
+    },
+    "Combined | duplicate_field": {
+      "precision_mean": 0.2147,
+      "precision_std": 0.0316,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.3526,
+      "f1_std": 0.0441,
+      "tp_mean": 9.0,
+      "tp_std": 0.0
+    },
+    "Combined without IF | duplicate_field": {
+      "precision_mean": 0.3333,
+      "precision_std": 0.0,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.5,
+      "f1_std": 0.0,
+      "tp_mean": 9.0,
+      "tp_std": 0.0
+    },
+    "Combined without rule | duplicate_field": {
+      "precision_mean": 0.2245,
+      "precision_std": 0.0372,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.3654,
+      "f1_std": 0.0513,
+      "tp_mean": 9.0,
+      "tp_std": 0.0
+    },
+    "Combined without registry | duplicate_field": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Rule (tuned 1.3) | duplicate_field": {
+      "precision_mean": 0.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.0,
+      "f1_std": 0.0,
+      "tp_mean": 0.0,
+      "tp_std": 0.0
+    },
+    "Combined (rule tuned 1.3) | duplicate_field": {
+      "precision_mean": 0.1664,
+      "precision_std": 0.0198,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "f1_mean": 0.285,
+      "f1_std": 0.0297,
+      "tp_mean": 9.0,
+      "tp_std": 0.0
+    },
+    "Isolation Forest | All fraud": {
+      "precision_mean": 0.536,
+      "precision_std": 0.091,
+      "recall_mean": 0.348,
+      "recall_std": 0.0363,
+      "f1_mean": 0.4165,
+      "f1_std": 0.0258,
+      "tp_mean": 17.4,
+      "tp_std": 1.8166
+    },
+    "Rule | All fraud": {
+      "precision_mean": 0.7273,
+      "precision_std": 0.0,
+      "recall_mean": 0.16,
+      "recall_std": 0.0,
+      "f1_mean": 0.2623,
+      "f1_std": 0.0,
+      "tp_mean": 8.0,
+      "tp_std": 0.0
+    },
+    "Registry checks | All fraud": {
+      "precision_mean": 0.5789,
+      "precision_std": 0.0,
+      "recall_mean": 0.44,
+      "recall_std": 0.0,
+      "f1_mean": 0.5,
+      "f1_std": 0.0,
+      "tp_mean": 22.0,
+      "tp_std": 0.0
+    },
+    "Combined | All fraud": {
+      "precision_mean": 0.5173,
+      "precision_std": 0.0443,
+      "recall_mean": 0.712,
+      "recall_std": 0.0179,
+      "f1_mean": 0.5977,
+      "f1_std": 0.0259,
+      "tp_mean": 35.6,
+      "tp_std": 0.8944
+    },
+    "Combined without IF | All fraud": {
+      "precision_mean": 0.625,
+      "precision_std": 0.0,
+      "recall_mean": 0.6,
+      "recall_std": 0.0,
+      "f1_mean": 0.6122,
+      "f1_std": 0.0,
+      "tp_mean": 30.0,
+      "tp_std": 0.0
+    },
+    "Combined without rule | All fraud": {
+      "precision_mean": 0.5265,
+      "precision_std": 0.049,
+      "recall_mean": 0.7,
+      "recall_std": 0.0283,
+      "f1_mean": 0.5989,
+      "f1_std": 0.0266,
+      "tp_mean": 35.0,
+      "tp_std": 1.4142
+    },
+    "Combined without registry | All fraud": {
+      "precision_mean": 0.5019,
+      "precision_std": 0.0726,
+      "recall_mean": 0.36,
+      "recall_std": 0.0283,
+      "f1_mean": 0.4158,
+      "f1_std": 0.024,
+      "tp_mean": 18.0,
+      "tp_std": 1.4142
+    },
+    "Rule (tuned 1.3) | All fraud": {
+      "precision_mean": 0.4138,
+      "precision_std": 0.0,
+      "recall_mean": 0.24,
+      "recall_std": 0.0,
+      "f1_mean": 0.3038,
+      "f1_std": 0.0,
+      "tp_mean": 12.0,
+      "tp_std": 0.0
+    },
+    "Combined (rule tuned 1.3) | All fraud": {
+      "precision_mean": 0.4599,
+      "precision_std": 0.0321,
+      "recall_mean": 0.772,
+      "recall_std": 0.0179,
+      "f1_mean": 0.5755,
+      "f1_std": 0.0219,
+      "tp_mean": 38.6,
+      "tp_std": 0.8944
+    }
+  }
+}
