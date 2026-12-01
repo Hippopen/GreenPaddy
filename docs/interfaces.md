@@ -1,4 +1,4 @@
-# GreenPaddy interfaces (draft v0.7, 28/11/2026)
+# GreenPaddy interfaces (draft v0.8, 01/12/2026)
 
 Owner: Lê Thiên Đạt. Reviewers: Nguyễn Xuân Bảo (tests), Nguyễn Thanh Lộc (DApp).
 
@@ -19,6 +19,7 @@ It can still change until the **interface freeze at the end of Week 4 (Fri 04/12
 | Registry salt | One secret for the whole registry, read from `.env` (`GREENPADDY_SALT`), which git ignores. Never committed | — |
 | Field-season key | `keccak256(abi_encode(fieldHash, season))`, computed inside the contract | `0xe01164b1…38e3` (2026 early season) |
 | Registered area | Hundredths of a hectare (`uint256`) | 5.25 ha = `525` |
+| Evidence hash | SHA-256 of the evidence file (32 bytes), passed as `bytes32` (`bytes.fromhex(sha256_hex)`). The contract only stores and compares it, never recomputes it | `0x1450a64f…b6c9` |
 | Nonce | `bytes32`, unique per approval | `keccak256("approval-0001")` |
 
 ---
@@ -202,6 +203,7 @@ If either decision is wrong, reply in the group; the interface stays open until 
 
 ## Changelog
 
+- **v0.8 (01/12):** evidence hash fixed as SHA-256 of the evidence file, passed as bytes32 (matches the generator in Step 2).
 - **v0.7 (28/11):** example field ID changed to the canonical form `99999/12/457` and example hashes recomputed; `canonical_field_id()` added to `onchain_example.py`; listing IDs start at 1.
 - **v0.6 (28/11):** answers to Bảo's questions H1–H7: listing getters, rounding up in `buy`, standard `Transfer`/`Approval` events, `transferAdmin`, on-chain evidence reuse check (`evidence used`, now check 6 of 8), `zero area`, canonical field ID.
 - **v0.5 (19/11):** TestUSD `mint` by a non-admin reverts `not admin` (test E2); open questions closed (section 6).
