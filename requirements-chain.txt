@@ -3,7 +3,8 @@
 # eth-ape 0.8.55 pins numpy<2 and needs a C compiler for safe-pysha3).
 #   python3 -m venv ~/gp-chain && ~/gp-chain/bin/pip install -r requirements-chain.txt
 #   curl -L https://foundry.paradigm.xyz | bash && foundryup      # anvil (not a pip package)
-# Exact versions from versions.txt (25/11/2026).
+# Exact versions from versions.txt (25/11/2026; streamlit and pandas added 01/12/2026).
+# Anvil version: recorded in Week 5, after foundryup.
 eth-ape==0.8.55
 ape-vyper==0.8.13
 ape-foundry==0.8.14
@@ -15,3 +16,6 @@ eth-utils==5.3.1
 hypothesis==6.170.17
 pytest==8.4.2
 python-dotenv==1.2.4
+# DApp (Loc, dapp/app.py): installed in this environment on 01/12/2026; pip check clean with Ape's numpy<2
+streamlit==1.67.0
+pandas==2.3.3
