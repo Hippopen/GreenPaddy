@@ -49,11 +49,17 @@ def estimates():
     e.append(("setVerifier", "revoke a key", base + UPDATE_COLD - 4_800, "isVerifier 1->0, refund 4,800"))
     e.append(("setVerifier", "re-add a revoked key", base + SET_COLD, "isVerifier 0->1 again"))
 
-    # registerField(fieldHash, cooperative, registeredArea)
+    # transferAdmin(newAdmin) (interfaces v0.6): read admin, check non-zero, overwrite, AdminChanged
+    ta = TX + calldata(24, 12) + COLD_SLOAD + log_cost(3, 0) + 800
+    e.append(("transferAdmin", "to a new address", ta + UPDATE_WARM, "admin x->y + AdminChanged"))
+    e.append(("transferAdmin", "back to the previous admin", ta + UPDATE_WARM, "same shape"))
+    e.append(("transferAdmin", "to the current admin (no-op)", ta + 100, "SSTORE of the same value"))
+
+    # registerField(fieldHash, cooperative, registeredArea); the v0.6 zero-area check costs ~20 gas
     rf = (TX + calldata(58, 42) + COLD_SLOAD            # admin
           + COLD_SLOAD + SET                            # fieldCooperative read then 0->addr
           + SET_COLD                                    # registeredArea 0->area
-          + log_cost(3, 32) + 1_500)
+          + log_cost(3, 32) + 1_500 + 20)
     for cfg in ("first field of the registry", "10 new fields (each)", "after 100 fields"):
         e.append(("registerField", cfg, rf, "2 new slots + FieldRegistered; HashMap, so flat"))
 
@@ -68,11 +74,12 @@ def estimates():
               "evidence slot unchanged (no-op SSTORE)"))
 
     # approveAndMint(fieldHash, season, amount, evidenceHash, nonce, v, r, s)
-    am_common = (TX + calldata(177, 83) + 6 * COLD_SLOAD   # fieldCooperative, credited, reportedAmount,
-                                                          # reportedEvidence, usedNonces, isVerifier
+    am_common = (TX + calldata(177, 83) + 7 * COLD_SLOAD   # fieldCooperative, credited, reportedAmount,
+                                                          # reportedEvidence, usedEvidence, usedNonces, isVerifier
                  + 800 + ECRECOVER + 100                  # keccak, abi_encode, precompile call
-                 + 2 * SET                                # credited, usedNonces 0->1 (warm)
+                 + 3 * SET                                # credited, usedEvidence, usedNonces 0->1 (warm)
                  + log_cost(3, 128) + TRANSFER_EVENT + 3_000)
+    # v0.6 added usedEvidence: one more cold read and one more new slot = +22,100 per mint
     first_coop = am_common + SET_COLD + UPDATE_COLD          # balanceOf[coop] 0->x, totalSupply x->y
     later = am_common + UPDATE_COLD + UPDATE_COLD
     e.append(("approveAndMint", "very first mint of the contract", am_common + 2 * SET_COLD,
@@ -128,7 +135,8 @@ def estimates():
     e.append(("cancel", "last listing (escrow balance -> 0)", c - 4_800, "second refund"))
 
     # buy(listingId, amount): lock, read listing, update amount, TestUSD.transferFrom, credit.transfer
-    b_common = (TX + calldata(15, 53) + 300 + 3 * COLD_SLOAD
+    # cost = (amount * price + 10**18 - 1) // 10**18 (rounded up, v0.6): ~20 gas more than rounding down
+    b_common = (TX + calldata(15, 53) + 300 + 20 + 3 * COLD_SLOAD
                 + COLD_ACCOUNT + CALL_OVERHEAD + 2 * UPDATE_COLD + TRANSFER_EVENT     # TestUSD: allowance, buyer
                 + COLD_ACCOUNT + CALL_OVERHEAD + UPDATE_COLD + TRANSFER_EVENT         # credit: escrow balance
                 + log_cost(3, 64) + 3_000)
@@ -148,6 +156,20 @@ def pick(est, fn, cfg_start):
     raise KeyError((fn, cfg_start))
 
 
+DEPLOY_SET = 3_100_000   # credit 1.6M + marketplace 0.8M + TestUSD 0.7M (expected)
+T6_RUNS = 3              # Loc's T6-01: 3 end-to-end runs on Sepolia (Week 6)
+
+
+def full_flow(est):
+    """One T6-01 flow after deployment: setVerifier, registerField, TestUSD.mint, submitReport,
+    approveAndMint, credit approve, list, TestUSD approve, buy, retire (upper configurations)."""
+    return (pick(est, "setVerifier", "add") + pick(est, "registerField", "10 new")
+            + pick(est, "TestUSD.mint", "very first") + pick(est, "submitReport", "first")
+            + pick(est, "approveAndMint", "very first") + 2 * pick(est, "approve", "new")
+            + pick(est, "list", "first") + pick(est, "buy", "partial fill, new buyer")
+            + pick(est, "retire", "beneficiary of 64"))
+
+
 def budget(est):
     sr = pick(est, "submitReport", "first")
     am = pick(est, "approveAndMint", "cooperative's first")      # upper value used for every mint
@@ -158,12 +180,15 @@ def budget(est):
     ap = pick(est, "approve", "new")
     mt = pick(est, "TestUSD.mint", "very first")
     sv = pick(est, "setVerifier", "add")
+    ff = full_flow(est)
     rows = [
         ("Latency runs (T5)", "30 x (submitReport + approveAndMint + buy + retire)", 30 * (sr + am + by + rt)),
         ("Set-up for latency runs", "1 setVerifier + 30 registerField + 30 list + 30 credit approve "
          "+ 3 TestUSD mint + 3 TestUSD approve", sv + 30 * (rf + ls + ap) + 3 * (mt + ap)),
-        ("Deployments", "3 contracts x 2 attempts (credit 1.6M, marketplace 0.8M, TestUSD 0.7M)", 2 * 3_100_000),
-        ("T4 re-runs + T6 end-to-end on Sepolia", "37 attack cases ~60k each + 1 full flow ~0.8M", 37 * 60_000 + 800_000),
+        ("Deployments", "3 contracts x 2 attempts (credit 1.6M, marketplace 0.8M, TestUSD 0.7M)", 2 * DEPLOY_SET),
+        ("T4 re-runs on Sepolia", "37 attack cases ~60k each", 37 * 60_000),
+        ("T6 end-to-end on Sepolia (Loc)", f"{T6_RUNS} full flows, each on a fresh deployment as T6-01 sets up: "
+         f"{T6_RUNS} x (3.10M deploy + {ff / 1e6:.2f}M flow)", T6_RUNS * (DEPLOY_SET + ff)),
     ]
     return rows
 
