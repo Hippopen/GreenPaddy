@@ -250,7 +250,7 @@ para(f"Tasks W4-02, W4-10, W4-11, W4-12 · Reviewer: Nguyễn Thanh Lộc · For
      f"Draft of {PILOT_DATE} · Fraud type names as in `Data/data/field_reports.csv`", 10, italic=True, after=8)
 table(["Part", "Goes to report section", f"Status on {PILOT_DATE}"], [
     ["A. Pilot: detection over 5 model seeds (W4-02)", "2.4–2.5 (pilot result)", f"Done, run {PILOT_DATE}; files in docs/week4/"],
-    ["B. Step cards 1–3: generation, split, screening (W4-10)", "1.2", "Done, run times measured"],
+    ["B. Step cards 2, 4, 5: generator, pre-processing, screening (W4-10)", "1.2", "Done, run times measured"],
     ["C. Model and algorithm details (W4-11)", "1.4", "Done; rule now tuned with the same budget as IF"],
     ["D. T1, T2, T7 experiment cards (W4-12)", "2.3", "6 cards"],
     ["E. Run counts, Table 3 and Table 4 rows, hypotheses (W4-12)", "2.1, 2.4–2.5", "Done; H1, H2a–H2d with number, basis, rejected if"],
@@ -329,9 +329,12 @@ para(f"Two findings to report honestly: removing the Isolation Forest lowers rec
      f"{paired(f'Combined (rule tuned {TH})', f'Rule (tuned {TH})')[0]:.3f} F1.")
 
 # ----------------------------------------------------------------------------- B. step cards
-doc.add_heading("B. Step cards 1–3 (Section 1.2, W4-10)", 1)
+doc.add_heading("B. Step cards 2, 4 and 5 (Section 1.2, W4-10)", 1)
+para("Step numbers and improvement labels follow Figure 1 of the Week 3 report (Section 1.1): Step 2 report and "
+     "evidence generator, Step 4 pre-processing, Step 5 risk screening (I1). Step 2's output goes to Step 3 (the "
+     "public report on-chain) and to Step 4; Step 5 combines Step 4's features with Step 3's ReportSubmitted events.")
 ex = DATA.loc[DATA.report_id == "R00001"].iloc[0]
-card("Step 1 · Data generation (off-chain)", [
+card("Step 2 · Report and evidence generator (off-chain)", [
     ("Purpose", "Simulate 5,000 field-season reports with 250 labelled fraud cases of six types, because real field "
                 "reports and fraud labels are not public. Honest claims follow Equation 1 with real ERA5 rainfall."),
     ("Input", "`Data/data/rainfall_cache.csv`: CSV, 2,588 days (01/12/2018–31/12/2025) × 8 site columns, daily rain in "
@@ -354,7 +357,9 @@ card("Step 1 · Data generation (off-chain)", [
     ("Output", f"`Data/data/field_reports.csv`: 5,000 rows × 25 columns, 1.0 MB. Example (honest): `{ex.report_id}, "
                f"{ex.coop_id}, {ex.field_id}, {ex.site}, {ex.season} {ex.year}, area {ex.registered_area_ha} ha, "
                f"{ex.days} days, {ex.water_regime}, rain {ex.season_rain_mm} mm, {ex.log_entries} logs, claim "
-               f"{ex.claim_per_ha} t/ha, formula {ex.expected_per_ha}, ratio {ex.claim_vs_formula}, is_fraud 0`."),
+               f"{ex.claim_per_ha} t/ha, formula {ex.expected_per_ha}, ratio {ex.claim_vs_formula}, is_fraud 0`. "
+               "evidence_hash is the SHA-256 of the evidence (64 hex characters), the format of interfaces v0.8. "
+               "Goes to Step 3 (claim_t, season, year and evidence_hash become the on-chain report) and Step 4."),
     ("Runs", "Off-chain: `python Data/generate_reports.py --out Data/data/field_reports.csv` (from the repo root)."),
     ("Correctness check", "Assertions in `validate()`: 5,000 rows; 250 fraud (5.0%); 42/42/42/42/41/41 per type; 50 "
                           "coops; no honest duplicate field-season. Same seed → byte-identical file: regenerated on "
@@ -366,17 +371,16 @@ card("Step 1 · Data generation (off-chain)", [
                             "source field for `duplicate_field` → RuntimeError. Fraud counts differ by at most 1."),
     ("Est. run time", f"**{STEP1_SECONDS} s measured** ({PILOT_DATE}, cached rainfall, i5-14400F). A first run that "
                       "fetches rainfall adds about 10–30 s of network time (expected)."),
-    ("Improvement", "Calibrate the rain factor per site from field studies; add an independent signal (satellite "
-                    "wetness) so `slight_inflation` becomes detectable; write the settings table automatically."),
+    ("Improvement", "–"),
 ], mono_fields=("Processing",))
 
-card("Step 2 · Pre-processing and split (off-chain)", [
+card("Step 4 · Pre-processing and split (off-chain)", [
     ("Purpose", "Turn reports into a feature matrix with no label or identity information, and split it 60/20/20 so "
                 "contamination is tuned on validation and final numbers come from the test set only."),
-    ("Input", "`Data/data/field_reports.csv` from Step 1 (5,000 × 25). Used columns: 9 numeric features, `season`, "
-              "`is_fraud` (only for stratifying and scoring), `fraud_type` (only for per-type scoring)."),
-    ("Processing", "area_ratio = reported_area / registered_area      # made in Step 1\n"
-                   "logs_per_day = log_entries / days                 # made in Step 1\n"
+    ("Input", "`Data/data/field_reports.csv`, the output of Step 2 (5,000 × 25). Used columns: 9 numeric features, "
+              "`season`, `is_fraud` (only for stratifying and scoring), `fraud_type` (only for per-type scoring)."),
+    ("Processing", "area_ratio = reported_area / registered_area      # made in Step 2\n"
+                   "logs_per_day = log_entries / days                 # made in Step 2\n"
                    "train, temp = stratified_split(df, 0.6, y=is_fraud, seed=42)\n"
                    "val, test  = stratified_split(temp, 0.5, seed=42)\n"
                    "pre = 9 numeric (passthrough) + one_hot(season)   # fit on train\n"
@@ -388,7 +392,8 @@ card("Step 2 · Pre-processing and split (off-chain)", [
                    "log_entries, logs_per_day, claim_per_ha, claim_vs_formula, season (3 dummies) = 12 columns."),
     ("Libraries / tools", "scikit-learn 1.9.1 (`train_test_split`, `ColumnTransformer`, `OneHotEncoder`), pandas 3.1.1, numpy 2.5.5."),
     ("Output", "X_train 3,000 × 12, X_val 1,000 × 12, X_test 1,000 × 12 (float arrays) and "
-               "`split_assignments.csv` (report_id, is_fraud, fraud_type, split). Example: `R00001, 0, none, train`."),
+               "`split_assignments.csv` (report_id, is_fraud, fraud_type, split). Example: `R00001, 0, none, train`. "
+               "Input of Step 5."),
     ("Runs", "Off-chain: inside `scripts/evaluate_detectors.py` and `scripts/pilot_seeds.py` (same code and seed)."),
     ("Correctness check", "Asserted in `pilot_seeds.py` (pilot, passed): sizes 3,000 / 1,000 / 1,000; fraud 150 / 50 / 50 "
                           "(5.0% each); none of report_id, coop_id, field_id, evidence_hash, is_fraud, fraud_type, site, "
@@ -399,23 +404,26 @@ card("Step 2 · Pre-processing and split (off-chain)", [
                             "Reports of the same field appear in different splits; harmless for features without IDs, "
                             "but a group split by field_id is the stricter option."),
     ("Est. run time", f"**{S['step2_seconds']:.2f} s measured** ({PILOT_DATE}): read CSV, split, fit and transform."),
-    ("Improvement", "Stratify on fraud_type as well (≈ 8 per type in test); group split by field_id; "
-                    "save the fitted transformer with the model."),
+    ("Improvement", "–"),
 ], mono_fields=("Processing",))
 
 r_ex = pd.read_csv(os.path.join(HERE, "risk_scores.csv"))
 rx = r_ex[r_ex.report_id == "R02454"].iloc[0]
-card("Step 3 · Screening: Isolation Forest + rule + registry (off-chain)", [
+card("Step 5 · Risk screening: Isolation Forest + rule + registry (off-chain, I1)", [
     ("Purpose", "Give the verifier a risk score and flags for every report so that few reports need a manual check. "
                 "The AI never mints or blocks; the verifier signs `approveAndMint` or not."),
-    ("Input", "X_train / X_val / X_test from Step 2; the full report register (evidence_hash, field_id, season, year, "
-              "registered and reported area) and `claim_vs_formula` from Step 1."),
+    ("Input", "X_train / X_val / X_test from Step 4 (AI layer) and `claim_vs_formula` from Step 2 (rule). Registry "
+              "checks read the public reports of Step 3: in the system, the ReportSubmitted events (fieldSeasonKey, "
+              "cooperative, amount, evidenceHash) plus FieldRegistered for the registered area; in the experiments, the "
+              "same fields from `Data/data/field_reports.csv` (evidence_hash, field_id, season, year, registered and "
+              "reported area), because no chain runs yet."),
     ("Processing", "for c in [0.01, 0.02, 0.03, 0.05, 0.08, 0.10]:\n"
                    "    m = IsolationForest(300 trees, contamination=c, seed).fit(X_train)\n"
                    "    f1[c] = F1(y_val, m.predict(X_val) == -1)     # labels: validation only\n"
                    "c_best = argmax f1 (ties: higher recall, then smaller c); refit\n"
                    "risk_score = -m.score_samples(X); flag_ai = risk_score > -m.offset_\n"
                    "flag_rule = claim_vs_formula > threshold          # 1.5 (Week 3)\n"
+                   "reports = ReportSubmitted events of Step 3   # experiments: the CSV\n"
                    "flag_registry = dup(evidence_hash) | dup(field, season, year)\n"
                    "                | reported_area > registered_area\n"
                    "flag = flag_ai | flag_rule | flag_registry; write risk_scores.csv"),
@@ -427,7 +435,7 @@ card("Step 3 · Screening: Isolation Forest + rule + registry (off-chain)", [
                f"flag, flag_rule, flag_registry, flag_ai, plus split and risk_threshold) and the per-type tables. "
                f"Example: `{rx.report_id}, risk_score {rx.risk_score:.3f}, flag {rx.flag}, flag_rule {rx.flag_rule}, "
                f"flag_registry {rx.flag_registry}, flag_ai {rx.flag_ai}, {rx.split}, threshold {rx.risk_threshold:.3f}` "
-               f"(the report used in Bảo's card T4-08)."),
+               f"(the report used in Bảo's card T4-08). Input of Step 6 (verifier screen)."),
     ("Runs", "Off-chain: `python scripts/evaluate_detectors.py --data Data/data/field_reports.csv --risk-out "
              "docs/week4/risk_scores.csv`; repeated over seeds by `scripts/pilot_seeds.py`."),
     ("Correctness check", "`fit` receives X_train only (no y). The Isolation Forest flags ≈ c of the test set "
@@ -440,8 +448,11 @@ card("Step 3 · Screening: Isolation Forest + rule + registry (off-chain)", [
                             "variation and stays undetected. Contamination ties are broken by recall."),
     ("Est. run time", f"**{min(STEP3):.1f}–{max(STEP3):.1f} s per seed measured** ({PILOT_DATE}): 6 tuning fits + 1 "
                       "final fit, `n_jobs=-1`."),
-    ("Improvement", "Tune the rule with the same budget (done in Section C); flag only the later report of a "
-                    "duplicate pair; add a satellite or sensor feature; calibrate risk into a probability for the DApp."),
+    ("Improvement", "I1 (multi-layer screening). Differs from the baseline (a single formula rule, "
+                    "claim_vs_formula > threshold, tuned on validation): two more layers are OR-combined with it, "
+                    "registry checks on the public reports (duplicate evidence, duplicate field-season, area above "
+                    "the register) and an Isolation Forest on 12 features, and the verifier sees all three flags plus "
+                    "the risk score instead of one yes/no. Tested against the baseline in T1-01 and T1-02."),
 ], mono_fields=("Processing",))
 
 # ----------------------------------------------------------------------------- C. 1.4
@@ -450,7 +461,7 @@ rule_grid = ", ".join(f"{t:.1f}" for t in S["setting"]["rule_grid"])
 table(["Item", "Baseline: rule", "Ours: Isolation Forest", "Ours: combined"], [
     ["Algorithm", "Flag if claim_vs_formula > threshold", "Isolation Forest (Liu et al., 2008), 300 trees, "
      "256 samples per tree", "OR of AI, rule and registry flags"],
-    ["Input", "claim_vs_formula only", "12 features of Step 2", "The three flags"],
+    ["Input", "claim_vs_formula only", "12 features of Step 4", "The three flags"],
     ["Search space", f"threshold {{{rule_grid}}} (6 values)", "contamination {0.01, 0.02, 0.03, 0.05, 0.08, 0.10} "
      "(6 values)", "none (uses the tuned parts)"],
     ["Tuning", "Best F1 on validation", "Best F1 on validation, per seed", "No extra tuning"],
@@ -482,11 +493,12 @@ def tcard(title, *vals):
 
 
 ci_lo, ci_hi = ci(DIFF_MEAN, SD)
-tcard("T1-01 · Combined detector vs rule (H2a, H2b)",
-      "Show that the combined detector catches more fraud than the rule baseline at an acceptable review share.",
+tcard("T1-01 · Combined detector vs rule (I1; H2a, H2b)",
+      "Show that the combined detector catches more fraud than the rule baseline at an acceptable review share. "
+      "Tests improvement I1 (multi-layer screening, Step 5).",
       "Common setting. Rule at 1.5 (Week 3) and at its tuned threshold.",
       "Test set: 1,000 reports, 50 fraud.",
-      "1. Run Steps 2–3 for model seeds 1–5.  2. Record P, R, F1 (all fraud) and review share per seed.  "
+      "1. Run Steps 4–5 for model seeds 1–5.  2. Record P, R, F1 (all fraud) and review share per seed.  "
       "3. Paired difference combined − rule per seed; mean and 95% t-interval (df 4).",
       f"Combined F1 {m('Combined', 'All fraud', 'f1')[0] - 0.05:.2f}–{m('Combined', 'All fraud', 'f1')[0] + 0.05:.2f}, "
       f"rule F1 {m('Rule', 'All fraud', 'f1')[0]:.2f} (tuned: {m(f'Rule (tuned {TH})', 'All fraud', 'f1')[0]:.2f}); "
@@ -494,8 +506,9 @@ tcard("T1-01 · Combined detector vs rule (H2a, H2b)",
       f"(difference {DIFF_MEAN:.3f}, CI [{ci_lo:.3f}, {ci_hi:.3f}]).",
       "95% CI of the difference contains 0 (H2b), or mean recall < 0.65 or review share > 10% (H2a).",
       f"5 seeds (Section E: s_d = {SD:.4f}, Δ = 0.05). Off-chain, ≈ 25 s in total.")
-tcard("T1-02 · Isolation Forest vs rule on phantom_awd (H2c)",
-      "Show that the AI catches a fraud type that no formula threshold can see.",
+tcard("T1-02 · Isolation Forest vs rule on phantom_awd (I1; H2c)",
+      "Show that the AI catches a fraud type that no formula threshold can see. Tests improvement I1 (the AI "
+      "layer of Step 5).",
       "Common setting; per-type scoring (phantom_awd vs honest).",
       "7 phantom_awd test cases per dataset; pooled over T7-02's five datasets (≈ 35 cases).",
       "1. Count detected phantom_awd cases per seed for IF and rule.  2. Pool counts over the five datasets of T7-02.  "
@@ -535,7 +548,7 @@ tcard("T7-01 · Fraud rate 2%, 5%, 10%",
       "Regenerate with `--fraud-rate 0.02 / 0.05 / 0.10` (seed 42; checked to run on " + PILOT_DATE + ": 100 / 250 / "
       "500 fraud); contamination and threshold re-tuned on each validation set.",
       "Test sets with 20 / 50 / 100 fraud cases (all-fraud metrics only; ≈ 3 per type at 2%).",
-      "1. Generate the three datasets.  2. Run Steps 2–3 with seeds 1–5.  3. Compare all-fraud recall, precision, "
+      "1. Generate the three datasets.  2. Run Steps 4–5 with seeds 1–5.  3. Compare all-fraud recall, precision, "
       "review share across rates.",
       "Combined recall 0.62–0.80 at every rate; precision rises with the rate (≈ 0.3 / 0.5 / 0.65); review share "
       "≈ 4–6% / 6–9% / 12–16%. Registry recall stays 1.0 on its types. Basis: pilot at 5% and mechanism (registry is "
@@ -546,7 +559,7 @@ tcard("T7-02 · Five regenerated datasets (H1, H2c, H2d pooled)",
       "Separate data randomness from model randomness, and get ≈ 35–60 test cases per fraud type.",
       f"Data seeds 101–105 (checked to generate on {PILOT_DATE}: 250 fraud each), each × model seeds 1–5.",
       "Five test sets of 1,000 reports; per-type counts pooled.",
-      "1. Generate the five datasets.  2. Steps 2–3 with model seeds 1–5.  3. Pool detected/total per type; report "
+      "1. Generate the five datasets.  2. Steps 4–5 with model seeds 1–5.  3. Pool detected/total per type; report "
       "between-dataset SD of combined F1 and the honest median credit per dataset.",
       f"Combined F1 between-dataset SD ≤ 0.05; pooled IF recall on phantom_awd ≥ 0.5; pooled slight_inflation recall "
       f"< 0.2 for every detector; honest median {H1_REGEN[0]:.2f}–{H1_REGEN[1]:.2f} t/ha (pilot: medians of the five "
@@ -591,20 +604,32 @@ t4 = [
     ["H1", "Median honest credits per ha per season lie between the Tier 1 value (≈ 1.54 t) and the field-study lower "
            "bound (≈ 4.82 t)",
      f"1.70–1.80 t/ha", f"Formula + data. Pilot: {H1_MEDIAN:.3f} (IQR {H1_IQR[0]:.2f}–{H1_IQR[1]:.2f}) on seed 42; "
-                        f"{H1_REGEN[0]:.3f}–{H1_REGEN[1]:.3f} on seeds 101–105", "Median outside 1.54–4.82"],
+                        f"{H1_REGEN[0]:.3f}–{H1_REGEN[1]:.3f} on seeds 101–105", "Median outside 1.54–4.82",
+     "Find which factor moves it (rain factor, single-drainage share or noise) by recomputing the median with "
+     "each one switched off; report RQ1 with the corrected range and state that the simulated credits are outside "
+     "the published values"],
     ["H2a", "Combined recall ≥ 0.65 with ≤ 10% of reports reviewed (mean of 5 seeds)",
      "Recall 0.68–0.75; review 6–9%", f"Pilot: recall {h2a_r:.3f} ± {h2a_rs:.3f}, review {REVIEW['mean']:.1%} ± "
-                                      f"{REVIEW['sd']:.1%}", "Recall < 0.65 or review > 10%"],
+                                      f"{REVIEW['sd']:.1%}", "Recall < 0.65 or review > 10%",
+     "Use the T2-02 curve to find a contamination that meets both limits; if none does, report the recall a "
+     "verifier gets at 10% review and which fraud types are lost"],
     ["H2b", "Combined F1 > rule F1 (paired over 5 seeds)", "Difference 0.27–0.34",
      f"Pilot: {DIFF_MEAN:.3f}, 95% CI [{ci_lo:.3f}, {ci_hi:.3f}]; tuned rule {paired(f'Combined (rule tuned {TH})', f'Rule (tuned {TH})')[0]:.3f}",
-     "95% CI of the difference contains 0"],
+     "95% CI of the difference contains 0",
+     "Report that I1 gives no gain over the rule; use the T2-01 ablation to show which layer fails, and compare "
+     "the per-type counts to see where the rule is as good"],
     ["H2c", "IF recall on phantom_awd ≥ 0.5 while the rule catches none", "IF 0.55–0.80 pooled; rule 0",
-     f"Pilot: {counts('Isolation Forest', 'phantom_awd')} every seed vs 0/7", "Pooled IF recall < 0.5"],
+     f"Pilot: {counts('Isolation Forest', 'phantom_awd')} every seed vs 0/7", "Pooled IF recall < 0.5",
+     "Compare logs_per_day and season_rain_mm of missed and caught cases; report that the AI layer does not "
+     "add a fraud type the rule cannot see, so I1 rests on the registry layer"],
     ["H2d", "Every detector’s recall on slight_inflation < 0.2 (expected negative result)", "0–0.11",
      f"Pilot: max {int(m('Isolation Forest', 'slight_inflation', 'tp')[3])}/9 (IF, one seed); 10–20% is inside the "
-     "field variation (σ = 0.15)", "Any detector ≥ 0.2 pooled"],
+     "field variation (σ = 0.15)", "Any detector ≥ 0.2 pooled",
+     "Check the false-alarm rate on honest reports at the same setting and for leakage (label-linked feature); "
+     "if the catch is real, report it and drop the limitation statement"],
 ]
-table(["Hyp.", "Statement", "Expected", "Basis", "Rejected if"], t4, [1.2, 5.0, 2.8, 4.8, 3.2], 9)
+table(["Hyp.", "Statement", "Expected", "Basis", "Rejected if", "If rejected"], t4,
+      [1.2, 3.3, 2.1, 3.6, 2.4, 4.4], 8.5)
 caption("Table 4 rows: hypotheses for Section 2.1 (expected results with the pilot as basis).")
 para(f"**H1 note.** The simulated honest median ({H1_MEDIAN:.2f} t/ha) is below the README's formula range 2.3–2.8, "
      "because the dataset also applies the rain factor (0.6–1.0), 25% single-drainage fields and field noise; the "
