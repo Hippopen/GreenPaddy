@@ -19,7 +19,7 @@ It can still change until the **interface freeze at the end of Week 4 (Fri 04/12
 | Registry salt | One secret for the whole registry, read from `.env` (`GREENPADDY_SALT`), which git ignores. Never committed | — |
 | Field-season key | `keccak256(abi_encode(fieldHash, season))`, computed inside the contract | `0xe01164b1…38e3` (2026 early season) |
 | Registered area | Hundredths of a hectare (`uint256`) | 5.25 ha = `525` |
-| Evidence hash | SHA-256 of the evidence file (32 bytes), passed as `bytes32` (`bytes.fromhex(sha256_hex)`). The contract only stores and compares it, never recomputes it | `0x1450a64f…b6c9` |
+| Evidence hash | SHA-256 of the evidence file (32 bytes), passed as `bytes32` (`bytes.fromhex(sha256_hex)`). The contract only stores and compares it, never recomputes it | `0xa3ba172e…898d` |
 | Nonce | `bytes32`, unique per approval | `keccak256("approval-0001")` |
 
 ---

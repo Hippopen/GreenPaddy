@@ -15,6 +15,7 @@ would let the same plot be registered twice under two different IDs.
     pip install eth-account
     python onchain_example.py
 """
+import hashlib
 import os
 from eth_abi import encode
 from eth_account import Account
@@ -82,7 +83,7 @@ if __name__ == "__main__":
     fh = field_hash(PLOT)
     code = season_code(2026, "early")
     key = field_season_key(fh, code)
-    evidence = keccak(b"water_log_C07-F12_2026-early.csv (example file contents)")
+    evidence = hashlib.sha256(b"water_log_C07-F12_2026-early.csv (example file contents)").digest()  # SHA-256 (interfaces v0.8)
     amount = 25 * 10**18                     # 25 credits = 25 t CO2e, 18 decimals
     nonce = keccak(text="approval-0001")
 
