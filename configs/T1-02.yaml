@@ -1,0 +1,20 @@
+# Week 4 card T1-02. Same datasets, split and model seeds as T7-02 (deterministic, so the fits are identical).
+config_id: T1-02
+scenario: Isolation Forest vs rule on phantom_awd (I1; H2c)
+hypothesis: H2c
+data: {path: Data/data/field_reports.csv, generator_seed: 42, fraud_rate: 0.05, generator_seeds: [101, 102, 103, 104, 105]}
+split: {train: 0.6, validation: 0.2, test: 0.2, split_seed: 42}
+rule_threshold: 1.5
+rule_grid: [1.1, 1.2, 1.3, 1.4, 1.5, 2.0]       # only used by the *_rule_tuned methods
+isolation_forest:
+  n_estimators: 300
+  max_samples: auto                             # 256
+  contamination: tuned_on_validation            # best validation F1; ties: higher recall, then smaller c
+  contamination_grid: [0.01, 0.02, 0.03, 0.05, 0.08, 0.10]
+methods: [isolation_forest, rule]
+fraud_type_filter: phantom_awd
+seeds: [1, 2, 3, 4, 5]
+metrics: [recall]
+test: pooled detected/total over 5 datasets x 5 seeds; Wilson 95% interval of the pooled IF recall
+expected: "IF 5/7 per seed; pooled IF recall 0.55-0.80; rule 0"
+rejected_if: "pooled IF recall < 0.5, or the rule detects any phantom_awd case"
