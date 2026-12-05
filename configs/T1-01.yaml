@@ -1,0 +1,19 @@
+# Week 4 card T1-01 (W4_Nhi Section D); values from Section 1.4 (Table 1.4).
+config_id: T1-01
+scenario: Combined detector vs rule (I1; H2a, H2b)
+hypothesis: H2a;H2b
+data: {path: Data/data/field_reports.csv, generator_seed: 42, fraud_rate: 0.05}
+split: {train: 0.6, validation: 0.2, test: 0.2, split_seed: 42}
+rule_threshold: 1.5
+rule_grid: [1.1, 1.2, 1.3, 1.4, 1.5, 2.0]       # only used by the *_rule_tuned methods
+isolation_forest:
+  n_estimators: 300
+  max_samples: auto                             # 256
+  contamination: tuned_on_validation            # best validation F1; ties: higher recall, then smaller c
+  contamination_grid: [0.01, 0.02, 0.03, 0.05, 0.08, 0.10]
+methods: [rule, rule_tuned, isolation_forest, registry, combined, combined_rule_tuned]
+seeds: [1, 2, 3, 4, 5]
+metrics: [precision, recall, f1, pr_auc, review_share]
+test: paired t-interval (df 4) of combined - rule F1 per seed
+expected: "combined F1 0.55-0.65 vs rule 0.26; difference 0.27-0.34; recall 0.65-0.78; review 6-9%"
+rejected_if: "95% CI of the paired F1 difference contains 0 (H2b); mean recall < 0.65 or review > 10% (H2a)"

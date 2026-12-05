@@ -1,0 +1,20 @@
+# Week 4 card T7-02. Data seeds 101-105 x model seeds 1-5; per-type counts pooled; honest median per dataset (H1).
+config_id: T7-02
+scenario: Five regenerated datasets (H1, H2c, H2d pooled)
+hypothesis: H1;H2c;H2d
+data: {path: Data/data/field_reports.csv, generator_seed: 42, fraud_rate: 0.05, generator_seeds: [101, 102, 103, 104, 105]}
+split: {train: 0.6, validation: 0.2, test: 0.2, split_seed: 42}
+rule_threshold: 1.5
+rule_grid: [1.1, 1.2, 1.3, 1.4, 1.5, 2.0]       # only used by the *_rule_tuned methods
+isolation_forest:
+  n_estimators: 300
+  max_samples: auto                             # 256
+  contamination: tuned_on_validation            # best validation F1; ties: higher recall, then smaller c
+  contamination_grid: [0.01, 0.02, 0.03, 0.05, 0.08, 0.10]
+methods: [rule, isolation_forest, registry, combined]
+seeds: [1, 2, 3, 4, 5]
+metrics: [precision, recall, f1, pr_auc, review_share]
+honest_median: true
+test: between-dataset SD of combined F1; pooled per-type counts with Wilson 95% intervals; honest median per dataset
+expected: "between-dataset SD of F1 <= 0.05; slight_inflation recall < 0.2; honest median 1.72-1.75 t/ha"
+rejected_if: "SD > 0.08, or H1, H2c or H2d rejected on the pooled counts"

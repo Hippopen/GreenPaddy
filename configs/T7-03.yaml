@@ -1,0 +1,24 @@
+# Week 4 card T7-03 (W4_T1_cards_I2_I3_T7-03). Deterministic calculation per dataset, no model seeds.
+# Credits = EF x (1 - SFw) x days x 28 / 1000 x (claim / Tier-2 formula), so each honest report keeps
+# its rain factor and noise and only the factors change.
+config_id: T7-03
+scenario: Emission-factor sensitivity of credit estimates (RQ1; H1b)
+hypothesis: H1b
+kind: factors
+data: {path: Data/data/field_reports.csv, generator_seed: 42, fraud_rate: 0.05, generator_seeds: [101, 102, 103, 104, 105]}
+reference_set: field_study
+factor_sets:
+  tier1:                     # IPCC 2019 Refinement default EF [9], IPCC SFw
+    ef: 1.22
+    sf_water: {single_drainage: 0.71, multiple_drainage: 0.55}
+  tier2:                     # Vietnam Tier 2, South [2] (the generator's factors), IPCC SFw
+    ef: {early: 1.95, mid: 1.83, late: 2.20}
+    sf_water: {single_drainage: 0.71, multiple_drainage: 0.55}
+  field_study:               # Vo et al. 2024 [13]: EF mean of 2.92 and 3.00; AWD SFw mean of 0.38 and 0.41
+    ef: 2.96
+    sf_water: {single_drainage: 0.71, multiple_drainage: 0.40}   # no single-drainage value in [13]: IPCC kept
+seeds: []
+metrics: [median_credit_t_ha, bias_pct_vs_field_study]
+test: mean bias of Tier 1 and Tier 2 vs the field study over 5 datasets, 95% t-interval (df 4)
+expected: "Tier 1 ~ -69%, Tier 2 ~ -45% to -55%; Tier 2 closer"
+rejected_if: "|Tier 2 bias| >= |Tier 1 bias| in any of the 5 datasets (H1b)"

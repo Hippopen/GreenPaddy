@@ -1,0 +1,19 @@
+# Week 4 card T7-01. Generator seed 42 at fraud rates 2/5/10%; contamination re-tuned on each validation set.
+config_id: T7-01
+scenario: Fraud rate 2%, 5%, 10%
+hypothesis: H2a-robustness
+data: {path: Data/data/field_reports.csv, generator_seed: 42, fraud_rate: 0.05, fraud_rates: [0.02, 0.05, 0.10]}
+split: {train: 0.6, validation: 0.2, test: 0.2, split_seed: 42}
+rule_threshold: 1.5
+rule_grid: [1.1, 1.2, 1.3, 1.4, 1.5, 2.0]       # only used by the *_rule_tuned methods
+isolation_forest:
+  n_estimators: 300
+  max_samples: auto                             # 256
+  contamination: tuned_on_validation            # best validation F1; ties: higher recall, then smaller c
+  contamination_grid: [0.01, 0.02, 0.03, 0.05, 0.08, 0.10]
+methods: [rule, isolation_forest, registry, combined]
+seeds: [1, 2, 3, 4, 5]
+metrics: [precision, recall, f1, pr_auc, review_share]
+test: combined recall per rate (mean, 95% CI) vs the 5% rate; combined F1 vs rule F1 per rate
+expected: "combined recall 0.62-0.80 at every rate; review ~4-6% / 6-9% / 12-16%"
+rejected_if: "recall at 2% or 10% differs from 5% by > 0.15; combined F1 <= rule F1 at any rate"
