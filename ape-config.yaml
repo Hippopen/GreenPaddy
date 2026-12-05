@@ -1,0 +1,15 @@
+name: greenpaddy
+
+plugins:
+  - name: vyper
+    version: 0.8.13
+  - name: foundry
+    version: 0.8.14
+
+vyper:
+  version: 0.4.3
+
+ethereum:
+  default_network: local
+  local:
+    default_provider: foundry
