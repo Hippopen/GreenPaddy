@@ -1,4 +1,1 @@
 result_id,type,file,scenario_id,hypothesis,source_data,script_command,git_commit,run_date,slide_no,paper_use,note
-R1,table,results/tables/Tab_T1-01_paired_vs_baseline.csv,T1-01,H1,results/raw/T1-01_runs.csv,python scripts/aggregate.py runs results/raw/T1-01_runs.csv --baseline baseline,abc1234,2026-12-01,7,Table 2 (main results),example row - replace
-R2,figure,results/figures/Fig_T1-01_pr_auc_by_method.pdf,T1-01,H1,results/raw/T1-01_runs.csv,python scripts/make_figures.py runs results/raw/T1-01_runs.csv --metric pr_auc,abc1234,2026-12-01,7,Fig. 3,example row - replace
-R3,number,results/tables/Tab_T5-01_gas.csv (row recordBatchRoot / 100),T5-01,H2,results/raw/T5-01_gas.csv,python scripts/aggregate.py gas results/raw/T5-01_gas.csv,abc1234,2026-12-01,2,Abstract,"key number quoted in the abstract"
