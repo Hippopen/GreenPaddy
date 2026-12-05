@@ -1,0 +1,57 @@
+\subsection{Status since Week 4}\label{sec:week4-update}
+% Writer: Phu. W5-12; status cut-off 5 December 2026 (Asia/Ho_Chi_Minh).
+% Part 0 is placed in Setup, as allowed by the team plan. Update before submission.
+\paragraph{Feedback and implementation status.}
+The team work plan records that no Week~4 feedback had been received by 4~December~2026.
+The inspected Drive folder and repository supplied no newer feedback document; this is
+the documented cut-off, not a claim about messages outside those sources. New feedback
+will be added to the response table before submission.
+
+\begin{table}[t]
+\caption{Feedback response status at the documented cut-off.}\label{tab:feedback-status}
+\centering
+\begin{tabular}{@{}p{0.36\linewidth}p{0.56\linewidth}@{}}
+\toprule
+Item & Response / status \\
+\midrule
+Week~4 lecturer feedback & Not received by 4 December, according to the team plan; add each comment and its response when available. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The inspected main-branch snapshot is \texttt{f89c2b9}. PR~10 supplies draft ML
+configurations, a runner and a dataset subsection; PR~11 supplies the credit contract,
+signature helpers and baseline contracts; PR~12 supplies the course ZIP files. All three
+were open when inspected on 5~December. Their descriptions report pilot checks, not final
+results. These observations do not establish that integration milestones have passed.
+
+\begin{table}[t]
+\caption{Milestone rescheduling after the 4 December course update. Revised dates are
+targets, not completed milestones. No milestone tag was present in the inspected repository.}
+\label{tab:milestone-update}
+\centering
+\begin{tabular}{@{}lp{0.18\linewidth}p{0.24\linewidth}p{0.36\linewidth}@{}}
+\toprule
+Milestone & Week~4 target & Revised target & Required evidence / current status \\
+\midrule
+M1 & 18 Dec 2026 & 6 Dec 2026 & \texttt{m1-impl}; passing implementation tests; pending \\
+M2 & 21 Dec 2026 & 7 Dec 2026, 12:00 & \texttt{m2-freeze}; frozen commit/configuration; pending \\
+M3 & 1 Jan 2027 & 9 Dec 2026, 12:00 & \texttt{m3-tests}; retained raw results and run status; pending \\
+M4 & 8 Jan 2027 & 10 Dec 2026 & \texttt{v1.0-report} and Release; reviewed paper and result package; pending \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Changes and their implications.}
+The shortened schedule moves M1--M4 into 6--10 December. Pre-freeze runs remain pilots
+and are excluded from final aggregates. A second Sepolia latency window on 7 December,
+20:00--22:00, and any transaction-count reduction remain subject to the owners' confirmation;
+neither is reported as executed. Suggested over-reporting and no-ERA5 experiments are
+additional analyses, not replacements for registered comparisons.
+
+PR~10 also documents a mixed-factor fallback in T7-03, a ranking definition for combined
+PR-AUC and local library versions differing from the pinned environment. These must be
+reviewed before M2. PR~11 proposes interface draft v0.9; the final interface and revert
+expectations must be reconciled at the freeze. The dated ledger in
+\path{results/DEVIATIONS.md} distinguishes adopted schedule changes, proposed changes
+and unresolved decisions, with the expected effect of each on the conclusions.
