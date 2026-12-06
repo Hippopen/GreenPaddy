@@ -132,7 +132,7 @@ def load_rainfall(rng, offline, cache_path, refresh=False):
         rain[site], source[site] = synthetic_daily_rain(rng, start, end), "synthetic"
 
     real = {s: rain[s] for s in SITES if source[s] == "era5"}
-    if real:
+    if real and missing:  # only rewrite the cache when something new was fetched
         pd.DataFrame(real).to_csv(cache_path)
     return rain, source
 
@@ -395,12 +395,14 @@ def main():
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--refresh-rain", action="store_true")
     ap.add_argument("--out", default="Data/field_reports.csv")
+    ap.add_argument("--rain-cache", default="",
+                    help="rainfall cache CSV (default: rainfall_cache.csv next to --out)")
     args = ap.parse_args()
 
     out_dir = os.path.dirname(args.out) or "."
     os.makedirs(out_dir, exist_ok=True)
     rng = np.random.default_rng(args.seed)
-    cache = os.path.join(out_dir, "rainfall_cache.csv")
+    cache = args.rain_cache or os.path.join(out_dir, "rainfall_cache.csv")
 
     rain, source = load_rainfall(rng, args.offline, cache, args.refresh_rain)
     registry = build_registry(rng, args.n_coops, args.fields_per_coop)
