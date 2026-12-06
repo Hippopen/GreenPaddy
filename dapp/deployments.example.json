@@ -1,0 +1,17 @@
+{
+  "local": {
+    "chain_id": 31337,
+    "rpc": "http://127.0.0.1:8545",
+    "start_block": 0,
+    "GreenPaddyCredit": null,
+    "TestUSD": null,
+    "Marketplace": null
+  },
+  "sepolia": {
+    "chain_id": 11155111,
+    "start_block": 0,
+    "GreenPaddyCredit": null,
+    "TestUSD": null,
+    "Marketplace": null
+  }
+}
