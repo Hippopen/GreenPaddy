@@ -160,3 +160,103 @@ def get_events(ctx: dict, contract_name: str, event: str, filters: dict | None =
         return None
     return getattr(c.events, event).get_logs(
         from_block=ctx["net"]["start_block"], argument_filters=filters or {})
+
+
+# --- Transactions -------------------------------------------------------------------------------
+
+# Revert messages from docs/interfaces.md v0.8, in plain words for the screen.
+REVERT_TEXT = {
+    "not admin": "Only the admin can do this.",
+    "zero address": "The address is empty.",
+    "zero area": "The registered area is 0.",
+    "field exists": "This field is already registered.",
+    "field not registered": "This field is not registered.",
+    "zero amount": "The amount must be more than 0.",
+    "not cooperative": "Only the field's own cooperative can submit a report for it.",
+    "already credited": "This field-season has already received credits.",
+    "no report": "There is no submitted report for this field-season.",
+    "report mismatch": "The approval does not match the report: amount above the claim, or different evidence.",
+    "evidence used": "This evidence file has already earned credits for another field-season.",
+    "nonce used": "This approval was already used (nonce replay).",
+    "bad signature": "The signature is not from a trusted verifier, or a signed value was changed.",
+    "over cap": "The amount is above the cap of 6 t CO2e per hectare for this field.",
+    "insufficient balance": "Not enough balance.",
+    "insufficient allowance": "Not enough allowance: approve the tokens first.",
+    "not seller": "Only the seller can do this.",
+    "not enough listed": "The listing does not have that many credits left.",
+    "payment failed": "The TestUSD payment failed.",
+}
+
+# Keys in .env that the DApp may use to sign transactions when the node has no unlocked account.
+SIGNER_ENV_KEYS = ("VERIFIER_PRIVATE_KEY", "DEPLOYER_PRIVATE_KEY")
+
+
+def revert_reason(exc: Exception) -> str:
+    """Plain-language text for a failed call or transaction."""
+    raw = str(getattr(exc, "message", None) or exc)
+    for msg, text in REVERT_TEXT.items():
+        if msg in raw:
+            return f"{text} (revert: `{msg}`)"
+    return f"Transaction failed: {raw}"
+
+
+def _env_signer(w3: Web3, sender: str):
+    """A local account from .env whose address is `sender`, or None."""
+    import os
+    for name in SIGNER_ENV_KEYS:
+        key = os.environ.get(name)
+        if not key:
+            continue
+        try:
+            acct = w3.eth.account.from_key(key)
+        except Exception:
+            continue
+        if acct.address == sender:
+            return acct
+    return None
+
+
+def send_tx(ctx: dict, call, label: str):
+    """Simulate, send and wait for 1 confirmation, showing the tx hash and any revert in plain words.
+
+    Uses the node's unlocked account (Anvil) or a matching key from .env. Returns the receipt or None.
+    """
+    w3, sender = ctx["w3"], ctx["account"]
+    if not (ctx["connected"] and sender):
+        st.error("Connect and pick an account in the sidebar first.")
+        return None
+    try:
+        call.call({"from": sender})  # dry run: surfaces the revert message before paying gas
+    except Exception as e:
+        st.error(f"{label}: {revert_reason(e)}")
+        return None
+    try:
+        unlocked = sender in w3.eth.accounts
+    except Exception:
+        unlocked = False
+    try:
+        if unlocked:
+            tx_hash = call.transact({"from": sender})
+        else:
+            signer = _env_signer(w3, sender)
+            if signer is None:
+                st.error(f"{label}: no way to sign for {sender}. On local, pick an Anvil account; "
+                         f"otherwise the account must match a key in .env.")
+                return None
+            tx = call.build_transaction({"from": sender, "nonce": w3.eth.get_transaction_count(sender)})
+            tx_hash = w3.eth.send_raw_transaction(signer.sign_transaction(tx).raw_transaction)
+    except Exception as e:
+        st.error(f"{label}: {revert_reason(e)}")
+        return None
+    st.write(f"{label} sent: tx `{tx_hash.to_0x_hex()}`. Waiting for 1 confirmation...")
+    try:
+        receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=180)
+    except Exception as e:
+        st.error(f"{label}: no receipt yet ({e}). Check the tx hash above later.")
+        return None
+    if receipt.status != 1:
+        st.error(f"{label} reverted in block {receipt.blockNumber} (tx `{tx_hash.to_0x_hex()}`).")
+        return None
+    st.success(f"{label} confirmed in block {receipt.blockNumber}, gas used {receipt.gasUsed:,} "
+               f"(tx `{tx_hash.to_0x_hex()}`).")
+    return receipt

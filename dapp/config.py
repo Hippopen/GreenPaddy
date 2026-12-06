@@ -25,6 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEPLOYMENTS_PATH = Path(os.environ.get("GREENPADDY_DEPLOYMENTS", REPO_ROOT / "deployments.json"))
 APE_MANIFEST_PATH = REPO_ROOT / ".build" / "__local__.json"
 RISK_SCORES_PATH = REPO_ROOT / "docs" / "week4" / "risk_scores.csv"
+FIELD_REPORTS_PATH = REPO_ROOT / "Data" / "data" / "field_reports.csv"  # report_id <-> evidence_hash
 
 CONTRACTS = ("GreenPaddyCredit", "TestUSD", "Marketplace")
 TOKEN_DECIMALS = 18  # interfaces v0.8: credits and TestUSD both use 18 decimals
