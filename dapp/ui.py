@@ -76,12 +76,14 @@ def _pick_account(w3: Web3, connected: bool) -> str | None:
             node_accounts = list(w3.eth.accounts)  # Anvil's unlocked test accounts; empty on Sepolia
         except Exception:
             node_accounts = []
+    env_accounts = {a: label for a, label in env_account_labels().items() if a not in node_accounts}
     saved = st.session_state.get(ACCOUNT_KEY)
-    options = node_accounts + [OTHER]
-    index = options.index(saved) if saved in options else (0 if node_accounts else len(options) - 1)
-    choice = st.sidebar.selectbox("Account", options, index=index)
+    options = node_accounts + list(env_accounts) + [OTHER]
+    index = options.index(saved) if saved in options else (0 if len(options) > 1 else len(options) - 1)
+    choice = st.sidebar.selectbox("Account", options, index=index,
+                                  format_func=lambda a: f"{a} ({env_accounts[a]})" if a in env_accounts else a)
     if choice == OTHER:
-        typed = st.sidebar.text_input("Wallet address", value=(saved or "") if saved not in node_accounts else "")
+        typed = st.sidebar.text_input("Wallet address", value=(saved or "") if saved not in options else "")
         choice = typed.strip()
     if choice and not Web3.is_address(choice):
         st.sidebar.error("Not a valid address")
@@ -188,7 +190,8 @@ REVERT_TEXT = {
 }
 
 # Keys in .env that the DApp may use to sign transactions when the node has no unlocked account.
-SIGNER_ENV_KEYS = ("VERIFIER_PRIVATE_KEY", "DEPLOYER_PRIVATE_KEY")
+SIGNER_ENV_KEYS = ("COOPERATIVE_PRIVATE_KEY", "BUYER_PRIVATE_KEY", "VERIFIER_PRIVATE_KEY",
+                   "DEPLOYER_PRIVATE_KEY")
 
 
 def revert_reason(exc: Exception) -> str:
@@ -198,6 +201,22 @@ def revert_reason(exc: Exception) -> str:
         if msg in raw:
             return f"{text} (revert: `{msg}`)"
     return f"Transaction failed: {raw}"
+
+
+def env_account_labels() -> dict:
+    """Address -> role label for each signing key set in .env (keys themselves are never returned)."""
+    import os
+    from eth_account import Account
+    out = {}
+    for name in SIGNER_ENV_KEYS:
+        key = os.environ.get(name)
+        if not key:
+            continue
+        try:
+            out.setdefault(Account.from_key(key).address, name.removesuffix("_PRIVATE_KEY").lower() + " key in .env")
+        except Exception:
+            continue
+    return out
 
 
 def _env_signer(w3: Web3, sender: str):

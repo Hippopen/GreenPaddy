@@ -17,6 +17,8 @@ The Sepolia RPC URL is never stored there: it is read from SEPOLIA_RPC_URL in .e
 This module only reads files and environment variables (no web3, no Streamlit), so it can be
 checked with plain Python.
 """
+import csv
+import datetime
 import json
 import os
 from pathlib import Path
@@ -26,6 +28,7 @@ DEPLOYMENTS_PATH = Path(os.environ.get("GREENPADDY_DEPLOYMENTS", REPO_ROOT / "de
 APE_MANIFEST_PATH = REPO_ROOT / ".build" / "__local__.json"
 RISK_SCORES_PATH = REPO_ROOT / "docs" / "week4" / "risk_scores.csv"
 FIELD_REPORTS_PATH = REPO_ROOT / "Data" / "data" / "field_reports.csv"  # report_id <-> evidence_hash
+REJECTIONS_PATH = REPO_ROOT / "results" / "rejections.csv"  # runtime output, gitignored
 
 CONTRACTS = ("GreenPaddyCredit", "TestUSD", "Marketplace")
 TOKEN_DECIMALS = 18  # interfaces v0.8: credits and TestUSD both use 18 decimals
@@ -129,3 +132,30 @@ def contract_sources(net: dict, abis: dict) -> dict:
         else:
             out[c] = (addr, None, "missing")
     return out
+
+
+REJECTION_FIELDS = ("rejected_at", "network", "chain_id", "contract", "fieldSeasonKey", "cooperative",
+                    "amount", "evidenceHash", "verifier", "reason")
+
+
+def load_rejections(network: str, contract: str | None, path: Path = REJECTIONS_PATH) -> dict:
+    """fieldSeasonKey (0x hex) -> row, for one network and contract address."""
+    if not path.exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["fieldSeasonKey"]: r for r in csv.DictReader(f)
+                if r.get("network") == network and (contract is None or r.get("contract") == contract)}
+
+
+def save_rejection(row: dict, path: Path = REJECTIONS_PATH) -> dict:
+    """Append one rejection (extra keys ignored, missing ones blank). Returns the row written."""
+    row = {k: row.get(k, "") for k in REJECTION_FIELDS}
+    row["rejected_at"] = row["rejected_at"] or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new_file = not path.exists()
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=REJECTION_FIELDS)
+        if new_file:
+            w.writeheader()
+        w.writerow(row)
+    return row

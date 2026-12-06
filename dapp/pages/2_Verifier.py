@@ -20,8 +20,15 @@ st.set_page_config(page_title="GreenPaddy: Verifier", layout="wide")
 ctx = sidebar()
 onchain = ctx["onchain"]
 credit = ctx["contracts"].get("GreenPaddyCredit")
-REJECTED_KEY = "gp_rejected"
-rejected = st.session_state.setdefault(REJECTED_KEY, set())
+contract_addr = credit.address if credit is not None else None
+rejections = config.load_rejections(ctx["network"], contract_addr)  # results/rejections.csv
+
+
+def is_rejected(e) -> bool:
+    """Rejected = this exact report (key, amount, evidence) was rejected. A resubmission shows again."""
+    r = rejections.get("0x" + e.args.fieldSeasonKey.hex())
+    return bool(r) and r["amount"] == str(e.args.amount) and r["evidenceHash"] == "0x" + e.args.evidenceHash.hex()
+
 
 st.title("Verifier")
 
@@ -76,7 +83,7 @@ else:
     latest = {}
     for e in reports:  # a report can be resubmitted until credited; the last one counts
         latest[e.args.fieldSeasonKey] = e
-    pending = [e for k, e in latest.items() if k not in minted and k not in rejected]
+    pending = [e for k, e in latest.items() if k not in minted and not is_rejected(e)]
 
 rows = []
 for e in pending:
@@ -141,10 +148,19 @@ else:
                                                     event.args.evidenceHash, nonce, v, r, s),
                 "approveAndMint")
         st.caption("Reload the page to refresh the pending list.")
+    reason = st.text_input("Reason for rejecting (optional, saved locally)")
     if col2.button("Reject"):
-        rejected.add(event.args.fieldSeasonKey)
+        config.save_rejection({
+            "network": ctx["network"], "chain_id": ctx["net"]["chain_id"], "contract": contract_addr,
+            "fieldSeasonKey": choice, "cooperative": event.args.cooperative, "amount": event.args.amount,
+            "evidenceHash": "0x" + event.args.evidenceHash.hex(), "verifier": verifier or "", "reason": reason,
+        })
         st.info("Rejected: nothing was signed. The report stays public on-chain and gets no credits. "
-                "(Hidden from this list for this browser session only.)")
+                f"Saved to {config.REJECTIONS_PATH.relative_to(config.REPO_ROOT)}; reload to refresh the list.")
+
+if rejections:
+    with st.expander(f"Rejected reports ({len(rejections)})"):
+        st.dataframe(pd.DataFrame(rejections.values()), hide_index=True)
 
 # --- All risk scores ------------------------------------------------------------------------------
 with st.expander("All AI risk scores (risk_scores.csv)"):
