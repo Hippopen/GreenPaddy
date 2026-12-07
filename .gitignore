@@ -18,3 +18,5 @@ Data/data/generated/
 
 # DApp runtime output: verifier rejections (dapp/pages/2_Verifier.py)
 results/rejections.csv
+# Anvil rehearsals of scripts/sepolia_flow.py (not results; the Sepolia log is kept)
+results/logs/local_flow.csv
