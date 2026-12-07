@@ -52,11 +52,11 @@ st.subheader("On-chain credit activity")
 if not ctx["connected"]:
     st.info("Connect to Anvil or Sepolia in the sidebar to load credit activity.")
     st.stop()
-st.caption("Each refresh scans one fixed block range from the deployment start block.")
+st.caption("Each refresh scans from deployment through head − 3, allowing public RPC nodes to catch up.")
 chunk = st.select_slider("Blocks per RPC log request", options=[100, 500, 1000, 2000], value=500)
 if st.button("Refresh activity", type="primary"):
     st.session_state.pop("gp_dashboard_snapshot", None)
-key = (ctx["network"], ctx["net"]["chain_id"], ctx["net"]["start_block"],
+key = ("head-minus-3-with-reports-v1", ctx["network"], ctx["net"]["chain_id"], ctx["net"]["start_block"],
        tuple(sorted(ctx["net"]["addresses"].items())), ctx["net"]["rpc"], chunk)
 saved = st.session_state.get("gp_dashboard_snapshot")
 if not saved or saved["key"] != key:
@@ -78,13 +78,28 @@ for col, name, label in zip(cols, ["minted", "listed", "sold", "retired"],
                             ["Minted (t CO2e)", "Listed, cumulative (t CO2e)",
                              "Sold, cumulative (t CO2e)", "Retired (t CO2e)"]):
     col.metric(label, display_amount(totals[name]))
-left, right = st.columns(2)
+left, middle, right = st.columns(3)
 left.metric("Cooperative proceeds (TestUSD)", display_amount(totals["income"]))
-right.metric("Currently listed (t CO2e)", display_amount(totals["active_listed"]))
+middle.metric("Currently listed (t CO2e)", display_amount(totals["active_listed"]))
+right.metric("Total supply (t CO2e)", display_amount(snapshot["supply_base_units"]),
+             help="Contract totalSupply at the same head − 3 snapshot used for reconciliation.")
+st.metric("On-chain reports submitted", f"{totals['reports_submitted']:,}",
+          help="Count of ReportSubmitted events, including resubmissions; separate from risk-file rows.")
 st.caption("Listed/sold totals measure activity and can include relisting. Currently listed excludes "
            "purchased and cancelled quantities. Proceeds sum the actual paid field in Sold events.")
 st.caption(f"{ctx['network']} (chain {snapshot['chain_id']}), blocks "
            f"{snapshot['from_block']:,}–{snapshot['to_block']:,}. Snapshot {snapshot['block_hash']}.")
+st.subheader("Latest 20 activity events")
+latest = [{"Block": row["block"], "Log index": row["log_index"], "Event": row["event"],
+           "Transaction": (f"https://sepolia.etherscan.io/tx/{row['tx_hash']}"
+                           if snapshot["chain_id"] == 11155111 else row["tx_hash"])}
+          for row in reversed(snapshot["events"][-20:])]
+if latest:
+    columns = ({"Transaction": st.column_config.LinkColumn("Transaction", display_text="View transaction")}
+               if snapshot["chain_id"] == 11155111 else {})
+    st.dataframe(pd.DataFrame(latest), hide_index=True, column_config=columns)
+else:
+    st.info("No activity events in this confirmed block range.")
 if snapshot["supply_matches"] and snapshot["escrow_matches"]:
     st.success("Event totals match the credit supply and marketplace escrow at the snapshot block.")
 else:
