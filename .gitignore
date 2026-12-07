@@ -20,3 +20,6 @@ Data/data/generated/
 results/rejections.csv
 # Anvil rehearsals of scripts/sepolia_flow.py (not results; the Sepolia log is kept)
 results/logs/local_flow.csv
+# Anvil rehearsals of scripts/latency_sepolia.py --dry-run (not results)
+results/logs/T5-L_latency_anvil.csv
+results/logs/T5-L_setup_anvil.csv
