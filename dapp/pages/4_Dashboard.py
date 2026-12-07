@@ -1,14 +1,107 @@
-"""Dashboard screen: stub slot. Phú builds the content.
+"""W5-25: read-only event accounting and review-workload Dashboard."""
+import json
+import os
+from pathlib import Path
 
-Use ctx from sidebar() for the connection, network and contracts (see dapp/ui.py).
-"""
+import pandas as pd
 import streamlit as st
 
-from ui import placeholder, sidebar
+import config
+from dashboard_data import read_snapshot, risk_summary, units
+from ui import sidebar
 
 st.set_page_config(page_title="GreenPaddy: Dashboard", layout="wide")
-ctx = sidebar()
+try:
+    ctx = sidebar()
+except Exception:
+    st.error("Could not initialise the selected network. Check the RPC and deployment settings.")
+    st.stop()
 
 st.title("Dashboard")
-placeholder("this page is a slot for the dashboard (Phú). "
-            "ctx['contracts'], ctx['w3'] and ctx['net'] are ready to use.")
+st.caption("Credit activity on the selected test network. Payments are in TestUSD.")
+
+
+def display_amount(value):
+    amount = units(value)
+    return "<0.000001" if 0 < amount < units(10**12) else f"{amount:,.6f}".rstrip("0").rstrip(".")
+
+
+st.subheader("Reports flagged for review")
+pilot = st.checkbox("Use the Week 4 pilot risk export", value=False)
+scope = st.selectbox("Report population", ["All reports", "Test split only"])
+risk_path = (config.RISK_SCORES_PATH if pilot else
+             Path(os.environ.get("GREENPADDY_DASHBOARD_RISK",
+                                 config.REPO_ROOT / "results/raw/risk_scores.csv")))
+if not risk_path.exists():
+    st.info("The current risk export is not available yet. Nhi's --risk-out export can be read here when ready.")
+else:
+    try:
+        risk = risk_summary(risk_path, "test" if scope == "Test split only" else None)
+        if pilot:
+            st.warning("Week 4 pilot data; keep this separate from the official experiment results.")
+        st.metric("Reports flagged", "n/a" if risk["share"] is None else f"{risk['share']:.1%}",
+                  help="The exported flag combines the AI, rule and registry checks.")
+        st.caption(f"{risk['flagged']:,} flagged / {risk['reports']:,} reports ({risk['split']}). "
+                   f"File: {risk_path.name}. Run type: {risk['run_type']}; commit: {risk['git_commit']}.")
+        with st.expander("Risk export fingerprint"):
+            st.code(risk["sha256"])
+    except (OSError, UnicodeError, ValueError):
+        st.error("The risk export could not be counted. Check its columns, flags and unique report IDs.")
+
+st.subheader("On-chain credit activity")
+if not ctx["connected"]:
+    st.info("Connect to Anvil or Sepolia in the sidebar to load credit activity.")
+    st.stop()
+st.caption("Each refresh scans one fixed block range from the deployment start block.")
+chunk = st.select_slider("Blocks per RPC log request", options=[100, 500, 1000, 2000], value=500)
+if st.button("Refresh activity", type="primary"):
+    st.session_state.pop("gp_dashboard_snapshot", None)
+key = (ctx["network"], ctx["net"]["chain_id"], ctx["net"]["start_block"],
+       tuple(sorted(ctx["net"]["addresses"].items())), ctx["net"]["rpc"], chunk)
+saved = st.session_state.get("gp_dashboard_snapshot")
+if not saved or saved["key"] != key:
+    try:
+        with st.spinner("Reading credit and marketplace events..."):
+            snapshot = read_snapshot(ctx["w3"], ctx["contracts"], chain_id=ctx["net"]["chain_id"],
+                                     start_block=ctx["net"]["start_block"], chunk_size=chunk)
+        saved = {"key": key, "data": snapshot}
+        st.session_state["gp_dashboard_snapshot"] = saved
+    except Exception as exc:
+        # Do not expose a provider URL or a key in an RPC exception.
+        st.error("Activity could not be loaded completely. Check the selected chain, compiled ABIs, "
+                 "contract addresses and RPC log limits; then refresh. No totals are shown for a failed scan.")
+        st.stop()
+snapshot = saved["data"]
+totals = snapshot["totals"]
+cols = st.columns(4)
+for col, name, label in zip(cols, ["minted", "listed", "sold", "retired"],
+                            ["Minted (t CO2e)", "Listed, cumulative (t CO2e)",
+                             "Sold, cumulative (t CO2e)", "Retired (t CO2e)"]):
+    col.metric(label, display_amount(totals[name]))
+left, right = st.columns(2)
+left.metric("Cooperative proceeds (TestUSD)", display_amount(totals["income"]))
+right.metric("Currently listed (t CO2e)", display_amount(totals["active_listed"]))
+st.caption("Listed/sold totals measure activity and can include relisting. Currently listed excludes "
+           "purchased and cancelled quantities. Proceeds sum the actual paid field in Sold events.")
+st.caption(f"{ctx['network']} (chain {snapshot['chain_id']}), blocks "
+           f"{snapshot['from_block']:,}–{snapshot['to_block']:,}. Snapshot {snapshot['block_hash']}.")
+if snapshot["supply_matches"] and snapshot["escrow_matches"]:
+    st.success("Event totals match the credit supply and marketplace escrow at the snapshot block.")
+else:
+    st.warning("Reconciliation needs review: check supply, escrow and the complete event range. "
+               "Direct token transfers to the marketplace can increase escrow without creating a listing.")
+if snapshot["income_by_seller"]:
+    st.dataframe(pd.DataFrame([{"Cooperative": seller, "Proceeds (TestUSD)": str(units(paid))}
+                              for seller, paid in sorted(snapshot["income_by_seller"].items())]),
+                 hide_index=True)
+with st.expander("Event audit trail"):
+    # uint256 amounts exceed Arrow's int64; preserve exact base units as decimal strings.
+    audit = pd.DataFrame([{key: str(value) for key, value in row.items()}
+                          for row in snapshot["events"]])
+    st.dataframe(audit, hide_index=True)
+    st.download_button("Download event audit CSV", audit.to_csv(index=False),
+                       file_name=f"GreenPaddy_{ctx['network']}_{snapshot['to_block']}_events.csv",
+                       mime="text/csv")
+    st.download_button("Download snapshot JSON", json.dumps(snapshot, indent=2),
+                       file_name=f"GreenPaddy_{ctx['network']}_{snapshot['to_block']}_snapshot.json",
+                       mime="application/json")
