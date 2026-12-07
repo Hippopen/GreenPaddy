@@ -85,7 +85,7 @@ The full per-ID ledger records target units, source, retained counts and missing
     (ROOT/'results/tables/Tab_W5_progress.tex').write_text(text, encoding='utf-8')
     milestone = [
         ('Lecturer feedback', 'None recorded by 4 Dec', 'Append comments when received'),
-        ('Leader feedback, 7 Dec', 'Freeze +3.5 h; Results due Tue 8 Dec', 'D12, D13, D18; threshold 1.5 retained'),
+        ('Leader feedback, 7 Dec', 'Freeze +2 h 14 min; Results Tue 8 Dec', 'D12, D13, D18; threshold 1.5 retained'),
         ('M1 implementation', r'\texttt{m1-impl}: \texttt{4467e99}', 'Tag observed; no tag-time inference'),
         ('M2 configuration', r'\texttt{m2-freeze}: \texttt{499c8e6}', 'Contracts frozen; runner additions D10'),
         ('M3 tests', '9 Dec, 12:00 target', 'Official artifacts incomplete'),
@@ -106,16 +106,16 @@ def verdict_table(attacks, reuse, gas):
               and r['Evidence size (B)'] == '1024')
     pending = 'Not available; no final $n$/CI'
     data = [
-        ('H1', r'Honest median in registered range$^{*}$', pending, 'Inconclusive'),
-        ('H1b', 'Tier 2 closer than Tier 1 in all five datasets', pending, 'Inconclusive'),
-        ('H2a', r'Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud', pending, 'Inconclusive'),
-        ('H2b', r'Paired F1 difference: lower 95\% bound $>0$', pending, 'Inconclusive'),
-        ('H2c', r'Phantom-AWD IF recall $\geq .50$; rule 0', pending, 'Inconclusive'),
-        ('H2d', r'Slight-inflation recall $<.20$ per detector$^{*}$', pending, 'Inconclusive'),
-        ('H3a', r'Gas estimate error $\leq25\%$ by configuration$^{*}$', pending, 'Inconclusive'),
-        ('H3b', r'All specified state/event/revert checks$^{*}$', pending, 'Inconclusive'),
-        ('H3c', r'Later-mint gas change $<1\%$ (1 vs 100 prior)$^{*}$', pending, 'Inconclusive'),
-        ('H3d', r'Latency median/p95/max within registered limits$^{*}$', pending, 'Inconclusive'),
+        ('H1', r'Honest median in registered range$^{*}$', pending, 'Pending'),
+        ('H1b', 'Tier 2 closer than Tier 1 in all five datasets', pending, 'Pending'),
+        ('H2a', r'Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud', pending, 'Pending'),
+        ('H2b', r'Paired F1 difference: lower 95\% bound $>0$', pending, 'Pending'),
+        ('H2c', r'Phantom-AWD IF recall $\geq .50$; rule 0', pending, 'Pending'),
+        ('H2d', r'Slight-inflation recall $<.20$ per detector$^{*}$', pending, 'Pending'),
+        ('H3a', r'Gas estimate error $\leq25\%$ by configuration$^{*}$', pending, 'Pending'),
+        ('H3b', r'All specified state/event/revert checks$^{*}$', pending, 'Pending'),
+        ('H3c', r'Later-mint gas change $<1\%$ (1 vs 100 prior)$^{*}$', pending, 'Pending'),
+        ('H3d', r'Latency median/p95/max within registered limits$^{*}$', pending, 'Pending'),
         ('H3e', '8/8 blocked; all replay/domain property cases rejected',
          '8/8; 200/200 each (R1, R6)', 'Supported'),
         ('H3f', 'Ours 0 reuse; baseline at least one',
@@ -126,7 +126,7 @@ def verdict_table(attacks, reuse, gas):
          r'0 fields; $n=10$/size/design (R11)', 'Supported'),
     ]
     text = table('R15: hypothesis audit using available frozen operational criteria. '
-                 'Supported verdicts apply only to the stated cards; missing runs are inconclusive.',
+                 'Supported verdicts apply only to the stated cards; other hypotheses are Pending for the 9 December, 12:00 (Saigon) results review.',
                  'tab:verdict', 'lp{0.31\\linewidth}p{0.31\\linewidth}l',
                  ['ID', 'Expected / acceptance criterion', 'Observed ($n$, uncertainty)', 'Verdict'], data,
                  r'$^{*}$ Exact submitted Week 4 wording/counts await owner confirmation; '
