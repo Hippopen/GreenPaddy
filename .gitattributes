@@ -1,0 +1,3 @@
+# Evidence files are hashed (SHA-256) and the hash goes on-chain: keep their bytes exactly as committed,
+# with no line-ending conversion on Windows checkouts.
+docs/week5/demo/*.csv -text

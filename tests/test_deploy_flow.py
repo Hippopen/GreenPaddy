@@ -6,17 +6,23 @@ Each script's main() runs exactly as `ape run <script>` would, with the environm
 deployments.json: submitReport -> approveAndMint (signed with greenpaddy/onchain.py) ->
 approve + list -> buy -> retire. deployments.json goes to a temporary folder, never the repo root.
 
+W5-23 prep: scripts/sepolia_flow.py runs the same flow on Anvil (after deploy, register and mint),
+with its transaction log in a temporary folder too.
+
 The verifier key is the PUBLIC demo key from tests/gp_helpers.py; never use it on a real network.
 """
+import csv
+import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
 from eth_utils import keccak
 
 from gp_helpers import CREDIT, DEMO_SALT, PRICE, USD, VERIFIER, args, cost
-from greenpaddy.onchain import evidence_hash, field_hash, season_code, sign_approval
+from greenpaddy.onchain import evidence_hash, field_hash, field_season_key, season_code, sign_approval
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,6 +38,13 @@ deploy_script = load_module("gp_deploy_script", ROOT / "scripts" / "deploy.py")
 register_script = load_module("gp_register_script", ROOT / "scripts" / "register_fields.py")
 mint_script = load_module("gp_mint_script", ROOT / "scripts" / "mint_testusd.py")
 dapp_config = load_module("gp_dapp_config", ROOT / "dapp" / "config.py")
+flow_script = load_module("gp_flow_script", ROOT / "scripts" / "sepolia_flow.py")
+
+FLOW_STEPS = [
+    ("GreenPaddyCredit", "submitReport"), ("GreenPaddyCredit", "approveAndMint"),
+    ("GreenPaddyCredit", "approve"), ("Marketplace", "list"), ("TestUSD", "approve"),
+    ("Marketplace", "buy"), ("GreenPaddyCredit", "retire"),
+]
 
 
 @pytest.fixture
@@ -142,3 +155,103 @@ def test_deploy_register_mint_and_full_flow(demo_env, project, chain, admin, coo
     assert event["amount"] == retired and event["beneficiary"] == "GreenPaddy demo buyer"
     assert credit.balanceOf(buyer) == bought - retired
     assert credit.totalSupply() == amount - retired                 # burned, not just logged
+
+
+# ---------------------------------------------------------------- W5-23 prep: scripts/sepolia_flow.py
+
+@pytest.fixture
+def flow_env(demo_env, tmp_path, monkeypatch):
+    """demo_env plus the flow's settings: the demo verifier key, no aliases (Anvil test accounts),
+    a clean git tree and the log in tmp_path. Returns the log path."""
+    monkeypatch.setenv("VERIFIER_KEY", "0x" + bytes(VERIFIER.key).hex())
+    monkeypatch.delenv("COOP_ALIAS", raising=False)
+    monkeypatch.delenv("BUYER_ALIAS", raising=False)
+    monkeypatch.setattr(flow_script, "LOG_DIR", tmp_path / "logs")
+    monkeypatch.setattr(flow_script, "git_commit", lambda: "abc1234")
+    return tmp_path / "logs" / "local_flow.csv"
+
+
+def test_flow_evidence_file_is_stable():
+    data = flow_script.EVIDENCE_FILE.read_bytes()
+    assert b"\r" not in data                       # LF only (.gitattributes keeps it so on Windows)
+    assert data.startswith(b"date,field_id,")
+
+
+def test_flow_checks_before_sending(flow_env, monkeypatch):
+    monkeypatch.setattr(flow_script, "git_commit", lambda: "abc1234-dirty")
+    with pytest.raises(SystemExit, match="tracked files are modified"):
+        flow_script.main()
+    monkeypatch.setattr(flow_script, "git_commit", lambda: "abc1234")
+
+    deploy_script.main()
+    with pytest.raises(SystemExit, match="not registered: run scripts/register_fields.py"):
+        flow_script.main()
+    register_script.main()
+    with pytest.raises(SystemExit, match="run scripts/mint_testusd.py"):
+        flow_script.main()
+    mint_script.main()
+
+    monkeypatch.setenv("VERIFIER_KEY", "0x" + keccak(text="not a verifier").hex())
+    with pytest.raises(SystemExit, match="is not a verifier"):
+        flow_script.main()
+    monkeypatch.setenv("VERIFIER_KEY", "0x1234")
+    with pytest.raises(SystemExit, match="VERIFIER_KEY is not a valid private key"):
+        flow_script.main()
+    monkeypatch.delenv("VERIFIER_KEY")
+    with pytest.raises(SystemExit, match="VERIFIER_KEY is not set"):
+        flow_script.main()
+    assert not flow_env.exists()                  # nothing was sent, so nothing was logged
+
+
+def test_sepolia_flow_on_anvil(demo_env, flow_env, capsys, project, chain, coop, buyer):
+    deploy_script.main()
+    register_script.main()
+    mint_script.main()
+    entry = json.loads(demo_env.read_text(encoding="utf-8"))["local"]
+    credit = project.GreenPaddyCredit.at(entry["GreenPaddyCredit"])
+    usd = project.TestUSD.at(entry["TestUSD"])
+    market = project.Marketplace.at(entry["Marketplace"])
+    start = chain.blocks.head.number
+
+    flow_script.main()
+
+    # ---- the log: 7 rows in order, all mined, in the agreed columns
+    with open(flow_env, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        assert tuple(reader.fieldnames) == flow_script.LOG_COLUMNS
+        assert reader.fieldnames[:6] == ["tx_hash", "function", "block", "gas_used", "status", "timestamp"]
+        rows = list(reader)
+    assert [(r["contract"], r["function"]) for r in rows] == FLOW_STEPS
+    assert all(r["status"] == "success" and r["network"] == "local" and r["git_commit"] == "abc1234" for r in rows)
+    assert all(re.fullmatch(r"0x[0-9a-f]{64}", r["tx_hash"]) for r in rows)
+    assert len({r["tx_hash"] for r in rows}) == 7
+    blocks = [int(r["block"]) for r in rows]
+    assert blocks == sorted(blocks) and blocks[0] > start and blocks[-1] <= chain.blocks.head.number
+    assert all(int(r["gas_used"]) > 21_000 for r in rows)
+    assert all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", r["timestamp"]) for r in rows)
+
+    # ---- on-chain result: reported with the file's SHA-256, minted, sold in full, retired, burned
+    fid = register_script.read_fields()[0][0]
+    key = field_season_key(field_hash(fid, DEMO_SALT), season_code(2026, "early"))
+    sha = hashlib.sha256(flow_script.EVIDENCE_FILE.read_bytes()).digest()
+    assert credit.reportedEvidence(key) == sha and credit.credited(key) and credit.usedEvidence(sha)
+    assert credit.reportedAmount(key) == 25 * CREDIT
+    pay = cost(25 * CREDIT)
+    assert pay == 163_250_000_000_000_000_000     # 25 t x 6.53 TestUSD
+    assert usd.balanceOf(coop) == pay and usd.balanceOf(buyer) == 1_000 * USD - pay
+    assert market.listings(1).amount == 0 and market.nextListingId() == 2
+    assert credit.balanceOf(coop) == 0 and credit.balanceOf(buyer) == 0
+    assert credit.totalSupply() == 0              # the 25 t minted are retired (burned)
+    retired = [args(log) for log in credit.CreditRetired.range(start, chain.blocks.head.number + 1)]
+    assert retired == [{"buyer": buyer.address, "amount": 25 * CREDIT, "beneficiary": "Company X 2026"}]
+
+    # ---- the verifier key is never printed or logged
+    out = capsys.readouterr()
+    key_hex = bytes(VERIFIER.key).hex()
+    assert key_hex not in (out.out + out.err).lower() and key_hex not in flow_env.read_text().lower()
+    assert "fieldHash 0x" in out.out and fid not in out.out
+
+    # ---- a second run on the same deployment stops before sending anything
+    with pytest.raises(SystemExit, match="already ran on this deployment"):
+        flow_script.main()
+    assert len(flow_env.read_text(encoding="utf-8").splitlines()) == 1 + 7

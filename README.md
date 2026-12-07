@@ -324,13 +324,18 @@ python scripts/evaluate_detectors.py
 
 Contracts, deploy scripts and tests run in environment 2 (`requirements-chain.txt`: Ape 0.8.55 with Vyper 0.4.3 and Foundry's Anvil). Run every command from the repo root with that environment active. Copy `.env.example` to `.env` and fill in the addresses and the salt. `.env` is git-ignored: never commit it, and never paste a key into a command.
 
-The three scripts read their settings from the environment, so load `.env` first in each new terminal: `set -a; . ./.env; set +a`.
+The scripts read their settings from the environment, so load `.env` first in each new terminal: `set -a; . ./.env; set +a` in bash, or in PowerShell:
+
+```powershell
+foreach ($l in Get-Content .env) { if ($l -match '^\s*([A-Za-z_]\w*)\s*=\s*(.*)$') { Set-Item "env:$($Matches[1])" $Matches[2].Trim().Trim('"') } }
+```
 
 | Script | Does | Reads from `.env` |
 |---|---|---|
 | `scripts/deploy.py` | Deploys TestUSD, GreenPaddyCredit and Marketplace(credit, payment), trusts the verifier, writes `deployments.json` | `VERIFIER_ADDRESS`, `DEPLOYER_ALIAS` (Sepolia) |
 | `scripts/register_fields.py` | Registers the fictional plots of `configs/demo_fields.yaml` to the cooperative; prints only hashes | `GREENPADDY_SALT`, `COOPERATIVE_ADDRESS` |
 | `scripts/mint_testusd.py` | Mints 1,000 TestUSD to the demo buyer | `BUYER_ADDRESS` |
+| `scripts/sepolia_flow.py` | One end-to-end flow in 7 transactions, each logged to `results/logs/<network>_flow.csv` (see below) | `COOP_ALIAS`, `BUYER_ALIAS`, `VERIFIER_KEY`, `GREENPADDY_SALT` |
 
 **Anvil (local):**
 
@@ -343,27 +348,54 @@ set -a; . ./.env; set +a
 ape run deploy --network ethereum:local:foundry
 ape run register_fields --network ethereum:local:foundry
 ape run mint_testusd --network ethereum:local:foundry
+ape run sepolia_flow --network ethereum:local:foundry    # optional rehearsal of the Sepolia flow
 streamlit run dapp/app.py                                # the DApp reads deployments.json
 ```
 
-On Anvil the deployer is Anvil's first account unless `DEPLOYER_ALIAS` is set. A fresh Anvil always gives the same contract addresses.
+On Anvil the deployer is Anvil's first account unless `DEPLOYER_ALIAS` is set. A fresh Anvil always gives the same contract addresses. Without `COOP_ALIAS`/`BUYER_ALIAS`, the flow uses the Anvil accounts at `COOPERATIVE_ADDRESS` and `BUYER_ADDRESS`, so set those to Anvil test accounts for a rehearsal.
 
 **Sepolia:**
 
 ```bash
-ape accounts import deployer          # once per machine: paste the deploy wallet's key when asked
-                                      # and choose a passphrase; Ape keeps it encrypted in ~/.ape
-set -a; . ./.env; set +a              # with DEPLOYER_ALIAS=deployer and SEPOLIA_RPC_URL set
+ape accounts import deployer          # once per machine and wallet: paste the wallet's key when asked
+ape accounts import coop              # and choose a passphrase; Ape keeps the key encrypted in ~/.ape
+ape accounts import buyer
+set -a; . ./.env; set +a              # DEPLOYER_ALIAS=deployer, COOP_ALIAS=coop, BUYER_ALIAS=buyer, SEPOLIA_RPC_URL set
 export WEB3_PROVIDER_URI="$SEPOLIA_RPC_URL"
 ape run deploy --network ethereum:sepolia:node
 ape run register_fields --network ethereum:sepolia:node
 ape run mint_testusd --network ethereum:sepolia:node
-git add deployments.json && git commit -m "Sepolia deployment"
+ape run sepolia_flow --network ethereum:sepolia:node
+git add deployments.json results/logs/sepolia_flow.csv && git commit -m "Sepolia deployment and flow log"
 ```
 
-- Ape asks for the passphrase before it signs anything. The scripts never see or print a key.
+- Ape asks for the passphrase before it signs anything. Apart from `VERIFIER_KEY` (below), the scripts never see a key, and they print none.
+- `COOPERATIVE_ADDRESS` and `BUYER_ADDRESS` must be the addresses of the `coop` and `buyer` accounts. Both wallets need a little Sepolia ETH for gas (the flow checks before it sends).
 - `deploy.py` refuses Sepolia while tracked files are modified, so `deployments.json` names the exact commit. It also refuses to replace an existing Sepolia entry unless `GREENPADDY_REDEPLOY=1` is set.
 - Without `WEB3_PROVIDER_URI`, Ape picks a public Sepolia RPC.
+
+**End-to-end flow (`scripts/sepolia_flow.py`, W5-23):** 25 t on the first demo field, 2026 early season:
+
+1. The coop calls `submitReport`. The evidence hash is the SHA-256 of `docs/week5/demo/water_log_demo.csv`, a fictional water log.
+2. The coop calls `approveAndMint` with the verifier's signature from `greenpaddy/onchain.py`, using the chain ID and credit address in `deployments.json`.
+3. The coop approves the marketplace and lists the 25 t at 6.53 TestUSD/t.
+4. The buyer approves 163.25 TestUSD and buys the 25 t.
+5. The buyer retires them for "Company X 2026".
+
+Each transaction waits for 1 confirmation (its receipt in a block). It then appends a row to `results/logs/sepolia_flow.csv` (`local_flow.csv` on Anvil), including failed attempts:
+
+`tx_hash, function, block, gas_used, status, timestamp, contract, network, git_commit`
+
+`timestamp` is the block time in UTC.
+
+- `VERIFIER_KEY` is the verifier wallet's private key, in `.env` only. The script uses it in memory to sign the approval, and never prints or writes it.
+- Before sending anything, the script checks that:
+  - no tracked file is modified;
+  - `deployments.json` matches the chain;
+  - the verifier is trusted, and the field is registered to `coop`;
+  - the flow has not already run on this deployment;
+  - the buyer has the TestUSD, and both wallets have ETH.
+- On Sepolia it shows the plan and asks once. Each account then asks for its passphrase once and signs this run's 7 transactions without further prompts (Ape autosign, switched off when the script ends).
 
 **`deployments.json`** (repo root) has one entry per network, in the shape `dapp/deployments.example.json` describes. It holds public data only:
 
@@ -384,7 +416,9 @@ git add deployments.json && git commit -m "Sepolia deployment"
 
 `start_block` is the block of the first deployment transaction; the DApp reads events from there. The `local` entry also has `"rpc": "http://127.0.0.1:8545"`. The Sepolia RPC URL stays in `.env`.
 
-**Tests:** `ape test tests/ -s` runs everything on a fresh Anvil, including `tests/test_deploy_flow.py`. That test runs the three scripts, then report → approval → mint → list → buy → retire.
+**Tests:** `ape test tests/ -s` runs everything on a fresh Anvil, including `tests/test_deploy_flow.py`. That file:
+- runs the deploy, register and mint scripts, then report → approval → mint → list → buy → retire;
+- runs `sepolia_flow.py` on Anvil, including its refusals.
 
 **Project documents:**
 
