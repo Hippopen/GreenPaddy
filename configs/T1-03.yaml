@@ -1,0 +1,54 @@
+# Week 4 card T1-03 (W4_T1_cards_I2_I3_T7-03). Added after m2-freeze (results/DEVIATIONS.md D10):
+# preconditions, attacks, steps, expected, pass and rejected_if are copied verbatim from the card.
+# The `run:` values are not on the card: they are the Table 2 set-up of the T3/T4 tests
+# (tests/gp_helpers.py), used so that both contracts see the same plot, report and verifier.
+# Run on a fresh Anvil:  python scripts/run_t1_baselines.py --only T1-03
+config_id: T1-03
+scenario: Once-per-field-season minting vs signature-only minting (I2; H3e)
+hypothesis: H3e
+kind: chain
+preconditions: >-
+  Fresh Anvil chain. Deployed: GreenPaddyCredit (interfaces v0.8) and BaselineMint.vy, whose
+  mint(to, amount, v, r, s) only checks that a trusted verifier signed keccak256(to, amount).
+  Same verifier key for both; 2 cooperatives, 1 attacker account; one registered plot with a
+  public report (ours).
+attacks:
+  1: replay of a used approval
+  2: a second approval for the same field-season with a new nonce
+  3: the same plot registered for a second cooperative
+  4: an approval above the public claim
+  5: the same evidence used for another field-season
+  6: an approval reused on another chain or contract
+  7: front-running with a copied approval
+  8: a zero-amount approval
+steps:
+  - Deploy both contracts and take an Anvil snapshot.
+  - "For each attack: run it against the baseline and record whether credits were minted against the rule; revert to the snapshot."
+  - Run the same attack against ours; record the revert message, or, for (7), where the credits went.
+  - "Measure mint gas on both: 10 calls each with different data."
+  - Repeat attacks (1) and (6) with 200 Hypothesis cases (random nonces, chain IDs, addresses) on ours.
+methods: [ours, baseline]            # ours = GreenPaddyCredit.approveAndMint; baseline = BaselineMint.mint
+gas: {calls_per_contract: 10}
+hypothesis_settings: {attacks: [1, 6], method: ours, max_examples: 200, deadline: null, seed: 20261125}
+metrics: [blocked, gas_used, property_case_rejected]
+expected: >-
+  Ours blocks 8/8 (for (7) the credits still reach the registered cooperative; the others revert
+  with the messages in Table 2). The baseline blocks 1/8: only front-running, because its signature
+  covers the recipient. The zero-amount approval is accepted by the baseline but has no effect there
+  (it has no per-field-season lock), so it counts as not blocked. Gas: ours ≈ 115k–135k vs baseline
+  ≈ 60k–75k per mint, so the checks cost ≈ +50k–60k gas (three extra storage slots plus the report reads).
+pass: Pass if ours blocks 8/8 and all 200 Hypothesis cases are rejected. The gas overhead is reported, not used as pass/fail.
+rejected_if: Ours blocks < 8/8 (H3e)
+runs: "Iteration unit: one deterministic attack run (16 runs) and one random input (200 cases); gas: 10 calls per contract. Anvil."
+run:
+  verifier: public demo key keccak("greenpaddy demo verifier")   # tests/gp_helpers.py VERIFIER
+  salt: DEMO-SALT-NOT-REAL
+  field_id: 99999/12/457
+  registered_area: 525               # 5.25 ha (0.01 ha units)
+  season: 20261
+  report_t: 20                       # the public report on ours
+  over_claim_t: 25                   # attack 4
+  other_season: 20262                # attack 5: same evidence, 10 t report
+  other_season_report_t: 10
+  gas_seasons: [20262, 20263, 20271, 20272, 20273, 20281, 20282, 20283, 20291, 20292]
+  gas_amounts_t: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
