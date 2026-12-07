@@ -1,0 +1,14 @@
+# Demo fields for the DApp and the Sepolia demo (W5-14), registered by scripts/register_fields.py.
+# Fictional plots: commune 99999 does not exist. Not an experiment config (the T1/T2/T7 files are).
+#
+# id:   canonical cadastral ID '<5-digit commune>/<map sheet>/<parcel>' (greenpaddy/onchain.py)
+# area: registered area in hundredths of a hectare (525 = 5.25 ha); credit cap = area x 6 t / 100
+#
+# Only fieldHash = keccak256("<GREENPADDY_SALT>:<id>") goes on-chain; the salt stays in .env.
+fields:
+  - id: "99999/12/457"
+    area: 525
+  - id: "99999/12/458"
+    area: 310
+  - id: "99999/14/21"
+    area: 180
