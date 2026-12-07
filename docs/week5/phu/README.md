@@ -108,14 +108,14 @@ Prepared group update for Phu to send manually after PR publication:
 - pandas: 3.1.2.
 - numpy: 2.5.5.
 
-Code fingerprints for the acceptance checks (SHA-256):
+Current Dashboard review-fix code fingerprints (SHA-256):
 
-- `dapp/dashboard_data.py`: `e946d89ac7d147fa7d08ff209843dd1f5e503b7e99a737fb9af877d6b4e84b4d`
-- `dapp/pages/4_Dashboard.py`: `6512681e4101c48b7f6c0cbd7c9aa2833c0ba026bc9a584e557221b2fc1326c2`
-- `scripts/check_dashboard.py`: `2c758130ca1f533febcd1d2ae24f2fe7cd0c4411d749fe5cea504f000bbb8921`
-- `tests/test_dashboard_data.py`: `691827bcba346da9ef7c35877a92ea8b9f8c6b11f7dfb1ade4d54f9c8ce6c93f`
-- `tests/test_dashboard_integration.py`: `eee43957216212d6832de757402caba304a8d28c92bc1d774c653bf7b7acafb5`
-- `tests/test_dashboard_ui.py`: `0709171a3250cd72faf7d6c66aa73264a8b49ecc501f578479ccff121e0592a0`
+- `dapp/dashboard_data.py`: `bc88676ce9bb942a7bb148194866ad85875363564e15518b13846a5b0869d624`
+- `dapp/pages/4_Dashboard.py`: `86e81818028bed7dbf9e4019d6d6b29bf501ba28c68dccd59eddbad5d5bdf80a`
+- `scripts/check_dashboard.py`: `9c8cc158183466ca1b3bb2c6f21f0d032541cd4bc1b1d40f455cdee2fb000221`
+- `tests/test_dashboard_data.py`: `94c33441813da2735100759353de10b7b379e0adb2fde4672f2bb83da6667c58`
+- `tests/test_dashboard_integration.py`: `b6efdb3c3314a015d5a17c9292664b99f32642091485772f50be7c98632ff8ea`
+- `tests/test_dashboard_ui.py`: `697f071547757c43813d45b819f452bac12142bd95806b17dda2240b56564cd7`
 
 ## Recovery and completion check (7 December)
 
@@ -124,3 +124,13 @@ The interrupted connection did not lose PR #23 or the Overleaf source. A fresh G
 Every paper table/figure caption now includes its manifest ID (R6, R7, R10, R11, R12, R13, R15, R16); design-limit/deployment/accounting key numbers cite R5, R8, R14 and R17 in the text. Multiple tables may be generated into one TeX file, but each has its own manifest row and caption ID. The manuscript compiles to 15 pages without LaTeX errors or line-overflow warnings; the two inherited class/package warnings remain.
 
 Progress semantics: Complete certifies the stated retained output, not final reviewer approval. Not run means no official retained output at this audit; it does not certify unobserved owner-local execution. The CSV records each ID, planned unit, target source, retained count, raw file and paper result ID. The manuscript groups T3/T4 case ranges as in the scenario overview. Submitted-card counts/criteria and Loc's exact T6 IDs still require owner confirmation; no missing counts or confidence intervals are invented.
+
+## Dat review fix — PR #23 (7 December)
+
+- Shared scanner (Dashboard + CLI) caps every log/state scan at observed head minus 3, including an explicit historical upper bound. Chunk size is 1..2000; the CLI rejects an invalid value before RPC access. On a `block range extends beyond current head` error, wait 5 seconds and retry that range once, then split it into two disjoint halves if the same error persists. Children use the same policy; an unavailable single block fails the whole scan. Other RPC errors fail immediately. No partial totals are presented as complete.
+- UI displays contract totalSupply at the same snapshot, counts ReportSubmitted events (including resubmissions, separate from risk CSV rows), and shows the latest 20 business-activity events with Sepolia transaction links. The session cache version was changed so an older five-event snapshot cannot bypass the new scan. Allow three mined blocks after a fresh Anvil flow before checking the snapshot.
+- `pytest.importorskip("streamlit")` gates the Dashboard UI test module. The deterministic integration fixture mines three blocks before each assertion and checks two report-submission events.
+- D12 is corrected to 2 h 14 min rounded, tag at 14:13:39 Saigon on 7 December. R12/R13/R15/R16 are each explicitly annotated as hand-authored context/status tables, not independent experimental results; their existing rows are updated instead of duplicated.
+- Only H3e/H3f/H3g are Supported. All remaining verdicts are Pending for Wednesday 9 December, 12:00 (Saigon), then require actual results/review before changing. Method/Setup source remains byte-for-byte unchanged. The generated milestone/verdict tables reflect the corrections.
+
+Validation: 28 Dashboard checks passed; a separate pytest run with Streamlit imports blocked passed 23 accounting tests and skipped the UI module. Fresh public Sepolia read checks and the captured snapshot are in `results/logs/dashboard_feedback_validation.txt` and `results/logs/dashboard_sepolia_head3_check.json`. These do not replace Bao's formal Anvil or latency results.
