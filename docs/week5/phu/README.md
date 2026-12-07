@@ -121,7 +121,7 @@ Current Dashboard review-fix code fingerprints (SHA-256):
 
 The interrupted connection did not lose PR #23 or the Overleaf source. A fresh GitHub/Drive audit found no new official ML/JUnit/gas/latency/T6 artifacts. The earlier CSV-only progress handoff has now been expanded into the paper's Part 1 table. Part 0 milestone/feedback evidence and a hypothesis-verdict table are included, with a Conditional self-rating.
 
-Every paper table/figure caption now includes its manifest ID (R6, R7, R10, R11, R12, R13, R15, R16); design-limit/deployment/accounting key numbers cite R5, R8, R14 and R17 in the text. Multiple tables may be generated into one TeX file, but each has its own manifest row and caption ID. The manuscript compiles to 15 pages without LaTeX errors or line-overflow warnings; the two inherited class/package warnings remain.
+Every paper table/figure caption now includes its manifest ID (R20, R7, R10, R11, R12, R13, R15, R16); design-limit/deployment/accounting key numbers cite R5, R8, R14 and R17 in the text. Multiple tables may be generated into one TeX file, but each has its own manifest row and caption ID. The manuscript compiles to 15 pages without LaTeX errors or line-overflow warnings; the two inherited class/package warnings remain.
 
 Progress semantics: Complete certifies the stated retained output, not final reviewer approval. Not run means no official retained output at this audit; it does not certify unobserved owner-local execution. The CSV records each ID, planned unit, target source, retained count, raw file and paper result ID. The manuscript groups T3/T4 case ranges as in the scenario overview. Submitted-card counts/criteria and Loc's exact T6 IDs still require owner confirmation; no missing counts or confidence intervals are invented.
 
@@ -138,3 +138,7 @@ Validation: 28 Dashboard checks passed; a separate pytest run with Streamlit imp
 ## Deviation ID allocation
 
 D12/D13 belong to the latency and final-ML-environment entries now on main and are retained verbatim. Phu's eight entries use D14–D21 (formerly D12–D19); paper/table/manifest references are renumbered consistently. D14 is the corrected freeze delay, D15 is the fixed T7-01 threshold, D18 is the historical latency proposal, and D21 is the Dashboard change. D12 supplies the newer latency windows; D13 closes D08 for the reported W5-20 environment. No additional experiment is certified by this renumbering.
+
+Manifest merge alignment: R6 is retained unchanged from main for the T3/T4 JUnit artifact. Phu's compact attacks table is now R20; its caption, prose, progress CSV and manifest references are aligned. Both entries are preserved with unique IDs.
+
+The aligned manifest now has 20 unique result IDs. Scenario progress retains the original e710b80 audit cut-off until newer official artifacts are incorporated; importing the main JUnit manifest row does not automatically change Pending hypothesis verdicts.
