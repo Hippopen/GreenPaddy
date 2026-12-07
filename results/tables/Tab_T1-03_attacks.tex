@@ -1,0 +1,22 @@
+\begin{table}
+\caption{T1-03: attacks blocked by GreenPaddyCredit (ours) and BaselineMint (baseline) on Anvil}
+\label{tab:Tab_T1-03_attacks}
+\begin{tabular}{lllll}
+\toprule
+Attack & Ours blocked & Ours result & Baseline blocked & Baseline result \\
+\midrule
+(1) replay of a used approval & yes & reverted: already credited & no & accepted, 20 t minted \\
+(2) a second approval for the same field-season with a new nonce & yes & reverted: already credited & no & accepted, 20 t minted \\
+(3) the same plot registered for a second cooperative & yes & reverted: field exists & no & accepted, 20 t minted \\
+(4) an approval above the public claim & yes & reverted: report mismatch & no & accepted, 25 t minted \\
+(5) the same evidence used for another field-season & yes & reverted: evidence used & no & accepted, 10 t minted \\
+(6) an approval reused on another chain or contract & yes & reverted: bad signature & no & accepted, 20 t minted \\
+(7) front-running with a copied approval & yes & credits: cooperative 20 t, attacker 0 t & yes & credits: cooperative 40 t, attacker 0 t \\
+(8) a zero-amount approval & yes & reverted: zero amount & no & accepted, 0 t minted \\
+Blocked & 8/8 &  & 1/8 &  \\
+Hypothesis cases, attack (1) & 200/200 rejected &  &  &  \\
+Hypothesis cases, attack (6) & 200/200 rejected &  &  &  \\
+Mint gas, mean (min-max), n=10 & 152,493 (152,465-152,513) & overhead +77,615 gas per mint & 74,878 (74,866-74,890) &  \\
+\bottomrule
+\end{tabular}
+\end{table}
