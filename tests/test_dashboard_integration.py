@@ -43,6 +43,7 @@ class RealContractTests(unittest.TestCase):
         send(credit.functions.setVerifier(verifier, True), admin)
         send(credit.functions.registerField(fh, coop, 1000), admin)  # 10 ha, cap 60 t
         send(credit.functions.submitReport(fh, season, 25*U, ev), coop)
+        send(credit.functions.submitReport(fh, season, 25*U, ev), coop)  # a resubmission
         signature = sign_approval(backend.account_keys[3].to_bytes(), fh, season, 25*U, ev,
                                   nonce, w3.eth.chain_id, credit.address)
         send(credit.functions.approveAndMint(fh, season, 25*U, ev, nonce, *signature), buyer)
@@ -51,13 +52,17 @@ class RealContractTests(unittest.TestCase):
         send(payment.functions.mint(buyer, 200*U), admin)
         send(payment.functions.approve(market.address, 200*U), buyer)
         send(market.functions.buy(1, 10*U), buyer)
+        w3.provider.ethereum_tester.mine_blocks(3)
         contracts = {'GreenPaddyCredit': credit, 'Marketplace': market, 'TestUSD': payment}
         first = read_snapshot(w3, contracts, chain_id=w3.eth.chain_id, start_block=0, chunk_size=5)
         self.assertEqual(first['totals']['active_listed'], 15*U)
         self.assertEqual(first['totals']['income'], 653*U//10)
+        self.assertEqual(first['totals']['reports_submitted'], 2)
+        self.assertEqual(first['to_block'],w3.eth.block_number-3)
         self.assertTrue(first['supply_matches'] and first['escrow_matches'])
         send(market.functions.cancel(1), coop)
         send(credit.functions.retire(10*U, 'Dashboard integration'), buyer)
+        w3.provider.ethereum_tester.mine_blocks(3)
         final = read_snapshot(w3, contracts, chain_id=w3.eth.chain_id, start_block=0, chunk_size=5)
         self.assertEqual(final['totals']['active_listed'], 0)
         self.assertEqual(final['totals']['retired'], 10*U)
