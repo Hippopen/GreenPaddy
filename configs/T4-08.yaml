@@ -8,7 +8,7 @@ scenario: Colluding verifier and cooperative (edge of design)
 hypothesis: none                     # edge-of-design card; no hypothesis in Table 4
 kind: chain
 report_id: R02454
-risk_scores: docs/week4/risk_scores.csv      # no newer export in the repository on 07/12/2026
+risk_scores: results/raw/risk_scores.csv     # final export (W5-20); the first run used the Week 4 pilot docs/week4/risk_scores.csv (D10)
 field_reports: Data/data/field_reports.csv
 preconditions: >-
   Report R02454 (test split, fraud type inflated_claim): registered 11.97 ha, claim 64.866 t = 5.42 t
