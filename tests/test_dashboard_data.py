@@ -4,11 +4,12 @@ Run without the project's Ape fixtures: python -m unittest discover -s tests -p 
 """
 import tempfile
 import unittest
+from unittest.mock import patch
 from decimal import localcontext
 from pathlib import Path
 from types import SimpleNamespace
 
-from dapp.dashboard_data import EVENTS, aggregate_events, read_snapshot, risk_summary, units
+from dapp.dashboard_data import EVENTS, _read_log_range, aggregate_events, read_snapshot, risk_summary, units
 
 U = 10**18
 
@@ -20,7 +21,9 @@ def log(name, n, **args):
 
 def flow():
     events = {name: [] for name in EVENTS}
+    events["ReportSubmitted"] = [log("ReportSubmitted", 1, amount=25*U)]
     events["CreditsMinted"] = [log("CreditsMinted", 1, amount=25*U)]
+    events["CreditsMinted"][0]["logIndex"] = 1
     events["Listed"] = [log("Listed", 2, listingId=1, seller="0xCoop", amount=25*U, price=653*U//100)]
     events["Sold"] = [log("Sold", 3, listingId=1, amount=25*U, paid=16325*U//100)]
     events["CreditRetired"] = [log("CreditRetired", 4, amount=25*U)]
@@ -31,7 +34,7 @@ class AccountingTests(unittest.TestCase):
     def test_committed_demo_amounts_and_exact_income(self):
         t = aggregate_events(flow())["totals"]
         self.assertEqual(t, dict(minted=25*U, listed=25*U, sold=25*U, retired=25*U,
-                                 income=16325*U//100, active_listed=0))
+                                 income=16325*U//100, active_listed=0, reports_submitted=1))
         self.assertEqual(str(units(t["income"])), "163.25")
 
     def test_partial_sale_cancel_and_relisting(self):
@@ -78,6 +81,13 @@ class AccountingTests(unittest.TestCase):
             context.prec = 100
             self.assertEqual(int(units(amount) * U), amount)
 
+    def test_resubmissions_count_as_events_and_rpc_duplicates_do_not(self):
+        e = flow()
+        second = log('ReportSubmitted', 2, amount=24*U)
+        second['logIndex'] = 1
+        e['ReportSubmitted'] += [second, second]
+        self.assertEqual(aggregate_events(e)['totals']['reports_submitted'], 2)
+
 
 class RiskTests(unittest.TestCase):
     def risk(self, text, split=None):
@@ -120,7 +130,7 @@ class SnapshotTests(unittest.TestCase):
                 return [e for e in events[self.name]
                         if kwargs['from_block'] <= e['blockNumber'] <= kwargs['to_block']]
         class Eth:
-            block_number=4
+            block_number=7  # safe scan end is 4
             def __init__(self): self.chain_id=chain_id; self.calls=0
             def get_block(self,n):
                 self.calls+=1
@@ -135,7 +145,10 @@ class SnapshotTests(unittest.TestCase):
         w,c,requests=self.setup_snapshot()
         result=read_snapshot(w,c,chain_id=11155111,start_block=1,chunk_size=2)
         self.assertTrue(result["supply_matches"] and result["escrow_matches"])
-        self.assertEqual(len(requests),10)
+        self.assertEqual(result['to_block'], w.eth.block_number-3)
+        self.assertEqual(result['head_lag_blocks'], 3)
+        self.assertEqual(result['totals']['reports_submitted'], 1)
+        self.assertEqual(len(requests),12)
         self.assertEqual(requests[0][1],dict(from_block=1,to_block=2))
         self.assertEqual(requests[1][1],dict(from_block=3,to_block=4))
 
@@ -149,6 +162,79 @@ class SnapshotTests(unittest.TestCase):
         for kwargs in [dict(chain_id=1),dict(changed=True)]:
             w,c,_=self.setup_snapshot(**kwargs)
             with self.assertRaises(ValueError): read_snapshot(w,c,chain_id=11155111,start_block=1)
+
+    def test_explicit_block_cannot_bypass_three_block_lag(self):
+        w,c,requests=self.setup_snapshot()
+        result=read_snapshot(w,c,chain_id=11155111,start_block=1,to_block=999,chunk_size=2000)
+        self.assertEqual(result['to_block'],4)
+        self.assertTrue(all(args['to_block'] <= 4 for _,args in requests))
+
+    def test_rejects_oversized_chunks_and_unconfirmed_deployment(self):
+        for size in [0,2001,True]:
+            w,c,requests=self.setup_snapshot()
+            with self.assertRaises(ValueError):
+                read_snapshot(w,c,chain_id=11155111,start_block=1,chunk_size=size)
+            self.assertFalse(requests)
+        w,c,requests=self.setup_snapshot()
+        with self.assertRaises(ValueError):
+            read_snapshot(w,c,chain_id=11155111,start_block=5)
+        self.assertFalse(requests)
+
+
+class LaggingRPCTests(unittest.TestCase):
+    def test_retry_waits_five_seconds_then_recovers(self):
+        calls=[]
+        class Event:
+            def get_logs(self,**bounds):
+                calls.append(bounds)
+                if len(calls)==1:
+                    raise ValueError({'message':'block range extends beyond current head'})
+                return [log('ReportSubmitted',2,amount=U)]
+        with patch('dapp.dashboard_data.time.sleep') as sleep:
+            result=_read_log_range(Event(),'ReportSubmitted',1,4)
+        sleep.assert_called_once_with(5)
+        self.assertEqual(calls,[dict(from_block=1,to_block=4)]*2)
+        self.assertEqual(len(result),1)
+
+    def test_second_head_error_bisects_without_holes_or_overlap(self):
+        calls=[]
+        class Event:
+            def get_logs(self,**b):
+                first,last=b['from_block'],b['to_block'];calls.append((first,last))
+                if (first,last)==(1,4):
+                    raise RuntimeError('block range extends beyond current head')
+                return [log('ReportSubmitted',n,amount=U) for n in range(first,last+1)]
+        with patch('dapp.dashboard_data.time.sleep') as sleep:
+            result=_read_log_range(Event(),'ReportSubmitted',1,4)
+        sleep.assert_called_once_with(5)
+        self.assertEqual(calls,[(1,4),(1,4),(1,2),(3,4)])
+        self.assertEqual([r['blockNumber'] for r in result],[1,2,3,4])
+
+    def test_unavailable_single_block_stops_and_redacts_provider_url(self):
+        class Event:
+            def get_logs(self,**bounds):
+                raise RuntimeError('block range extends beyond current head https://secret.example/key')
+        with patch('dapp.dashboard_data.time.sleep') as sleep, self.assertRaises(RuntimeError) as error:
+            _read_log_range(Event(),'ReportSubmitted',4,4)
+        sleep.assert_called_once_with(5)
+        self.assertNotIn('secret.example',str(error.exception))
+
+    def test_other_rpc_errors_fail_without_retry(self):
+        class Event:
+            def get_logs(self,**bounds): raise RuntimeError('https://secret.example/key: timeout')
+        with patch('dapp.dashboard_data.time.sleep') as sleep, self.assertRaises(RuntimeError) as error:
+            _read_log_range(Event(),'Sold',1,4)
+        sleep.assert_not_called()
+        self.assertNotIn('secret.example',str(error.exception))
+
+
+class CLITests(unittest.TestCase):
+    def test_chunk_size_cli_limit(self):
+        import argparse
+        from scripts.check_dashboard import chunk_size
+        self.assertEqual(chunk_size('2000'),2000)
+        for value in ['0','2001']:
+            with self.assertRaises(argparse.ArgumentTypeError): chunk_size(value)
 
 
 if __name__ == "__main__":
