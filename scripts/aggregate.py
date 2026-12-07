@@ -203,6 +203,7 @@ def cmd_attacks(a):
         row["ours_result"] = f"overhead {overhead:+,.0f} gas per mint"
         rows.append(row)
     out = pd.DataFrame(rows).fillna("")
+    out.columns = ["Attack", "Ours blocked", "Ours result", "Baseline blocked", "Baseline result"]
     write(out, f"Tab_{sid}_attacks",
           f"{sid}: attacks blocked by GreenPaddyCredit (ours) and BaselineMint (baseline) on Anvil")
 
@@ -225,9 +226,14 @@ def cmd_reuse(a):
             sequences_with_action_after_retirement=int(after.sum()),
             of_which_with_reuse=int((after & (wide["reuses"] > 0)).sum()),
             actions_ok=int(wide["actions_ok"].sum()), actions_failed=int(wide["actions_failed"].sum()),
-            retire_gas_n=len(gas), retire_gas_mean=gas.mean(), retire_gas_min=gas.min(), retire_gas_max=gas.max(),
+            retire_gas_n=len(gas), retire_gas_mean=round(gas.mean()), retire_gas_min=int(gas.min()),
+            retire_gas_max=int(gas.max()),
         ))
-    write(pd.DataFrame(rows), f"Tab_{sid}_reuse",
+    out = pd.DataFrame(rows)
+    out.columns = ["Method", "Sequences", "With a reuse", "Reuses", "Reused tonnes", "With a forced reuse",
+                   "With an action after a retirement", "Of which with a reuse", "Actions ok", "Actions failed",
+                   "Retire gas n", "Retire gas mean", "Retire gas min", "Retire gas max"]
+    write(out, f"Tab_{sid}_reuse",
           f"{sid}: reuses of retired tonnes over random action sequences, and retire gas (Anvil)")
 
 
@@ -258,6 +264,12 @@ def cmd_gas_size(a):
             if len(base) == 1:
                 out.loc[i, f"saving_vs_{a.baseline}_pct"] = 100 * (1 - row["gas_mean"] / base["gas_mean"].iloc[0])
     out["input_size"] = out["input_size"].map(lambda v: "--" if pd.isna(v) else int(v))
+    for c in ("gas_mean", "gas_min", "gas_max", "storage_bytes_mean", "personal_fields_readable",
+              "personal_fields_calldata"):
+        out[c] = out[c].round().astype(int)
+    out.columns = ["Network", "Method", "Function", "Evidence size (B)", "n", "Gas mean", "Gas min", "Gas max",
+                   "Storage bytes", "Personal fields readable", "Personal fields in calldata",
+                   "Spread across sizes (pct)", f"Saving vs {a.baseline} (pct)"]
     write(out, f"Tab_{sid}_gas",
           f"{sid}: gas per call, storage bytes per field-season and personal fields on-chain, by evidence size")
 
