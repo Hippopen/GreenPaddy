@@ -1,0 +1,12 @@
+{
+  "sepolia": {
+    "chain_id": 11155111,
+    "start_block": 12287401,
+    "git_commit": "499c8e6",
+    "deployer": "0xAb70971ABbdabe0eE8BD03ef07191c3210F0E7ea",
+    "verifier": "0xd30157b96BB5C3D5a13574E1a267af5e1B80B78B",
+    "GreenPaddyCredit": "0xfD9F61229843Cc6684477a3B020beeBd239A5d4B",
+    "TestUSD": "0x23CdB46bEd299df4580A6CDd5e4ad60213064cBb",
+    "Marketplace": "0xc6d2fEb425cF306E4da814BFf917A0528d5F5327"
+  }
+}

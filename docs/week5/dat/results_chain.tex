@@ -1,0 +1,29 @@
+% Section 5 (Results): blockchain rules vs baselines, Sepolia deployment, design limits. Written by Dat for Lab 5.
+% Numbers from results/raw/T1-03_attacks.csv, T1-04_sequences.csv, T1-05_gas.csv, T4-08_09_design_limits.csv
+% (contracts 499c8e6 = m2-freeze, runs at c1be63b, PR #20) and results/logs/sepolia_flow.csv.
+% If a generated table file already contains a table environment, \input it directly instead of the wrapper.
+\subsection{Issuance and Retirement Rules versus Baselines}\label{sec:res-chain}
+
+All runs used a fresh Anvil~1.10.1 chain with its default hardfork and the contracts of the frozen commit \texttt{499c8e6}.
+
+\paragraph{Double issuance (T1-03, H3e).} Table~\ref{tab:t1-03} lists the eight attacks. GreenPaddy blocked all eight; the signature-only baseline blocked one, front-running, because its signature also fixes the recipient. Even there, the cooperative's own transaction then used the same approval a second time, so the baseline issued 40~t for a 20~t approval. In 200 property-based cases each, replayed approvals and approvals reused on another contract were always rejected. H3e is supported. The checks cost gas: \texttt{approveAndMint} used 152,493 gas (range 152,465--152,513, $n=10$) against 74,878 for the baseline's \texttt{mint}, mostly for the three extra storage flags (credited field-season, used evidence, used nonce).
+
+\input{tables/Tab_T1-03_attacks}
+
+\paragraph{Reuse of retired credits (T1-04, H3f).} In 200 random sequences of 2--6 actions, no retired tonne was ever moved, sold or retired again with GreenPaddy (0/200). With the event-only baseline, all 141 sequences that had an action after a retirement reused retired tonnes (316 reuses in total). A stricter count, which only counts actions that needed more than the unretired tonnes, gives 90 sequences; the conclusion is the same. H3f is supported. Burning costs 36,529 gas per retirement against 26,556 for the baseline, an overhead of 9,973 gas.
+
+\paragraph{Hash-only data (T1-05, H3g).} Table~\ref{tab:t1-05} and Fig.~\ref{fig:t1-05} show the gas of \texttt{submitReport} for the same ten reports at three evidence sizes. GreenPaddy's cost stays flat (75,740--75,744 gas, a spread of 0.005\%) because it always stores 64 bytes, while the baseline grows with the file, from 389,046 gas at 256~B to 3,109,566 at 4~KB. Hash-only storage saves 80.5\%, 91.9\% and 97.6\% of the gas at 256~B, 1~KB and 4~KB, and exposes no personal field, against three for the baseline (field ID, owner name, coordinates). H3g is supported.
+
+\input{tables/Tab_T1-05_gas}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/Fig_T1-05_gas_vs_size.pdf}
+\caption{T1-05: gas of \texttt{submitReport} against evidence size. GreenPaddy stores a 32-byte hash, so its cost does not depend on the file.}\label{fig:t1-05}
+\end{figure}
+
+\paragraph{Deployment on Sepolia.} The frozen contracts were deployed on Sepolia, and one full flow ran with separate deployer, cooperative and buyer accounts: report, approval and mint, listing, purchase and retirement of 25~t, in seven successful transactions (hashes in \texttt{results/logs/sepolia\_flow.csv}). Gas per call was 3--4 times higher than on Anvil, for example 245,596 for \texttt{submitReport} and 586,613 for \texttt{approveAndMint}, because Sepolia has run the Glamsterdam upgrade since 6~October~2026~\cite{alchemyGlamsterdam}, which raises the cost of creating new state~\cite{glamsterdamRepricing}. Re-running T1-05 on Anvil with the matching \texttt{amsterdam} hardfork reproduced the Sepolia value (245,580 gas) and widened the saving of hash-only storage to 86.3\%, 94.5\% and 98.4\%. \texttt{retire}, which frees storage instead of creating it, cost 35,953 gas on Sepolia, close to Anvil. At about 0.001~gwei per gas on the day of the run, the last four transactions cost 0.0008~SepoliaETH together.
+
+\subsection{Design Limits}\label{sec:res-limits}
+
+Two cards test what the contracts cannot prevent. In T4-08 a colluding verifier signed report R02454, which the screening had flagged (risk score 0.6239 against a threshold of 0.5441, by the rule and the AI layers). The mint of 64.866~t succeeded, bounded by the field's cap of 71.82~t, and the claim, the score and the verifier's address remain public. In T4-09 an attacker who knew the salt recovered all 50 registered field IDs from 499,500 candidates in 7.35~s; without the salt, or with a wrong one, none was recovered, and registering the same plot for a second cooperative was still rejected (T4-02).

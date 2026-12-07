@@ -1,0 +1,13 @@
+% Section 6 (Discussion): security analysis, at least three risks (course requirement). Written by Dat for Lab 5.
+% CHECK before submission: T4-06 and T4-07 results against Bao's registered run (results/raw/T3_T4_tests.xml).
+\subsection{Security Analysis}\label{sec:security}
+
+We analyse four risks, each as the threat, how it arises in GreenPaddy, and its mitigation with the evidence.
+
+\paragraph{1. Front-running.} \emph{Threat:} an approval waiting in the public mempool is copied and sent first with a higher fee. \emph{How:} anyone may send \texttt{approveAndMint}, and pending transactions are visible. \emph{Mitigation:} credits are minted to the registered cooperative, never to the sender, so the copy only costs the attacker gas. In T4-06 and in attack~7 of T1-03 the attacker received nothing.
+
+\paragraph{2. Signature replay.} \emph{Threat:} a valid approval is used again: a second time, with a new nonce, for other evidence, or on another contract or chain. \emph{How:} a signature is ordinary data that anyone can resend. \emph{Mitigation:} the signed message binds field-season, amount, evidence, nonce, chain ID and contract, and the contract records used nonces and evidence and credits each field-season only once. Attacks 1, 2, 5 and 6 of T1-03, and 200 property-based cases each for attacks 1 and 6, were rejected; the signature-only baseline accepted every one.
+
+\paragraph{3. A colluding verifier or a stolen verifier key.} \emph{Threat:} a trusted verifier signs an inflated report. \emph{How:} the contract accepts the signature of any listed verifier (T4-07, T4-08). \emph{Mitigation:} this cannot be fully prevented on-chain. The public report must come first, the per-hectare cap bounds the damage (64.866~t minted under a 71.82~t cap in T4-08), and every mint logs the verifier, so flagged mints can be audited and the admin can remove a verifier with \texttt{setVerifier}. Requiring two of three verifier signatures is future work.
+
+\paragraph{4. A leaked registry salt.} \emph{Threat:} field hashes are linked back to plots and their owners. \emph{How:} plot identifiers have a small search space, so anyone holding the salt can test every candidate. \emph{Mitigation:} the salt is kept off-chain in a git-ignored file and is never committed. T4-09 shows that this is the only protection: with the salt all 50 test fields were recovered in 7.35~s, without it none. A separate salt per field would prevent this, but would also let the same plot be registered twice, which is why one registry salt was chosen.
