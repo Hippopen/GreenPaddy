@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering\small
+\caption{R15: hypothesis audit using available frozen operational criteria. Supported verdicts apply only to the stated cards; missing runs are inconclusive.}\label{tab:verdict}
+\begin{tabular}{@{}lL{0.31\linewidth}L{0.31\linewidth}l@{}}
+\toprule
+ID & Expected / acceptance criterion & Observed ($n$, uncertainty) & Verdict \\
+\midrule
+H1 & Honest median in registered range$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
+H1b & Tier 2 closer than Tier 1 in all five datasets & Not available; no final $n$/CI & Inconclusive \\
+H2a & Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud & Not available; no final $n$/CI & Inconclusive \\
+H2b & Paired F1 difference: lower 95\% bound $>0$ & Not available; no final $n$/CI & Inconclusive \\
+H2c & Phantom-AWD IF recall $\geq .50$; rule 0 & Not available; no final $n$/CI & Inconclusive \\
+H2d & Slight-inflation recall $<.20$ per detector$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
+H3a & Gas estimate error $\leq25\%$ by configuration$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
+H3b & All specified state/event/revert checks$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
+H3c & Later-mint gas change $<1\%$ (1 vs 100 prior)$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
+H3d & Latency median/p95/max within registered limits$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
+H3e & 8/8 blocked; all replay/domain property cases rejected & 8/8; 200/200 each (R1, R6) & Supported \\
+H3f & Ours 0 reuse; baseline at least one & 0/200 vs 141/200 sequences (R10) & Supported \\
+H3g & Spread $\leq1\%$; saving $\geq80\%$ at 1 KB; 0 personal fields & 0.005\% spread; 91.9\% saving; 0 fields; $n=10$/size/design (R11) & Supported \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize $^{*}$ Exact submitted Week 4 wording/counts await owner confirmation; these draft-level criteria do not create a new preregistration. H2b uses the frozen fixed-1.5 comparison operationally; Dat must resolve the earlier tuned-rule draft wording before final sign-off. No CI is inferred for deterministic attack/sequence counts; gas ranges appear in Table~\ref{tab:paper-gas}.}
+\end{table}
