@@ -237,7 +237,7 @@ Table~\ref{tab:status} records the observed milestones and feedback response (R1
 Item & Evidence / target & Response / status \\
 \midrule
 Lecturer feedback & None recorded by 4 Dec & Append comments when received \\
-Leader feedback, 7 Dec & Freeze +3.5 h; Results due Tue 8 Dec & D12, D13, D18; threshold 1.5 retained \\
+Leader feedback, 7 Dec & Freeze +2 h 14 min; Results Tue 8 Dec & D12, D13, D18; threshold 1.5 retained \\
 M1 implementation & \texttt{m1-impl}: \texttt{4467e99} & Tag observed; no tag-time inference \\
 M2 configuration & \texttt{m2-freeze}: \texttt{499c8e6} & Contracts frozen; runner additions D10 \\
 M3 tests & 9 Dec, 12:00 target & Official artifacts incomplete \\
@@ -363,25 +363,25 @@ In T4-08 (R5), an authorised colluding verifier minted 64.866 t for report R0245
 
 \section{Discussion}\label{sec:discussion}
 \subsection{Hypotheses and Practical Effects}
-Available cards support H3e--g. Remaining hypotheses are inconclusive until official outputs arrive. Table~\ref{tab:verdict} (R15) records criteria and uncertainty; unresolved registration wording requires sign-off before final verdicts.
+Available cards support H3e--g. All other verdicts remain Pending for the results review on 9 December at 12:00 (Saigon). Table~\ref{tab:verdict} (R15) records criteria and uncertainty; unresolved registration wording requires sign-off before final verdicts.
 
 \begin{table}[htbp]
 \centering\small
-\caption{R15: hypothesis audit using available frozen operational criteria. Supported verdicts apply only to the stated cards; missing runs are inconclusive.}\label{tab:verdict}
+\caption{R15: hypothesis audit using available frozen operational criteria. Supported verdicts apply only to the stated cards; other hypotheses are Pending for the 9 December, 12:00 (Saigon) results review.}\label{tab:verdict}
 \begin{tabular}{@{}lL{0.31\linewidth}L{0.31\linewidth}l@{}}
 \toprule
 ID & Expected / acceptance criterion & Observed ($n$, uncertainty) & Verdict \\
 \midrule
-H1 & Honest median in registered range$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
-H1b & Tier 2 closer than Tier 1 in all five datasets & Not available; no final $n$/CI & Inconclusive \\
-H2a & Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud & Not available; no final $n$/CI & Inconclusive \\
-H2b & Paired F1 difference: lower 95\% bound $>0$ & Not available; no final $n$/CI & Inconclusive \\
-H2c & Phantom-AWD IF recall $\geq .50$; rule 0 & Not available; no final $n$/CI & Inconclusive \\
-H2d & Slight-inflation recall $<.20$ per detector$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
-H3a & Gas estimate error $\leq25\%$ by configuration$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
-H3b & All specified state/event/revert checks$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
-H3c & Later-mint gas change $<1\%$ (1 vs 100 prior)$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
-H3d & Latency median/p95/max within registered limits$^{*}$ & Not available; no final $n$/CI & Inconclusive \\
+H1 & Honest median in registered range$^{*}$ & Not available; no final $n$/CI & Pending \\
+H1b & Tier 2 closer than Tier 1 in all five datasets & Not available; no final $n$/CI & Pending \\
+H2a & Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud & Not available; no final $n$/CI & Pending \\
+H2b & Paired F1 difference: lower 95\% bound $>0$ & Not available; no final $n$/CI & Pending \\
+H2c & Phantom-AWD IF recall $\geq .50$; rule 0 & Not available; no final $n$/CI & Pending \\
+H2d & Slight-inflation recall $<.20$ per detector$^{*}$ & Not available; no final $n$/CI & Pending \\
+H3a & Gas estimate error $\leq25\%$ by configuration$^{*}$ & Not available; no final $n$/CI & Pending \\
+H3b & All specified state/event/revert checks$^{*}$ & Not available; no final $n$/CI & Pending \\
+H3c & Later-mint gas change $<1\%$ (1 vs 100 prior)$^{*}$ & Not available; no final $n$/CI & Pending \\
+H3d & Latency median/p95/max within registered limits$^{*}$ & Not available; no final $n$/CI & Pending \\
 H3e & 8/8 blocked; all replay/domain property cases rejected & 8/8; 200/200 each (R1, R6) & Supported \\
 H3f & Ours 0 reuse; baseline at least one & 0/200 vs 141/200 sequences (R10) & Supported \\
 H3g & Spread $\leq1\%$; saving $\geq80\%$ at 1 KB; 0 personal fields & 0.005\% spread; 91.9\% saving; 0 fields; $n=10$/size/design (R11) & Supported \\
@@ -416,8 +416,7 @@ GreenPaddy connects layered report screening with report-first issuance, evidenc
 Source, configurations, simulated data generator and retained outputs are at \url{\repourl}; frozen contracts are \texttt{m2-freeze} (\texttt{499c8e6}). The final \texttt{v1.0-report} release is pending. External inputs are attributed above; dataset/source licensing must be confirmed before redistribution.
 \subsubsection{Author Contributions.}
 Le Thien Dat: contract design, baseline experiments and security analysis. Nguyen Thi Quynh Nhi: generator, screening models and ML evaluation. Nguyen Thanh Loc: DApp integration and deployed workflow. Nguyen Xuan Bao: marketplace/payment contracts and registered chain-test/gas/latency pipeline. Huynh Le Duc Phu: literature review, paper assembly, deviation tracking and Dashboard. This contribution statement awaits team confirmation.
-\subsubsection{Use of AI Tools.}
-ChatGPT/Codex assisted Phu with source inspection, drafting, Dashboard implementation and checks. Outputs were checked against repository sources, committed result files, local tests and a read-only Sepolia reconciliation. Scientific claims and final results remain subject to author review; no missing experimental values were generated.
+
 \subsubsection{\discintname}
 The declaration of competing interests requires confirmation by all authors before submission.
 \end{credits}
