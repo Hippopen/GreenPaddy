@@ -1,0 +1,41 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Part 1 (R13): plan and retained official evidence at the 7 December audit. Functional/security cases are grouped as in the scenario overview; the CSV retains one row per individual ID.}\label{tab:progress}
+\begin{tabular}{@{}L{0.15\linewidth}L{0.30\linewidth}cL{0.07\linewidth}L{0.17\linewidth}@{}}
+\toprule
+Scenario & Plan / retained & State & Raw & Result \\
+\midrule
+T1-01 & 5 seeds / 0 & N & M & -- \\
+T1-02 & 25 pairs / 0 & N & M & -- \\
+T1-03 & 16 attacks / 16 & C & A & R1, R6 \\
+T1-04 & 200 seq/design / 200 & C & B & R10 \\
+T1-05 & 60 calls / 60 & C & C & R3, R11 \\
+T2-01 & 26 seeds / 0 & N & M & -- \\
+T2-02 & 48 fits / 0 & N & M & -- \\
+T3-01--22 & 22 cards / 0 & N & J & -- \\
+T4-01--06 & 6 cards / 0 & N & J & -- \\
+T4-07--11 & 5 cards / 2 & P & D, J & R5, R17 \\
+T4-12--13 & 2 cards / 0 & N & J & -- \\
+T5-01 & 10/config / 0 & N & G & -- \\
+T5-02 & 10/config / 0 & N & G & -- \\
+T5-03 & 10/config / 0 & N & G & -- \\
+T5-04 & 10/config / 0 & N & G & -- \\
+T5-05 & 10/config / 0 & N & G & -- \\
+T5-06 & 10/config / 0 & N & G & -- \\
+T5-07 & 10/config / 0 & N & G & -- \\
+T5-L & 80 revised / 0 & N & -- & -- \\
+T6 & card n ? / 0 & P & F & R14 (demo only) \\
+T7-01 & 15 pairs / 0 & N & M & -- \\
+T7-02 & 25 pairs / 0 & N & M & -- \\
+T7-03 & 5 datasets / 0 & N & M & -- \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize C = Complete for the stated output; P = Partial; N = Not run (no retained official output). N does not establish that an owner has never executed a local run. T3/T4 case counts are the current frozen inventory; repeat/property counts await owner confirmation. T6 has one demo but no retained registered repeat. T5-L shows the revised 80-call plan (D16).}
+\end{table}
+\noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
+M: \path{raw/<scenario>_runs.csv}; A: \path{raw/T1-03_attacks.csv};
+B: \path{raw/T1-04_sequences.csv}; C: \path{raw/T1-05_gas.csv};
+D: \path{raw/T4-08_09_design_limits.csv}; J: \path{raw/T3_T4_tests.xml};
+G: \path{raw/<scenario>_gas.csv}; F: \path{logs/sepolia_flow.csv}.
+M/J/G are expected filenames, not received outputs; the latency filename is pending.
+The full per-ID ledger records target units, source, retained counts and missing evidence.
