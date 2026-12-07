@@ -72,7 +72,7 @@ def status_tables():
                  'official output). N does not establish that an owner has never executed a local run. '
                  'T3/T4 case counts are the current frozen inventory; repeat/property counts await '
                  'owner confirmation. T6 has one demo but no retained registered repeat. '
-                 'T5-L shows the revised 80-call plan (D16).')
+                 'T5-L shows the current 80-call plan (D12); D18 preserves the earlier proposal.')
     text = text.replace('\\centering\n', '\\centering\\small\n', 1)
     text += r'''\noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
 M: \path{raw/<scenario>_runs.csv}; A: \path{raw/T1-03_attacks.csv};
@@ -85,7 +85,7 @@ The full per-ID ledger records target units, source, retained counts and missing
     (ROOT/'results/tables/Tab_W5_progress.tex').write_text(text, encoding='utf-8')
     milestone = [
         ('Lecturer feedback', 'None recorded by 4 Dec', 'Append comments when received'),
-        ('Leader feedback, 7 Dec', 'Freeze +2 h 14 min; Results Tue 8 Dec', 'D12, D13, D18; threshold 1.5 retained'),
+        ('Leader feedback, 7 Dec', 'Freeze +2 h 14 min; Results Tue 8 Dec', 'D14, D15, D20; threshold 1.5 retained'),
         ('M1 implementation', r'\texttt{m1-impl}: \texttt{4467e99}', 'Tag observed; no tag-time inference'),
         ('M2 configuration', r'\texttt{m2-freeze}: \texttt{499c8e6}', 'Contracts frozen; runner additions D10'),
         ('M3 tests', '9 Dec, 12:00 target', 'Official artifacts incomplete'),
