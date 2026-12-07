@@ -1,0 +1,165 @@
+% =====================================================================
+% IS355 – Blockchain Technology · Course project report (Springer LNCS)
+% ---------------------------------------------------------------------
+% Overleaf: New Project > Upload Project > select this .zip.
+%           Menu > Settings: Compiler = pdfLaTeX, Main document = main.tex.
+% Rules (see IS355_Week5_Project_Requirements):
+%   * English, at most 15 pages INCLUDING references, no appendix in the PDF.
+%   * Do not change the class options, fonts, margins or spacing of llncs.
+%   * Every figure/table comes from results/figures and results/tables of your
+%     GitHub repository (copy the files into figures/ and tables/ here).
+%   * Before submitting: set \guidefalse below and delete all [placeholders].
+% =====================================================================
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{booktabs}      % \toprule \midrule \bottomrule (pandas to_latex uses them)
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}       % \num{131136}, \SI{9.8}{\second}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{cleveref}      % \cref{tab:main} -> "Table 2"
+
+% ---------- Template helpers (remove nothing; switch the guide off) ----------
+\newif\ifguide
+\guidefalse        % <-- change to \guidefalse before submitting
+\definecolor{guidecol}{HTML}{F48120}
+\newcommand{\guide}[1]{\ifguide\par\noindent\fcolorbox{guidecol}{guidecol!8}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\sffamily\textbf{Guide:} #1}}\par\smallskip\fi}
+\newcommand{\ph}[1]{\textcolor{gray}{[#1]}}   % placeholder text: replace it
+
+% Repository information: used in the abstract footnote and in Sect. 4.6
+\newcommand{\repourl}{https://github.com/Hippopen/GreenPaddy}
+\newcommand{\repotag}{v1.0-report}
+\newcommand{\repocommit}{499c8e6}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,breaklines=true}
+
+% Group 1 -- W5-03 scaffold; Phu coordinates the paper.
+% Overall limit: 15 pages INCLUDING references; no appendix.
+% Section budgets are ranges; trim the assembled paper to the overall limit.
+% Template examples and synthetic figures must be replaced before submission.
+\begin{document}
+
+% Working title; revise after the final results are available.
+\title{GreenPaddy: Blockchain-Based Verification of Low-Emission Rice Carbon Credits}
+\titlerunning{GreenPaddy: Verification of Rice Carbon Credits}
+
+\author{Le Thien Dat \and Nguyen Thi Quynh Nhi \and Nguyen Thanh Loc \and
+Nguyen Xuan Bao \and Huynh Le Duc Phu}
+\authorrunning{L. T. Dat et al.}
+
+\institute{Faculty of Information Systems, University of Information Technology,\\
+Vietnam National University Ho Chi Minh City, Vietnam\\
+\email{\{23520252,23521111,23520861,23520132,23521181\}@gm.uit.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+Credible rice carbon credits require both trustworthy field reports and a ledger that prevents repeated issuance and reuse after retirement. GreenPaddy combines formula plausibility, registry checks and Isolation Forest screening with verifier-signed issuance, hash-only evidence, escrow trading and token burning. The evaluation plan uses 5,000 simulated seasonal reports, externally sourced rainfall and emission factors, registered detector comparisons, permissive contract controls, and Anvil/Sepolia runs. Available frozen-contract experiments blocked eight of eight issuance attacks versus one of eight for a signature-only control, and prevented retired-tonne reuse in 200 generated sequences. Hash-only reporting reduced gas by 80.5--97.6\% across 256--4,096-byte evidence inputs (ten calls per method and size), while adding issuance checks increased mint gas from 74,878 to 152,493 on average. A deployed 25-tonne lifecycle reconciled with event-derived supply and marketplace balances. Colluding verifiers and compromised registry salts remain demonstrated limits. This working report leaves final detection, factor-income estimates, registered test coverage and confirmation-latency conclusions pending their official artifacts. The evidence supports the tested ledger mechanisms, while field verification and verifier governance remain necessary.\footnote{\url{\repourl}; frozen contracts \texttt{m2-freeze}, \texttt{499c8e6}; final release pending.}
+\keywords{Blockchain \and Carbon credits \and Alternate wetting and drying \and Fraud screening}
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+% Writer: Phu. Page budget: approximately 1 page.
+Flooded rice cultivation produces methane, and its emissions depend on water management,
+cultivation duration and local conditions~\cite{ipcc2019,nguyen2026}. Alternate wetting and
+drying (AWD) introduces periods without flooding; its water-saving and yield effects depend
+on how strongly fields are dried~\cite{carrijo2017}. For Mekong Delta cooperatives, carbon
+finance therefore requires a credible connection between reported practices, estimated
+reductions and the lifecycle of a credit. Rice-crediting methodology VM0051 includes
+baseline, monitoring and verification requirements~\cite{verraVM0051}. A formula-derived
+estimate alone is insufficient to establish a certified emission reduction.
+
+Two integrity problems motivate GreenPaddy. Before issuance, a report may exaggerate its
+claim, reuse evidence or claim the same field through another cooperative. After issuance,
+the system must enforce authorisation, prevent repeated issuance and make retirement
+irreversible within its token ledger. Blockchain carbon-market systems support tracking
+and trading~\cite{sipthorpe2022}, but a ledger cannot establish that an off-chain irrigation
+practice actually occurred. We study the connection between report screening and
+contract-enforced lifecycle rules in a prototype for AWD rice.
+
+GreenPaddy combines a cooperative report, layered screening, a verifier's signed approval,
+credit issuance, a fixed-price marketplace and retirement by burning. We ask:
+\begin{description}
+  \item[RQ1] What range of estimated credits and gross income per hectare-season follows
+  from national and field-study emission factors and at least two sourced credit prices?
+  \item[RQ2] How do Isolation Forest, a formula-based rule, registry checks and their
+  combination differ in precision, recall and F1 by fraud type, and in manual-review share?
+  \item[RQ3] Do the contracts enforce authorised, single issuance and retirement under the
+  registered tests, and what gas costs and Sepolia confirmation latencies do they incur?
+\end{description}
+The evaluation isolates three contributions:
+\begin{enumerate}
+  \item \textbf{I1: layered screening.} Measure per-type detection and review workload;
+  ablate the rule, Isolation Forest and registry checks to identify their separate effects.
+  \item \textbf{I2: report-first issuance and burn-on-retirement.} Compare signed minting
+  and retirement with the registered permissive-mint and record-only-retirement baselines.
+  \item \textbf{I3: hash-only evidence.} Compare evidence-hash storage with raw on-chain
+  evidence across input sizes, measuring gas and identifying residual disclosure risks.
+\end{enumerate}
+All field reports and fraud labels are simulated; rainfall and emission factors provide
+external inputs. Conclusions are limited to these scenarios and a testnet prototype.
+Final effects will be assessed from frozen runs; no improvement is assumed in advance.
+
+\section{Related Work}\label{sec:related}
+% Writer: Phu. Page budget: approximately 1 page, including the comparison table.
+\paragraph{Rice accounting and digital MRV.}
+The IPCC rice method combines emission factors, cultivation periods and areas, with
+adjustments for management conditions~\cite{ipcc2019}. Nguyen et al.~\cite{nguyen2026}
+compare IPCC Tiers against Vietnamese site measurements and show why the available
+management data matter. Lovell~\cite{lovell2019} uses Sentinel-1 radar and in-situ moisture
+readings to investigate AWD adoption. This supplies evidence about field conditions;
+GreenPaddy instead evaluates suspicious reports generated in simulation. ERA5 provides
+weather context~\cite{hersbach2020}, but rainfall at reanalysis resolution does not verify
+an individual field's irrigation. VM0051's monitoring requirements~\cite{verraVM0051}
+remain outside the certification claims of our prototype.
+
+\paragraph{Carbon ledgers and lifecycle controls.}
+Sipthorpe et al.~\cite{sipthorpe2022} survey projects from 39 organisations and distinguish
+technical readiness from wider adoption barriers. Verra's 2022 notice prohibits creating
+tokens based on already retired credits~\cite{verra2022tokens}. We use this as a lifecycle
+design lesson: GreenPaddy issues demonstration credits natively and burns them when
+retired; it does not bridge registry credits. ERC-20 specifies token balances and transfers,
+while ERC-191 specifies signed-data framing~\cite{erc20,erc191}. Field-season uniqueness,
+nonce use and the binding of approvals to chain and contract are application-level rules.
+The implementation uses Vyper~\cite{vyper043}; choosing a language does not establish
+correctness, which must be assessed by the registered tests.
+
+\paragraph{Anomaly detection and complementary checks.}
+Isolation Forest isolates observations through random partitions; short isolation paths
+indicate anomalies~\cite{liu2008}. It supplies a risk signal, not evidence of fraud.
+GreenPaddy combines it with formula plausibility and registry checks because each layer
+tests a different property. Per-type metrics, review share and ablations will establish
+whether combining layers helps under the simulated conditions. Scores from these reports
+are not directly comparable with field-adoption accuracy in remote-sensing studies.
+
+\begin{table}[t]
+\caption{Selected approaches and the boundary of their reuse in GreenPaddy. This is a
+scope comparison, not a comparison of measured performance.}\label{tab:related}
+\centering
+\begin{tabular}{@{}p{0.27\linewidth}p{0.31\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Approach & Role in this study & Boundary \\
+\midrule
+Rice accounting~\cite{ipcc2019,nguyen2026} & Generate factor-based estimates & No certification from simulated reports \\
+Field dMRV~\cite{lovell2019} & Motivate independent corroboration & No satellite validation in our tests \\
+Carbon ledgers~\cite{sipthorpe2022} & Motivate lifecycle controls & Off-chain truth remains external \\
+Isolation Forest~\cite{liu2008} & Rank unusual reports & Anomaly does not establish fraud \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\input{docs/week5/phu/method_setup.tex}
+\input{docs/week5/phu/results_discussion.tex}
+\bibliographystyle{splncs04}
+\bibliography{docs/week5/phu/references}
+\end{document}
