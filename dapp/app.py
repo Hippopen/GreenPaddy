@@ -1,14 +1,27 @@
+"""GreenPaddy DApp home page. Run from the repo root:  streamlit run dapp/app.py
+
+The four screens are in dapp/pages/: Cooperative, Verifier, Buyer and Dashboard.
+"""
+import pandas as pd
 import streamlit as st
-from web3 import Web3
 
-w3 = Web3(Web3.HTTPProvider("http://127.0.0.1:8545"))  # local chain
+import config
+from ui import sidebar
 
-st.title("GreenPaddy (skeleton)")
-st.write("Connected:", w3.is_connected())
+st.set_page_config(page_title="GreenPaddy", layout="wide")
+ctx = sidebar()
 
-default = w3.eth.accounts[0] if w3.is_connected() else ""
-addr = st.text_input("Wallet address", default)
+st.title("GreenPaddy DApp")
+st.write("Pick a screen in the sidebar: **Cooperative**, **Verifier**, **Buyer** or **Dashboard**.")
 
-if addr:
-    balance = w3.from_wei(w3.eth.get_balance(addr), "ether")
-    st.metric("ETH balance", str(balance))
+st.subheader("Setup status")
+rows = [{"Item": "Network", "Status": f"{ctx['network']} ({ctx['net']['rpc'] or 'no RPC URL'})"},
+        {"Item": "RPC connection", "Status": "connected" if ctx["connected"] else "not connected"},
+        {"Item": "Account", "Status": ctx["account"] or "none selected"}]
+for name in config.CONTRACTS:
+    rows.append({"Item": name, "Status": ctx["contract_status"].get(name, "placeholder: not connected")})
+rows.append({"Item": "greenpaddy/onchain.py",
+             "Status": "imported" if ctx["onchain"] else "placeholder: not on this branch yet (PR #11)"})
+_, abi_error = config.load_abis()
+rows.append({"Item": "ABIs (.build/__local__.json)", "Status": abi_error or "loaded"})
+st.dataframe(pd.DataFrame(rows), hide_index=True)
