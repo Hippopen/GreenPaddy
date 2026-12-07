@@ -26,7 +26,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEPLOYMENTS_PATH = Path(os.environ.get("GREENPADDY_DEPLOYMENTS", REPO_ROOT / "deployments.json"))
 APE_MANIFEST_PATH = REPO_ROOT / ".build" / "__local__.json"
-RISK_SCORES_PATH = REPO_ROOT / "docs" / "week4" / "risk_scores.csv"
+RISK_SCORES_PATH = REPO_ROOT / "results" / "raw" / "risk_scores.csv"  # final (W5-20, run_ml.py T1-01)
+RISK_SCORES_PILOT_PATH = REPO_ROOT / "docs" / "week4" / "risk_scores.csv"  # Week 4 pilot: fallback only
 FIELD_REPORTS_PATH = REPO_ROOT / "Data" / "data" / "field_reports.csv"  # report_id <-> evidence_hash
 REJECTIONS_PATH = REPO_ROOT / "results" / "rejections.csv"  # runtime output, gitignored
 
@@ -136,6 +137,14 @@ def contract_sources(net: dict, abis: dict) -> dict:
 
 REJECTION_FIELDS = ("rejected_at", "network", "chain_id", "contract", "fieldSeasonKey", "cooperative",
                     "amount", "evidenceHash", "verifier", "reason")
+
+
+def risk_scores_file(final: Path = RISK_SCORES_PATH, pilot: Path = RISK_SCORES_PILOT_PATH) -> tuple[Path, str]:
+    """(path, label) of the risk scores the Verifier page shows: the final W5-20 export
+    ("final"), or the Week 4 file ("pilot") only when the final one is missing."""
+    if final.exists() or not pilot.exists():
+        return final, "final"
+    return pilot, "pilot"
 
 
 def load_rejections(network: str, contract: str | None, path: Path = REJECTIONS_PATH) -> dict:

@@ -4,7 +4,8 @@ W5-26: T4-08 (colluding verifier) and T4-09 (leaked registry salt) on a fresh An
 Week 4 edge-of-design cards (configs/T4-08.yaml, T4-09.yaml; no hypothesis in Table 4):
   T4-08  Report R02454 (inflated_claim, under the cap): register its field with 11.97 ha, submit
          64.866 t, the verifier signs anyway; the mint succeeds. The transaction hash is logged next
-         to the report's risk score and flags from docs/week4/risk_scores.csv.
+         to the report's risk score and flags from the config's risk_scores file (default
+         results/raw/risk_scores.csv, the final W5-20 export).
   T4-09  50 fields drawn with a fixed seed from 10 communes x 50 sheets x 999 parcels (499,500 IDs)
          are registered with a test salt; every candidate is hashed with the salt, without it and
          with a wrong salt and matched against the FieldRegistered events (timed). Then the T4-02
@@ -13,10 +14,12 @@ Week 4 edge-of-design cards (configs/T4-08.yaml, T4-09.yaml; no hypothesis in Ta
 The same functions are used by tests/test_t4_design_limits.py. contracts/ and greenpaddy/ must
 equal m2-freeze (499c8e6). Only public test values are used (demo verifier key, test salts).
 
-    python scripts/run_t4_design_limits.py
+    python scripts/run_t4_design_limits.py                  # both cards
+    python scripts/run_t4_design_limits.py --only T4-08     # one card; the other card's rows stay
 
-Output: results/raw/T4-08_09_design_limits.csv (Results Kit long format) and
-results/logs/run_t4_design_limits_<network>.log.
+Output: results/raw/T4-08_09_design_limits.csv (Results Kit long format): the rows of the cards run
+are replaced, the rows of the others are kept as they are. Log: results/logs/run_t4_design_limits_<network>.log
+(rewritten when both cards run, appended to with --only).
 """
 import argparse
 import csv
@@ -31,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))      # scripts/, for ch
 from eth_utils import keccak  # noqa: E402
 
 from chain_runs import (  # noqa: E402
-    CREDIT, DEMO_VERIFIER, ROOT, Rows, RunLog, attempt, frozen_contracts, isolated, load_config,
+    COLUMNS, CREDIT, DEMO_VERIFIER, ROOT, Rows, RunLog, attempt, frozen_contracts, isolated, load_config,
     require_fresh_anvil, run_meta, tx_hash, write_rows,
 )
 
@@ -39,6 +42,21 @@ sys.path.insert(0, str(ROOT))
 from greenpaddy.onchain import field_hash, sign_approval  # noqa: E402
 
 OUT_FILE = "T4-08_09_design_limits.csv"
+CARDS = ("T4-08", "T4-09")
+DEFAULT_RISK_SCORES = "results/raw/risk_scores.csv"     # final export of W5-20 (scripts/run_ml.py, T1-01)
+
+
+def replace_rows(path, rows, scenarios):
+    """Write <rows> for <scenarios> into the raw file, keeping every other scenario's rows unchanged."""
+    path = Path(path)
+    kept = []
+    if path.exists():
+        with open(path, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames != COLUMNS:
+                raise SystemExit(f"{path}: columns differ from this script's; not replacing rows")
+            kept = [r for r in reader if r["scenario_id"] not in scenarios]
+    write_rows(path, sorted(kept + rows, key=lambda r: CARDS.index(r["scenario_id"])))
 
 
 # ======================================================================== T4-08
@@ -51,13 +69,17 @@ def read_row(path, report_id):
     raise SystemExit(f"{report_id} not found in {path}")
 
 
+def risk_file(cfg):
+    return cfg.get("risk_scores") or DEFAULT_RISK_SCORES
+
+
 def risk_context(cfg):
     """The report's risk row plus where its score and the threshold sit among all reports."""
-    with open(ROOT / cfg["risk_scores"], newline="", encoding="utf-8") as f:
+    with open(ROOT / risk_file(cfg), newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     me = next((r for r in rows if r["report_id"] == cfg["report_id"]), None)
     if me is None:
-        raise SystemExit(f"{cfg['report_id']} not found in {cfg['risk_scores']}")
+        raise SystemExit(f"{cfg['report_id']} not found in {risk_file(cfg)}")
     scores = [float(r["risk_score"]) for r in rows]
     score, threshold = float(me["risk_score"]), float(me["risk_threshold"])
     return {
@@ -163,7 +185,11 @@ def main():
     ap.add_argument("--network-label", default="anvil")
     ap.add_argument("--raw-dir", default=str(ROOT / "results" / "raw"))
     ap.add_argument("--log-dir", default=str(ROOT / "results" / "logs"))
+    ap.add_argument("--only", default=",".join(CARDS), help="comma-separated cards to run (T4-08, T4-09)")
     a = ap.parse_args()
+    wanted = [c.strip() for c in a.only.split(",") if c.strip()]
+    if not wanted or set(wanted) - set(CARDS):
+        raise SystemExit(f"--only must name cards from {', '.join(CARDS)}")
     problem = frozen_contracts()
     if problem:
         raise SystemExit(f"contracts/ or greenpaddy/: {problem}. Refusing to run.")
@@ -178,85 +204,88 @@ def main():
         meta = run_meta(provider, a.network_label)
         acc = ape.accounts.test_accounts
         admin, coop, coop_b, attacker = acc[0], acc[1], acc[2], acc[6]
-        log = RunLog(Path(a.log_dir) / f"run_t4_design_limits_{a.network_label}.log")
-        log.stamp(f"run_t4_design_limits.py | {meta['network']} | {meta['anvil_version']} | hardfork "
-                  f"{meta['hardfork']} | contracts {meta['contracts_commit']} | commit {meta['git_commit']} | "
-                  f"{meta['run_type']} | {meta['machine']}")
+        partial = set(wanted) != set(CARDS)
+        log = RunLog(Path(a.log_dir) / f"run_t4_design_limits_{a.network_label}.log", append=partial)
+        log.stamp(f"run_t4_design_limits.py{' --only ' + ','.join(wanted) if partial else ''} | {meta['network']} | "
+                  f"{meta['anvil_version']} | hardfork {meta['hardfork']} | contracts {meta['contracts_commit']} | "
+                  f"commit {meta['git_commit']} | {meta['run_type']} | {meta['machine']}")
         all_rows = []
 
         # ------------------------------------------------------------ T4-08
-        cfg = load_config("T4-08")
-        rows = Rows(meta, "T4-08", cfg["hypothesis"], cfg["config_id"])
-        with isolated(chain):
-            credit = P.GreenPaddyCredit.deploy(sender=admin)
-            credit.setVerifier(DEMO_VERIFIER.address, True, sender=admin)
-            res = colluding_verifier(credit, admin, coop, chain.chain_id, cfg)
-        risk = risk_context(cfg)
-        rep = res["report"]
-        ok = res["revert"] is None
-        tx = tx_hash(res["mint"]) if res["mint"] is not None else ""
-        log(f"T4-08 {cfg['report_id']} ({rep['fraud_type']}, {risk['split']} split): "
-            f"registered {rep['registered_area_ha']} ha -> {cfg['registered_area']}, claim {rep['claim_t']} t "
-            f"({float(rep['claim_per_ha']):.2f} t/ha), cap {res['cap'] / CREDIT:g} t, claim_vs_formula "
-            f"{rep['claim_vs_formula']}")
-        log(f"T4-08 registerField {tx_hash(res['register'])} | submitReport {tx_hash(res['submit'])} | approveAndMint "
-            f"{'mined' if ok else 'REVERTED: ' + str(res['revert'])}, {res['balance'] / CREDIT:g} credits to the cooperative")
-        log(risk_line(tx or "(none)", risk))
-        extra = dict(contract="GreenPaddyCredit", function="approveAndMint", tx_hash=tx)
-        rows.add("ours", cfg["report_id"], "mint_succeeded", int(ok),
-                 detail=f"colluding verifier signed {rep['claim_t']} t under the {res['cap'] / CREDIT:g} t cap"
-                        + ("" if ok else f"; reverted: {res['revert']}"), **extra)
-        rows.add("ours", cfg["report_id"], "credits_minted", res["supply"] / CREDIT, **extra)
-        rows.add("ours", cfg["report_id"], "cap_credits", res["cap"] / CREDIT, **extra)
-        if ok:
-            rows.add("ours", cfg["report_id"], "gas_used", res["mint"].gas_used, **extra)
-        src = f"from {cfg['risk_scores']}"
-        for metric in ("risk_score", "risk_threshold", "flag", "flag_rule", "flag_registry", "flag_ai",
-                       "risk_percentile", "threshold_percentile", "n_above_threshold"):
-            rows.add("ours", cfg["report_id"], metric, round(risk[metric], 4) if isinstance(risk[metric], float)
-                     else risk[metric], detail=f"{src} (n={risk['n_reports']})", **extra)
-        all_rows += rows.rows
+        if "T4-08" in wanted:
+            cfg = load_config("T4-08")
+            rows = Rows(meta, "T4-08", cfg["hypothesis"], cfg["config_id"])
+            with isolated(chain):
+                credit = P.GreenPaddyCredit.deploy(sender=admin)
+                credit.setVerifier(DEMO_VERIFIER.address, True, sender=admin)
+                res = colluding_verifier(credit, admin, coop, chain.chain_id, cfg)
+            risk = risk_context(cfg)
+            rep = res["report"]
+            ok = res["revert"] is None
+            tx = tx_hash(res["mint"]) if res["mint"] is not None else ""
+            log(f"T4-08 {cfg['report_id']} ({rep['fraud_type']}, {risk['split']} split): "
+                f"registered {rep['registered_area_ha']} ha -> {cfg['registered_area']}, claim {rep['claim_t']} t "
+                f"({float(rep['claim_per_ha']):.2f} t/ha), cap {res['cap'] / CREDIT:g} t, claim_vs_formula "
+                f"{rep['claim_vs_formula']}")
+            log(f"T4-08 registerField {tx_hash(res['register'])} | submitReport {tx_hash(res['submit'])} | approveAndMint "
+                f"{'mined' if ok else 'REVERTED: ' + str(res['revert'])}, {res['balance'] / CREDIT:g} credits to the cooperative")
+            log(risk_line(tx or "(none)", risk))
+            extra = dict(contract="GreenPaddyCredit", function="approveAndMint", tx_hash=tx)
+            rows.add("ours", cfg["report_id"], "mint_succeeded", int(ok),
+                     detail=f"colluding verifier signed {rep['claim_t']} t under the {res['cap'] / CREDIT:g} t cap"
+                            + ("" if ok else f"; reverted: {res['revert']}"), **extra)
+            rows.add("ours", cfg["report_id"], "credits_minted", res["supply"] / CREDIT, **extra)
+            rows.add("ours", cfg["report_id"], "cap_credits", res["cap"] / CREDIT, **extra)
+            if ok:
+                rows.add("ours", cfg["report_id"], "gas_used", res["mint"].gas_used, **extra)
+            src = f"from {risk_file(cfg)}"
+            for metric in ("risk_score", "risk_threshold", "flag", "flag_rule", "flag_registry", "flag_ai",
+                           "risk_percentile", "threshold_percentile", "n_above_threshold"):
+                rows.add("ours", cfg["report_id"], metric, round(risk[metric], 4) if isinstance(risk[metric], float)
+                         else risk[metric], detail=f"{src} (n={risk['n_reports']})", **extra)
+            all_rows += rows.rows
 
         # ------------------------------------------------------------ T4-09
-        cfg = load_config("T4-09")
-        run = cfg["run"]
-        rows = Rows(meta, "T4-09", cfg["hypothesis"], cfg["config_id"])
-        ids = pick_fields(cfg)
-        candidates = candidate_ids(cfg["candidate_space"])
-        with isolated(chain):
-            credit = P.GreenPaddyCredit.deploy(sender=admin)
-            register_fields(credit, admin, coop, ids, run["salt"], run["registered_area"])
-            hashes = registered_hashes(credit, chain)
-            log(f"T4-09 {len(ids)} fields registered on {credit.address} with the test salt; "
-                f"{len(hashes)} FieldRegistered events read; {len(candidates):,} candidate IDs")
-            variants = [("with_salt", run["salt"]), ("unsalted", None), ("wrong_salt", run["wrong_salt"])]
-            recovered = {}
-            for case, salt in variants:
-                found, secs, n = brute_force(hashes, candidates, salt)
-                recovered[case] = found
-                correct = sum(found.get(field_hash(i, run["salt"])) == i for i in ids)
-                log(f"T4-09 {case:10} recovered {len(found)}/{len(hashes)} ({correct} correct) in {secs:.2f} s "
-                    f"({1e6 * secs / n:.2f} us per hash)")
-                ex = dict(contract="GreenPaddyCredit", function="FieldRegistered events")
-                rows.add("ours", case, "recovered_ids", len(found),
-                         detail=f"{correct} of {len(ids)} registered IDs recovered correctly", **ex)
-                rows.add("ours", case, "seconds", round(secs, 3), detail=f"{n:,} keccak256 hashes", **ex)
-                rows.add("ours", case, "us_per_hash", round(1e6 * secs / n, 3), **ex)
-            # T4-02 again, with the salt and every ID known: the same plot for a second cooperative.
-            target = recovered["with_salt"].get(hashes[0]) or ids[0]
-            h_again = field_hash(respell(target), run["salt"])
-            _, err_exists = attempt(credit.registerField, h_again, coop_b.address, run["registered_area"], sender=admin)
-            _, err_coop = attempt(credit.submitReport, h_again, 20261, CREDIT, keccak(text="T4-09 evidence"),
-                                  sender=attacker)
-            log(f"T4-09 T4-02 re-run on recovered ID {target!r} spelled {respell(target)!r}: registerField for "
-                f"cooperative B -> {err_exists or 'ACCEPTED'}; attacker's submitReport -> {err_coop or 'ACCEPTED'}")
-            ex = dict(contract="GreenPaddyCredit")
-            rows.add("ours", "T4-02_rerun", "field_exists_reverted", int(err_exists == "field exists"),
-                     function="registerField", detail=f"same plot for cooperative B: {err_exists or 'accepted'}", **ex)
-            rows.add("ours", "T4-02_rerun", "not_cooperative_reverted", int(err_coop == "not cooperative"),
-                     function="submitReport", detail=f"attacker reports on the plot: {err_coop or 'accepted'}", **ex)
-        all_rows += rows.rows
-        write_rows(Path(a.raw_dir) / OUT_FILE, all_rows)
+        if "T4-09" in wanted:
+            cfg = load_config("T4-09")
+            run = cfg["run"]
+            rows = Rows(meta, "T4-09", cfg["hypothesis"], cfg["config_id"])
+            ids = pick_fields(cfg)
+            candidates = candidate_ids(cfg["candidate_space"])
+            with isolated(chain):
+                credit = P.GreenPaddyCredit.deploy(sender=admin)
+                register_fields(credit, admin, coop, ids, run["salt"], run["registered_area"])
+                hashes = registered_hashes(credit, chain)
+                log(f"T4-09 {len(ids)} fields registered on {credit.address} with the test salt; "
+                    f"{len(hashes)} FieldRegistered events read; {len(candidates):,} candidate IDs")
+                variants = [("with_salt", run["salt"]), ("unsalted", None), ("wrong_salt", run["wrong_salt"])]
+                recovered = {}
+                for case, salt in variants:
+                    found, secs, n = brute_force(hashes, candidates, salt)
+                    recovered[case] = found
+                    correct = sum(found.get(field_hash(i, run["salt"])) == i for i in ids)
+                    log(f"T4-09 {case:10} recovered {len(found)}/{len(hashes)} ({correct} correct) in {secs:.2f} s "
+                        f"({1e6 * secs / n:.2f} us per hash)")
+                    ex = dict(contract="GreenPaddyCredit", function="FieldRegistered events")
+                    rows.add("ours", case, "recovered_ids", len(found),
+                             detail=f"{correct} of {len(ids)} registered IDs recovered correctly", **ex)
+                    rows.add("ours", case, "seconds", round(secs, 3), detail=f"{n:,} keccak256 hashes", **ex)
+                    rows.add("ours", case, "us_per_hash", round(1e6 * secs / n, 3), **ex)
+                # T4-02 again, with the salt and every ID known: the same plot for a second cooperative.
+                target = recovered["with_salt"].get(hashes[0]) or ids[0]
+                h_again = field_hash(respell(target), run["salt"])
+                _, err_exists = attempt(credit.registerField, h_again, coop_b.address, run["registered_area"], sender=admin)
+                _, err_coop = attempt(credit.submitReport, h_again, 20261, CREDIT, keccak(text="T4-09 evidence"),
+                                      sender=attacker)
+                log(f"T4-09 T4-02 re-run on recovered ID {target!r} spelled {respell(target)!r}: registerField for "
+                    f"cooperative B -> {err_exists or 'ACCEPTED'}; attacker's submitReport -> {err_coop or 'ACCEPTED'}")
+                ex = dict(contract="GreenPaddyCredit")
+                rows.add("ours", "T4-02_rerun", "field_exists_reverted", int(err_exists == "field exists"),
+                         function="registerField", detail=f"same plot for cooperative B: {err_exists or 'accepted'}", **ex)
+                rows.add("ours", "T4-02_rerun", "not_cooperative_reverted", int(err_coop == "not cooperative"),
+                         function="submitReport", detail=f"attacker reports on the plot: {err_coop or 'accepted'}", **ex)
+            all_rows += rows.rows
+        replace_rows(Path(a.raw_dir) / OUT_FILE, all_rows, wanted)
         log.stamp(f"done: {len(all_rows)} rows")
         log.close()
 

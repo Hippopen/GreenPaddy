@@ -4,7 +4,8 @@ These show limits of the design that no on-chain check can remove; they are docu
 
 T4-08  A colluding verifier approves an inflated claim that is under the cap (report R02454):
        the mint succeeds. The transaction hash is written into the test log (stdout with -s, and
-       the JUnit properties) next to the report's risk score and flags from docs/week4/risk_scores.csv.
+       the JUnit properties) next to the report's risk score and flags from results/raw/risk_scores.csv
+       (final export of W5-20; the first run used the Week 4 pilot file, DEVIATIONS D10).
 T4-09  With a leaked registry salt, all 50 registered field IDs are recovered by hashing the
        499,500 candidate IDs; without the salt none are. T4-02 still holds afterwards: the same plot
        for a second cooperative reverts "field exists", and a report by anyone else "not cooperative".
@@ -46,8 +47,10 @@ def test_colluding_verifier_under_cap(chain, credit, admin, coop, record_propert
     assert res["amount"] == 64_866 * 10**15 < res["cap"] == 71_820 * 10**15
     assert res["balance"] == res["amount"]
     assert res["supply"] - supply_before == res["amount"]
-    # Only the off-chain screen sees it: the risk score and flags of R02454.
-    assert risk["risk_score"] == 0.6239 and risk["risk_threshold"] == 0.5441
+    # Only the off-chain screen sees it: the risk score and flags of R02454 (final W5-20 scores;
+    # the Week 4 pilot had 0.6239 against 0.5441, with the same flags).
+    assert m.risk_file(cfg) == "results/raw/risk_scores.csv"
+    assert risk["risk_score"] == 0.6093 and risk["risk_threshold"] == 0.5553
     assert risk["risk_score"] > risk["risk_threshold"]
     assert risk["flag"] == risk["flag_ai"] == risk["flag_rule"] == 1
     assert risk["split"] == "test" and res["report"]["fraud_type"] == "inflated_claim"
