@@ -382,7 +382,7 @@ git add deployments.json results/logs/sepolia_flow.csv && git commit -m "Sepolia
 4. The buyer approves 163.25 TestUSD and buys the 25 t.
 5. The buyer retires them for "Company X 2026".
 
-Each transaction waits for 1 confirmation (its receipt in a block). It then appends a row to `results/logs/sepolia_flow.csv` (`local_flow.csv` on Anvil), including failed attempts:
+Each transaction waits for its receipt and, on Sepolia, one more block before the next step, so every node behind a load-balanced public RPC sees the new state. If a gas estimate still fails before anything is sent, it is retried twice, 15 s apart. Each transaction appends a row to `results/logs/sepolia_flow.csv` (`local_flow.csv` on Anvil), including failed attempts:
 
 `tx_hash, function, block, gas_used, status, timestamp, contract, network, git_commit`
 
@@ -393,9 +393,10 @@ Each transaction waits for 1 confirmation (its receipt in a block). It then appe
   - no tracked file is modified;
   - `deployments.json` matches the chain;
   - the verifier is trusted, and the field is registered to `coop`;
-  - the flow has not already run on this deployment;
+  - the flow has not already completed on this deployment;
   - the buyer has the TestUSD, and both wallets have ETH.
-- On Sepolia it shows the plan and asks once. Each account then asks for its passphrase once and signs this run's 7 transactions without further prompts (Ape autosign, switched off when the script ends).
+- On Sepolia it shows the plan and asks once. Each account that still has to send then asks for its passphrase once and signs this run's transactions without further prompts (Ape autosign, switched off when the script ends).
+- **If a run stops part-way, run the same command again.** The flow runs once per deployment. The script reads from the chain which steps are already done and sends only the rest, appending their rows to the same log. The failed attempt's row stays in the log.
 
 **`deployments.json`** (repo root) has one entry per network, in the shape `dapp/deployments.example.json` describes. It holds public data only:
 
@@ -418,7 +419,7 @@ Each transaction waits for 1 confirmation (its receipt in a block). It then appe
 
 **Tests:** `ape test tests/ -s` runs everything on a fresh Anvil, including `tests/test_deploy_flow.py`. That file:
 - runs the deploy, register and mint scripts, then report → approval → mint → list → buy → retire;
-- runs `sepolia_flow.py` on Anvil, including its refusals.
+- runs `sepolia_flow.py` on Anvil, including its refusals, a re-run after a stop, and the retry of a failed gas estimate.
 
 **Project documents:**
 

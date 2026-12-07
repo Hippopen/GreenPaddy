@@ -252,6 +252,84 @@ def test_sepolia_flow_on_anvil(demo_env, flow_env, capsys, project, chain, coop,
     assert "fieldHash 0x" in out.out and fid not in out.out
 
     # ---- a second run on the same deployment stops before sending anything
-    with pytest.raises(SystemExit, match="already ran on this deployment"):
+    with pytest.raises(SystemExit, match="already completed on this deployment"):
         flow_script.main()
     assert len(flow_env.read_text(encoding="utf-8").splitlines()) == 1 + 7
+
+
+def send_steps_by_hand(k: int, credit, market, usd, coop, buyer, chain):
+    """Steps 1..k of the flow, sent directly: the chain as an earlier run left it when it stopped after step k."""
+    fh = field_hash(register_script.read_fields()[0][0], DEMO_SALT)
+    season, amount, price = flow_script.SEASON, flow_script.AMOUNT, flow_script.PRICE
+    evidence = hashlib.sha256(flow_script.EVIDENCE_FILE.read_bytes()).digest()
+    nonce = keccak(text="earlier run")
+    steps = [
+        lambda: credit.submitReport(fh, season, amount, evidence, sender=coop),
+        lambda: credit.approveAndMint(fh, season, amount, evidence, nonce, *sign_approval(
+            VERIFIER.key, fh, season, amount, evidence, nonce, chain.chain_id, credit.address), sender=coop),
+        lambda: credit.approve(market.address, amount, sender=coop),
+        lambda: market.list(amount, price, sender=coop),
+        lambda: usd.approve(market.address, cost(amount), sender=buyer),
+        lambda: market.buy(1, amount, sender=buyer),
+    ]
+    for step in steps[:k]:
+        step()
+
+
+@pytest.mark.parametrize("stopped_after", [3, 6])
+def test_sepolia_flow_resumes_after_a_stop(demo_env, flow_env, monkeypatch, stopped_after, project, chain,
+                                           coop, buyer):
+    """On Sepolia the first run stopped after step 3 (approve): a re-run sends only the rest."""
+    deploy_script.main()
+    register_script.main()
+    mint_script.main()
+    entry = json.loads(demo_env.read_text(encoding="utf-8"))["local"]
+    credit = project.GreenPaddyCredit.at(entry["GreenPaddyCredit"])
+    usd = project.TestUSD.at(entry["TestUSD"])
+    market = project.Marketplace.at(entry["Marketplace"])
+    send_steps_by_hand(stopped_after, credit, market, usd, coop, buyer, chain)
+    monkeypatch.delenv("VERIFIER_KEY")            # not needed once step 2 (approveAndMint) is on chain
+
+    flow_script.main()
+
+    with open(flow_env, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert [(r["contract"], r["function"]) for r in rows] == FLOW_STEPS[stopped_after:]
+    assert all(r["status"] == "success" for r in rows)
+    pay = cost(25 * CREDIT)
+    assert usd.balanceOf(coop) == pay and usd.balanceOf(buyer) == 1_000 * USD - pay
+    assert market.listings(1).amount == 0 and market.nextListingId() == 2     # the same listing was used
+    assert credit.balanceOf(buyer) == 0 and credit.totalSupply() == 0
+    with pytest.raises(SystemExit, match="already completed on this deployment"):
+        flow_script.main()
+
+
+def test_flow_retries_only_a_failed_gas_estimate(tmp_path, monkeypatch, project, admin, buyer):
+    """A gas estimate that fails before sending (an RPC node one block behind) is retried;
+    after the last attempt it is logged once as not_sent."""
+    from ape.exceptions import ContractLogicError
+    monkeypatch.setattr(flow_script, "RETRY_DELAY_S", 0)
+    usd = project.TestUSD.deploy(sender=admin)
+    path = tmp_path / "flow.csv"
+    log = flow_script.FlowLog(path, "local", "abc1234", {}, retries=2)
+    calls = []
+
+    def lagging(*args, **kwargs):
+        calls.append(1)
+        if len(calls) < 3:
+            raise ContractLogicError("insufficient allowance")
+        return usd.approve(*args, **kwargs)
+
+    receipt = log.send(5, "TestUSD", "approve", lagging, admin.address, 1, sender=buyer)
+    assert len(calls) == 3 and int(receipt.status) == 1
+
+    def always(*args, **kwargs):
+        calls.append(1)
+        raise ContractLogicError("insufficient allowance")
+
+    calls.clear()
+    with pytest.raises(ContractLogicError):
+        log.send(4, "Marketplace", "list", always, sender=buyer)
+    assert len(calls) == 3
+    with open(path, newline="", encoding="utf-8") as f:
+        assert [r["status"] for r in csv.DictReader(f)] == ["success", "not_sent"]
