@@ -1,0 +1,37 @@
+% Section 3 (Method): smart contract design. Written by Dat for Lab 5.
+% Source of every rule: docs/interfaces.md v0.9 and contracts/ at m2-freeze (499c8e6).
+\subsection{Smart Contracts}\label{sec:contracts}
+
+GreenPaddy uses three Vyper~0.4.3 contracts: \texttt{GreenPaddyCredit}, an ERC-20 token~\cite{eip20} in which one credit is one tonne of CO\textsubscript{2}e with 18 decimals; \texttt{Marketplace}, which sells credits for a test stablecoin; and \texttt{TestUSD}, that stablecoin. The full interface is in the repository (\texttt{docs/interfaces.md}, v0.9).
+
+\paragraph{Only hashes on-chain (I3).} A field is registered as $h_f = \mathrm{keccak256}(s \,\|\, \texttt{:} \,\|\, \mathit{id})$, where $\mathit{id}$ is the canonical cadastral identifier of the plot and $s$ is one secret registry salt kept off-chain. Because every field uses the same salt, the same plot always gives the same hash and cannot be registered twice, while nobody without $s$ can link a hash to a plot. Evidence files stay off-chain; only their SHA-256 hash is stored. Per field-season the contract keeps two 32-byte words (the claimed amount and the evidence hash), whatever the size of the evidence.
+
+\paragraph{Report first, then signed issuance (I2).} The registered cooperative first publishes its claim with \texttt{submitReport}, capped at 6~t~CO\textsubscript{2}e per hectare per season. A verifier then signs an approval off-chain, and anyone may submit it with \texttt{approveAndMint}. The approval is an EIP-191 signature~\cite{eip191} over
+\begin{align*}
+m &= \mathrm{keccak256}\big(\mathrm{abi\_encode}(k_{fs}, a, h_e, n, \mathit{chainid}, \mathit{contract})\big),\\
+k_{fs} &= \mathrm{keccak256}\big(\mathrm{abi\_encode}(h_f, \mathit{season})\big),
+\end{align*}
+which binds it to one field-season $k_{fs}$, an amount $a$, the evidence hash $h_e$, a nonce $n$, the network and the contract. \texttt{approveAndMint} runs eight checks in a fixed order (Table~\ref{tab:checks}); the first that fails decides the revert message. Credits are always minted to the field's registered cooperative, never to the sender, so copying a pending approval gains nothing.
+
+\begin{table}[t]
+\centering
+\caption{The eight checks of \texttt{approveAndMint}, in the order they run.}\label{tab:checks}
+\begin{tabular}{rll}
+\hline
+\# & Check & Revert message \\
+\hline
+1 & the field is registered & \texttt{field not registered} \\
+2 & the amount is above zero & \texttt{zero amount} \\
+3 & the field-season is not yet credited & \texttt{already credited} \\
+4 & a public report exists & \texttt{no report} \\
+5 & amount $\le$ claim, and the same evidence & \texttt{report mismatch} \\
+6 & the evidence was not used before & \texttt{evidence used} \\
+7 & the nonce was not used before & \texttt{nonce used} \\
+8 & the signer is a trusted verifier & \texttt{bad signature} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Burn on retirement (I2).} \texttt{retire} burns the credits and logs the beneficiary, so a retired tonne can never be transferred, sold or retired again. While listed, credits are held in escrow by \texttt{Marketplace}, so the seller cannot move or retire them either; \texttt{buy} rounds the price up and is protected against reentrancy.
+
+\paragraph{Baselines.} To measure what each rule is worth, three control contracts each remove one rule. \texttt{BaselineMint} accepts any verifier signature over (recipient, amount), with no registry, report, nonce, evidence check or chain binding; \texttt{BaselineRetire} only logs a retirement and keeps the balance; \texttt{BaselineReport} stores the field ID, owner name, coordinates and evidence file on-chain instead of hashes. They are experimental controls, not reproductions of other systems.
