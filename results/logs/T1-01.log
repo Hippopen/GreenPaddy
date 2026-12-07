@@ -1,0 +1,12 @@
+T1-01: Combined detector vs rule (I1; H2a, H2b) | seeds [1, 2, 3, 4, 5] | commit 499c8e6 | final
+331 rows -> D:\ARGGGG\Semester 7\Block chain\Final report\gp-freeze\results\raw\T1-01_runs.csv (0 failed runs) in 42.7 s
+risk scores -> results/raw/risk_scores.csv (model seed 1, contamination 0.03)
+metric                            f1  pr_auc  recall  review_share
+dataset   method                                                  
+v2-seed42 combined             0.598   0.565   0.712         0.069
+          combined_rule_tuned  0.575   0.544   0.772         0.084
+          isolation_forest     0.416   0.393   0.348         0.034
+          random_reference       NaN   0.050     NaN           NaN
+          registry             0.500   0.283   0.440         0.038
+          rule                 0.262   0.259   0.160         0.011
+          rule_tuned           0.304   0.259   0.240         0.029
