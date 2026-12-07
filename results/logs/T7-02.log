@@ -1,0 +1,29 @@
+T7-02: Five regenerated datasets (H1, H2c, H2d pooled) | seeds [1, 2, 3, 4, 5] | commit 499c8e6 | final
+1110 rows -> D:\ARGGGG\Semester 7\Block chain\Final report\gp-freeze\results\raw\T7-02_runs.csv (0 failed runs) in 218.0 s
+metric                          f1  pr_auc  recall  review_share
+dataset    method                                               
+v2-seed101 combined          0.667   0.550   0.848         0.077
+           isolation_forest  0.336   0.312   0.292         0.037
+           random_reference    NaN   0.050     NaN           NaN
+           registry          0.652   0.449   0.600         0.042
+           rule              0.179   0.173   0.100         0.006
+v2-seed102 combined          0.619   0.589   0.796         0.080
+           isolation_forest  0.442   0.439   0.412         0.044
+           random_reference    NaN   0.050     NaN           NaN
+           registry          0.517   0.298   0.460         0.039
+           rule              0.207   0.285   0.120         0.008
+v2-seed103 combined          0.594   0.529   0.804         0.086
+           isolation_forest  0.411   0.392   0.356         0.037
+           random_reference    NaN   0.050     NaN           NaN
+           registry          0.551   0.327   0.540         0.048
+           rule              0.161   0.176   0.100         0.012
+v2-seed104 combined          0.598   0.562   0.720         0.071
+           isolation_forest  0.354   0.330   0.288         0.031
+           random_reference    NaN   0.050     NaN           NaN
+           registry          0.511   0.292   0.460         0.040
+           rule              0.295   0.295   0.180         0.011
+v2-seed105 combined          0.624   0.601   0.816         0.081
+           isolation_forest  0.491   0.477   0.452         0.042
+           random_reference    NaN   0.050     NaN           NaN
+           registry          0.505   0.282   0.480         0.045
+           rule              0.179   0.202   0.100         0.006

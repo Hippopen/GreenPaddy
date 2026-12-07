@@ -1,0 +1,9 @@
+T2-01: Ablation, remove one detector from the combination | seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26] | commit 499c8e6 | final
+1145 rows -> D:\ARGGGG\Semester 7\Block chain\Final report\gp-freeze\results\raw\T2-01_runs.csv (0 failed runs) in 219.9 s
+metric                             f1  pr_auc  recall  review_share
+dataset   method                                                   
+v2-seed42 combined              0.607   0.573   0.711         0.067
+          combined_no_if        0.612   0.523   0.600         0.048
+          combined_no_registry  0.415   0.419   0.349         0.034
+          combined_no_rule      0.606   0.548   0.693         0.064
+          random_reference        NaN   0.050     NaN           NaN
