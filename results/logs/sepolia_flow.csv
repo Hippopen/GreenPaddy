@@ -1,0 +1,9 @@
+tx_hash,function,block,gas_used,status,timestamp,contract,network,git_commit
+0x07d85c4831e1fd42a34731c1d83b6ad82587045dd327b45c0318957d97befa8f,submitReport,12287485,245596,success,2026-12-07T07:58:12Z,GreenPaddyCredit,sepolia,2b4650a
+0xe0c9a73eedb0f75767cac5141da053b8b1b3d95a30832f0499f0ad88a92c43d2,approveAndMint,12287486,586613,success,2026-12-07T07:58:24Z,GreenPaddyCredit,sepolia,2b4650a
+0xba04c42baafc0580cede33e2fdd7a2d0b671fd728349cf66eb0439f0098d03be,approve,12287487,127759,success,2026-12-07T07:58:36Z,GreenPaddyCredit,sepolia,2b4650a
+,list,,,not_sent,2026-12-07T07:58:39Z,Marketplace,sepolia,2b4650a
+0x24a5b80001bfed79091c01e9876460c87f246995d9613f9a446aa68488299fe1,list,12287597,479661,success,2026-12-07T08:23:12Z,Marketplace,sepolia,1348ae0
+0x370b36705a6be3bd460f406957a5f066cee14fe6c4490e5793598bec06ed8713,approve,12287599,127759,success,2026-12-07T08:24:00Z,TestUSD,sepolia,1348ae0
+0xa6580ce86cbf78a92279d1071eb9e1c84c95257618dd545251bcf62ffbb074d1,buy,12287601,272898,success,2026-12-07T08:24:24Z,Marketplace,sepolia,1348ae0
+0xa33b8d807fbaea46262cb032cfc5f2452ddad0c8efe5b5627df573ee410d6da8,retire,12287604,35953,success,2026-12-07T08:25:00Z,GreenPaddyCredit,sepolia,1348ae0
