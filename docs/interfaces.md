@@ -1,4 +1,4 @@
-# GreenPaddy interfaces (draft v0.8, 01/12/2026)
+# GreenPaddy interfaces (draft v0.9, 04/12/2026)
 
 Owner: Lê Thiên Đạt. Reviewers: Nguyễn Xuân Bảo (tests), Nguyễn Thanh Lộc (DApp).
 
@@ -115,7 +115,7 @@ The Python reference is `approval_hash()` in `docs/week3/onchain_example.py`. Pr
 | Message | When |
 |---|---|
 | `not admin` | Non-admin calls `setVerifier`, `registerField` or `transferAdmin` |
-| `zero address` | `transferAdmin` to the empty address |
+| `zero address` | `transferAdmin` to the empty address; `registerField` with an empty cooperative; `transfer`/`transferFrom` to the empty address |
 | `zero area` | `registerField` with area 0 |
 | `field exists` | Registering a fieldHash that is already registered (also blocks the same field for a second cooperative) |
 | `field not registered` | Submitting or minting for an unknown field |
@@ -203,6 +203,7 @@ If either decision is wrong, reply in the group; the interface stays open until 
 
 ## Changelog
 
+- **v0.9 (04/12):** first implementation (`contracts/GreenPaddyCredit.vy`). Small additions: `registerField` also rejects an empty cooperative (`zero address`, after `field exists`); `transfer`/`transferFrom` to the empty address revert `zero address` (burning goes through `retire`); a signature that recovers the empty address always fails `bad signature`; `name()`, `symbol()`, `decimals()` added (GreenPaddy Credit, GPC, 18). Shared Python helpers in `greenpaddy/onchain.py`.
 - **v0.8 (01/12):** evidence hash fixed as SHA-256 of the evidence file, passed as bytes32 (matches the generator in Step 2).
 - **v0.7 (28/11):** example field ID changed to the canonical form `99999/12/457` and example hashes recomputed; `canonical_field_id()` added to `onchain_example.py`; listing IDs start at 1.
 - **v0.6 (28/11):** answers to Bảo's questions H1–H7: listing getters, rounding up in `buy`, standard `Transfer`/`Approval` events, `transferAdmin`, on-chain evidence reuse check (`evidence used`, now check 6 of 8), `zero area`, canonical field ID.
