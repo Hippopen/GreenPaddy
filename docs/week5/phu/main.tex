@@ -17,6 +17,7 @@
 \usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{positioning}
+\usepackage{array}\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{booktabs}      % \toprule \midrule \bottomrule (pandas to_latex uses them)
 \usepackage{amsmath,amssymb}
 \usepackage{siunitx}       % \num{131136}, \SI{9.8}{\second}
@@ -24,7 +25,7 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage[hidelinks]{hyperref}
-\usepackage{url}
+\usepackage{xurl}
 \usepackage{cleveref}      % \cref{tab:main} -> "Table 2"
 
 % ---------- Template helpers (remove nothing; switch the guide off) ----------
@@ -69,22 +70,9 @@ Credible rice carbon credits require both trustworthy field reports and a ledger
 
 \section{Introduction}\label{sec:intro}
 % Writer: Phu. Page budget: approximately 1 page.
-Flooded rice cultivation produces methane, and its emissions depend on water management,
-cultivation duration and local conditions~\cite{ipcc2019,nguyen2026}. Alternate wetting and
-drying (AWD) introduces periods without flooding; its water-saving and yield effects depend
-on how strongly fields are dried~\cite{carrijo2017}. For Mekong Delta cooperatives, carbon
-finance therefore requires a credible connection between reported practices, estimated
-reductions and the lifecycle of a credit. Rice-crediting methodology VM0051 includes
-baseline, monitoring and verification requirements~\cite{verraVM0051}. A formula-derived
-estimate alone is insufficient to establish a certified emission reduction.
+Rice methane emissions depend on water management, duration and local conditions~\cite{ipcc2019,nguyen2026}. Alternate wetting and drying (AWD) effects depend on drying severity~\cite{carrijo2017}. Carbon finance needs credible links between reported practice, estimated reductions and credit lifecycle. VM0051 requires baseline, monitoring and verification evidence~\cite{verraVM0051}; formula estimates alone do not certify reductions.
 
-Two integrity problems motivate GreenPaddy. Before issuance, a report may exaggerate its
-claim, reuse evidence or claim the same field through another cooperative. After issuance,
-the system must enforce authorisation, prevent repeated issuance and make retirement
-irreversible within its token ledger. Blockchain carbon-market systems support tracking
-and trading~\cite{sipthorpe2022}, but a ledger cannot establish that an off-chain irrigation
-practice actually occurred. We study the connection between report screening and
-contract-enforced lifecycle rules in a prototype for AWD rice.
+Before issuance, claims may exaggerate reductions or duplicate fields or evidence. After issuance, authorisation, uniqueness and irreversible retirement must be enforced. Carbon ledgers support tracking~\cite{sipthorpe2022}, while irrigation truth remains external. GreenPaddy studies report screening linked to contract-enforced lifecycle rules.
 
 GreenPaddy combines a cooperative report, layered screening, a verifier's signed approval,
 credit issuance, a fixed-price marketplace and retirement by burning. We ask:
@@ -141,21 +129,7 @@ tests a different property. Per-type metrics, review share and ablations will es
 whether combining layers helps under the simulated conditions. Scores from these reports
 are not directly comparable with field-adoption accuracy in remote-sensing studies.
 
-\begin{table}[t]
-\caption{Selected approaches and the boundary of their reuse in GreenPaddy. This is a
-scope comparison, not a comparison of measured performance.}\label{tab:related}
-\centering
-\begin{tabular}{@{}p{0.27\linewidth}p{0.31\linewidth}p{0.34\linewidth}@{}}
-\toprule
-Approach & Role in this study & Boundary \\
-\midrule
-Rice accounting~\cite{ipcc2019,nguyen2026} & Generate factor-based estimates & No certification from simulated reports \\
-Field dMRV~\cite{lovell2019} & Motivate independent corroboration & No satellite validation in our tests \\
-Carbon ledgers~\cite{sipthorpe2022} & Motivate lifecycle controls & Off-chain truth remains external \\
-Isolation Forest~\cite{liu2008} & Rank unusual reports & Anomaly does not establish fraud \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{results/tables/Tab_related_scope.tex}
 
 
 \input{docs/week5/phu/method_setup.tex}
