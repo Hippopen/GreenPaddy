@@ -252,14 +252,14 @@ Table~\ref{tab:progress} lists retained official evidence (R13). Counts from fro
 
 \begin{table}[htbp]
 \centering\small
-\caption{Part 1 (R13): plan and retained official evidence at the 7 December audit. Functional/security cases are grouped as in the scenario overview; the CSV retains one row per individual ID.}\label{tab:progress}
+\caption{Part 1 (R13): plan and retained official evidence at the original 7 December audit (\texttt{e710b80}). Functional/security cases are grouped as in the scenario overview; the CSV retains one row per individual ID.}\label{tab:progress}
 \begin{tabular}{@{}L{0.15\linewidth}L{0.30\linewidth}cL{0.07\linewidth}L{0.17\linewidth}@{}}
 \toprule
 Scenario & Plan / retained & State & Raw & Result \\
 \midrule
 T1-01 & 5 seeds / 0 & N & M & -- \\
 T1-02 & 25 pairs / 0 & N & M & -- \\
-T1-03 & 16 attacks / 16 & C & A & R1, R6 \\
+T1-03 & 16 attacks / 16 & C & A & R1, R20 \\
 T1-04 & 200 seq/design / 200 & C & B & R10 \\
 T1-05 & 60 calls / 60 & C & C & R3, R11 \\
 T2-01 & 26 seeds / 0 & N & M & -- \\
@@ -295,11 +295,11 @@ The full per-ID ledger records target units, source, retained counts and missing
 
 \section{Results}\label{sec:results}
 \subsection{Available Evidence and Pending Scenarios}
-Available evidence comprises Dat's T1-03--05 and T4-08/09 outputs and the Sepolia deployment log. Official ML/RQ1, T3/T4 JUnit, T5 gas/latency and repeated T6 results remain unavailable in inspected sources (Table~\ref{tab:progress}). Development pass counts do not establish registered coverage.
+Available evidence comprises Dat's T1-03--05 and T4-08/09 outputs and the Sepolia deployment log. Official ML/RQ1, T3/T4 JUnit, T5 gas/latency and repeated T6 results remain outside the retained audit snapshot \texttt{e710b80}; newer artifacts await incorporation after review (Table~\ref{tab:progress}). Development pass counts do not establish registered coverage.
 
 \subsection{Issuance, Retirement and Evidence Storage}\label{sec:res-chain}
 \paragraph{T1-03: double issuance.}
-GreenPaddy blocked all eight attacks, versus one for the signature-only baseline (Table~\ref{tab:paper-attacks}). In the copied-approval case both prevented credit theft, but the baseline issued the cooperative 40 t from a 20 t approval after the second use. Both replay and cross-domain property checks rejected 200/200 cases on GreenPaddy. Mint gas was 152,493 (152,465--152,513, $n=10$), versus 74,878 (74,866--74,890) for the baseline, an overhead of 77,615 gas/call. These issuance counts and mint-gas ranges are traced by R1/R6. This supports H3e within these registered attacks, at increased state-checking cost; it is not a proof against every exploit.
+GreenPaddy blocked all eight attacks, versus one for the signature-only baseline (Table~\ref{tab:paper-attacks}). In the copied-approval case both prevented credit theft, but the baseline issued the cooperative 40 t from a 20 t approval after the second use. Both replay and cross-domain property checks rejected 200/200 cases on GreenPaddy. Mint gas was 152,493 (152,465--152,513, $n=10$), versus 74,878 (74,866--74,890) for the baseline, an overhead of 77,615 gas/call. These issuance counts and mint-gas ranges are traced by R1/R20. This supports H3e within these registered attacks, at increased state-checking cost; it is not a proof against every exploit.
 
 \paragraph{T1-04: retirement reuse.}
 Across 200 sequences per method, GreenPaddy had zero successful uses of retired tonnes. The event-only baseline reused retired tonnes in all 141 sequences with a post-retirement action (316 actions in total). The stricter forced-reuse criterion identifies 90 sequences; the difference does not rely solely on the oldest-first attribution convention. Retirement gas was 36,529 versus 26,556 ($n=10$ each, no observed spread), an overhead of 9,973. These results (R10) support H3f for the tested sequences.
@@ -309,7 +309,7 @@ On default Anvil, report gas remained near 75,742 across input sizes, a 0.005\% 
 
 \begin{table}[htbp]
 \centering
-\caption{T1-03 (R6): attacks blocked. Copied approval cannot steal the recipient in either method; the baseline nevertheless permits repeat issuance.}\label{tab:paper-attacks}
+\caption{T1-03 (R20): attacks blocked. Copied approval cannot steal the recipient in either method; the baseline nevertheless permits repeat issuance.}\label{tab:paper-attacks}
 \begin{tabular}{@{}rlcc@{}}
 \toprule
 Case & Attack & Ours & Baseline \\
@@ -382,7 +382,7 @@ H3a & Gas estimate error $\leq25\%$ by configuration$^{*}$ & Not available; no f
 H3b & All specified state/event/revert checks$^{*}$ & Not available; no final $n$/CI & Pending \\
 H3c & Later-mint gas change $<1\%$ (1 vs 100 prior)$^{*}$ & Not available; no final $n$/CI & Pending \\
 H3d & Latency median/p95/max within registered limits$^{*}$ & Not available; no final $n$/CI & Pending \\
-H3e & 8/8 blocked; all replay/domain property cases rejected & 8/8; 200/200 each (R1, R6) & Supported \\
+H3e & 8/8 blocked; all replay/domain property cases rejected & 8/8; 200/200 each (R1, R20) & Supported \\
 H3f & Ours 0 reuse; baseline at least one & 0/200 vs 141/200 sequences (R10) & Supported \\
 H3g & Spread $\leq1\%$; saving $\geq80\%$ at 1 KB; 0 personal fields & 0.005\% spread; 91.9\% saving; 0 fields; $n=10$/size/design (R11) & Supported \\
 \bottomrule
