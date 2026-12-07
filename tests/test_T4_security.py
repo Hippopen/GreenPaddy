@@ -3,7 +3,7 @@ T4 security tests (W5-22): Week 4 report, Section D.
 
 Core cards (must be blocked): T4-01 to T4-06 and T4-11 to T4-13.
 Edge-of-design cards done here: T4-07 (leaked verifier key) and T4-10 (compromised admin).
-T4-08 and T4-09 are Đạt's.
+T4-08 and T4-09 (Đạt) are in tests/test_t4_design_limits.py.
 
 Property tests use Hypothesis with max_examples=200, deadline=None, no example database (so a run
 never replays examples from an earlier run) and a fixed seed passed on the command line

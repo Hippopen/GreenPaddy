@@ -1,0 +1,16 @@
+[2026-12-07T09:41:40Z] run_t1_baselines.py T1-05 | anvil-glamsterdam | anvil/v1.10.1 | hardfork Amsterdam | contracts 499c8e6 | commit c1be63b | final | Windows 11 10.0.26300 / Intel64 Family 6 Model 141 Stepping 1  GenuineIntel / 16 threads / 15.8GB
+[2026-12-07T09:41:40Z] T1-05 start
+T1-05 | ours 0x5FbDB2315678afecb367f032d93F642f64180aa3 | baseline 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 | 10 reports x [256, 1024, 4096] B
+T1-05 registerField ours     gas mean 240,595; personal fields readable (storage/events) max 0, in calldata max 0
+T1-05 registerField baseline gas mean 240,715; personal fields readable (storage/events) max 0, in calldata max 1
+T1-05 ours       256 B: gas mean 245,580 min 245,572 max 245,584; storage bytes [64]; personal fields readable [0] (none); in calldata [0]
+T1-05 baseline   256 B: gas mean 1,789,766 min 1,789,753 max 1,789,777; storage bytes [512]; personal fields readable [3] (coordinates, field_id, owner_name); in calldata [3]
+T1-05 ours      1024 B: gas mean 245,582 min 245,560 max 245,596; storage bytes [64]; personal fields readable [0] (none); in calldata [0]
+T1-05 baseline  1024 B: gas mean 4,443,950 min 4,443,937 max 4,443,961; storage bytes [1280]; personal fields readable [3] (coordinates, field_id, owner_name); in calldata [3]
+T1-05 ours      4096 B: gas mean 245,584 min 245,572 max 245,596; storage bytes [64]; personal fields readable [0] (none); in calldata [0]
+T1-05 baseline  4096 B: gas mean 15,060,686 min 15,060,673 max 15,060,697; storage bytes [4352]; personal fields readable [3] (coordinates, field_id, owner_name); in calldata [3]
+T1-05 ours: spread of the mean across sizes 0.001%
+T1-05 saving at 256 B: 86.3%
+T1-05 saving at 1024 B: 94.5%
+T1-05 saving at 4096 B: 98.4%
+[2026-12-07T09:41:46Z] T1-05 done: 560 rows

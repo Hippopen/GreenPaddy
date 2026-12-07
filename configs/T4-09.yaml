@@ -1,0 +1,25 @@
+# Week 4 card T4-09 (W4_Bao, Section D). Added after m2-freeze (results/DEVIATIONS.md D10):
+# preconditions, input, steps, expected and pass are copied verbatim from the card.
+# The `run:` values are not on the card: the 10 commune codes are fictional, the 50 fields are drawn
+# from the candidate space with a fixed seed, and the salts are public test values.
+# Run on a fresh Anvil:  python scripts/run_t4_design_limits.py   (test: tests/test_t4_design_limits.py)
+config_id: T4-09
+scenario: Leaked registry salt (edge of design)
+hypothesis: none                     # edge-of-design card; no hypothesis in Table 4
+kind: chain
+preconditions: "50 fields registered with canonical IDs <5-digit commune>/<sheet>/<parcel>; attacker knows the salt and the format."
+input: "Candidate space 10 communes × 50 sheets × 999 parcels ≈ 500 000 IDs; FieldRegistered events from the chain."
+steps: ["Hash every candidate with the salt and match against the events.", "Re-run T4-02."]
+n_fields: 50
+candidate_space: {communes: [99990, 99991, 99992, 99993, 99994, 99995, 99996, 99997, 99998, 99999], sheets: [1, 50], parcels: [1, 999]}   # 499,500 IDs
+expected: >-
+  All 50 IDs recovered (expected < 10 s in Python; basis: ≈ 3 µs per keccak × 500 000); without the
+  salt, 0 recovered. T4-02 still passes: field exists and not cooperative are unaffected.
+pass: Pass if 50/50 are recovered with the salt, 0/50 without, and T4-02 passes.
+test: test_leaked_salt_privacy_only
+hypothesis_settings: {max_examples: 200, deadline: null, seed: 20261125, used: false}   # the seed also draws the 50 fields
+run:
+  field_seed: 20261125
+  registered_area: 100
+  salt: T4-09-TEST-SALT-NOT-REAL     # public test value, not the deployment salt
+  wrong_salt: T4-09-WRONG-SALT-NOT-REAL   # "without the salt": unsalted keccak256(ID) and this wrong salt

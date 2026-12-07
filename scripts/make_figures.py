@@ -6,6 +6,7 @@ never drawn or edited by hand, so it can be regenerated for the paper.
 python scripts/make_figures.py runs    results/raw/T1-01_runs.csv --metric pr_auc --baseline baseline
 python scripts/make_figures.py gas     results/raw/T5-01_gas.csv
 python scripts/make_figures.py latency results/raw/T5-02_latency.csv
+python scripts/make_figures.py gas_vs_size results/raw/T1-05_gas.csv     # GreenPaddy T1-05
 """
 import argparse
 
@@ -77,6 +78,46 @@ def fig_latency(a):
     save(fig, f"Fig_{sid}_latency_ecdf")
 
 
+def fig_gas_vs_size(a):
+    """T1-05: gas per submitReport against evidence size, ours vs the full-data baseline.
+    Log-log, mean of n calls per point with min-max bars; the saving is written at each size."""
+    df = pd.read_csv(a.file)
+    sid = df["scenario_id"].iloc[0]
+    d = df[(df["metric"] == "gas_used") & (df["function"] == "submitReport") & (df["network"] == a.network)]
+    labels = {"baseline": "Baseline: full report on-chain", "ours": "Ours: hashes only"}
+    fig, ax = setup("single")
+    means = {}
+    for i, m in enumerate(["baseline", "ours"]):      # baseline COLORS[0], ours COLORS[1] (paper_style)
+        g = d[d["method"] == m].groupby("input_size")["value"].agg(["mean", "min", "max", "size"]).sort_index()
+        g.index = g.index.astype(int)
+        means[m] = g
+        ax.errorbar(g.index, g["mean"], yerr=[g["mean"] - g["min"], g["max"] - g["mean"]],
+                    color=COLORS[i], marker=MARKERS[i], linestyle=LINES[i], capsize=2, markersize=5,
+                    label=labels[m])
+    for x in means["ours"].index:
+        o, b = means["ours"].loc[x, "mean"], means["baseline"].loc[x, "mean"]
+        ax.text(x, (o * b) ** 0.5, f"−{100 * (1 - o / b):.0f}%", ha="center", va="center",
+                fontsize=7, color=GREY)
+    for m in means:                                   # value at the largest size, in text ink
+        x, y = means[m].index[-1], means[m]["mean"].iloc[-1]
+        ax.annotate(f"{y / 1e6:.2f}M" if y >= 1e6 else f"{y / 1e3:.1f}k", (x, y), textcoords="offset points",
+                    xytext=(6, 0), ha="left", va="center", fontsize=7)
+    ax.set_xscale("log", base=2)
+    ax.set_yscale("log")
+    ax.set_ylim(3e4, 1.5e7)
+    sizes = sorted(means["ours"].index)
+    ax.set_xticks(sizes, [f"{s} B" if s < 1024 else f"{s // 1024} KB" for s in sizes])
+    ax.minorticks_off()
+    ax.set_xlim(sizes[0] / 1.6, sizes[-1] * 2.2)
+    ax.set_xlabel("Evidence file size")
+    ax.set_ylabel("Gas per submitReport call")
+    ax.legend(loc="upper left")
+    n = int(means["ours"]["size"].min())
+    ax.text(0.99, 0.02, f"n = {n} calls per point; bars: min–max; % = gas saved by ours",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=GREY)
+    save(fig, f"Fig_{sid}_gas_vs_size")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -84,8 +125,10 @@ def main():
     r.add_argument("--baseline", default="baseline")
     g = sub.add_parser("gas"); g.add_argument("file")
     lt = sub.add_parser("latency"); lt.add_argument("file")
+    gs = sub.add_parser("gas_vs_size"); gs.add_argument("file")
+    gs.add_argument("--network", default="anvil", help="network column to plot (default: anvil)")
     a = p.parse_args()
-    {"runs": fig_runs, "gas": fig_gas, "latency": fig_latency}[a.cmd](a)
+    {"runs": fig_runs, "gas": fig_gas, "latency": fig_latency, "gas_vs_size": fig_gas_vs_size}[a.cmd](a)
 
 
 if __name__ == "__main__":

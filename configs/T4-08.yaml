@@ -1,0 +1,33 @@
+# Week 4 card T4-08 (W4_Bao, Section D). Added after m2-freeze (results/DEVIATIONS.md D10):
+# preconditions, input, steps, expected and pass are copied verbatim from the card.
+# The `run:` values are not on the card. R02454's generator field F00491 has no cadastral ID, so a
+# fictional canonical ID is used for the field hash.
+# Run on a fresh Anvil:  python scripts/run_t4_design_limits.py   (test: tests/test_t4_design_limits.py)
+config_id: T4-08
+scenario: Colluding verifier and cooperative (edge of design)
+hypothesis: none                     # edge-of-design card; no hypothesis in Table 4
+kind: chain
+report_id: R02454
+risk_scores: docs/week4/risk_scores.csv      # no newer export in the repository on 07/12/2026
+field_reports: Data/data/field_reports.csv
+preconditions: >-
+  Report R02454 (test split, fraud type inflated_claim): registered 11.97 ha, claim 64.866 t = 5.42 t
+  per registered ha, under the cap of 71.82 t; claim_vs_formula 2.02.
+input: "registerField(h, A, 1197); submitReport(h, 20261, 64.866×10^18, e); V signs 64.866 t."
+steps: ["Submit report.", "Submit approval.", "Look up the report's flags."]
+registered_area: 1197
+season: 20261
+amount_wei: 64866000000000000000
+expected: >-
+  Mint succeeds (64.866 credits to A): no on-chain check can stop it. Off-chain (pilot, 25/11/2026,
+  scripts/evaluate_detectors.py settings: seed 42, contamination 0.05, Isolation Forest trained on the
+  train split): risk score 0.624 (99.9th percentile of 5 000 reports) against a flag threshold of 0.544
+  (94.9th percentile: 256 of 5 000 reports score above it), flag_ai = 1, flag_rule = 1.
+pass: Pass if the mint succeeds and the risk score and flags are written into the test log next to the transaction hash.
+test: test_colluding_verifier_under_cap
+hypothesis_settings: {max_examples: 200, deadline: null, seed: 20261125, used: false}   # deterministic: no Hypothesis
+run:
+  field_id: 99999/25/491             # fictional canonical ID for generator field F00491 (cooperative C025)
+  salt: DEMO-SALT-NOT-REAL
+  evidence: evidence_hash of R02454 in Data/data/field_reports.csv (bytes32)
+  verifier: public demo key keccak("greenpaddy demo verifier")

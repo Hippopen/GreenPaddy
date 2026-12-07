@@ -13,6 +13,9 @@ gas      gas measurements, one row per call
          columns: scenario_id, contract, function, input_size, state, gas_used, ...
 latency  Sepolia latency, one row per transaction
          columns: scenario_id, function, window, tx_hash, latency_s, ...
+attacks  T1-03 (scripts/run_t1_baselines.py): blocked per attack and method, Hypothesis cases, mint gas
+reuse    T1-04: reuses of retired tonnes per method, retire gas
+gas_size T1-05: gas, storage bytes and personal fields per method and evidence size
 
 Examples
 --------
@@ -20,6 +23,9 @@ python scripts/aggregate.py runs    results/raw/T1-01_runs.csv --baseline baseli
 python scripts/aggregate.py runs    results/raw/T1-01_runs.csv --baseline baseline --nb-ratio 0.25
 python scripts/aggregate.py gas     results/raw/T5-01_gas.csv --gas-price-gwei 20
 python scripts/aggregate.py latency results/raw/T5-02_latency.csv
+python scripts/aggregate.py attacks  results/raw/T1-03_attacks.csv
+python scripts/aggregate.py reuse    results/raw/T1-04_sequences.csv
+python scripts/aggregate.py gas_size results/raw/T1-05_gas.csv
 """
 import argparse
 from pathlib import Path
@@ -147,6 +153,127 @@ def cmd_latency(a):
         print("note: p95 from fewer than 100 transactions is indicative only")
 
 
+# ---------------------------------------------------------------- GreenPaddy chain scenarios
+# T1-03/T1-04/T1-05 raw files are in the long format of scripts/run_t1_baselines.py
+# (metric/value per row, plus contract, function, input_size, tx_hash, detail).
+
+def _short_result(detail):
+    """'(1) replay ...: replay of the used approval reverted: already credited' -> 'reverted: already credited'."""
+    text = str(detail).split(": ", 1)[1] if ": " in str(detail) else str(detail)
+    if "credits: " in text:                               # attack (7): where the credits went
+        return text[text.index("credits: "):]
+    if " reverted: " in text:
+        return "reverted: " + text.split(" reverted: ", 1)[1].split(";")[0]
+    if " accepted, " in text:
+        return "accepted, " + text.split(" accepted, ", 1)[1].split(";")[0]
+    return text
+
+
+def _gas_summary(g):
+    return f"{g.mean():,.0f} ({g.min():,.0f}-{g.max():,.0f})"
+
+
+def cmd_attacks(a):
+    """T1-03: blocked yes/no per attack and method, totals, Hypothesis cases, mint gas."""
+    df = pd.read_csv(a.file)
+    sid = a.stem or df["scenario_id"].iloc[0]
+    methods = ["ours", "baseline"]
+    b = df[df["metric"] == "blocked"]
+    rows = []
+    for case, g in b.groupby("case", sort=False):
+        r = {"attack": str(g["detail"].iloc[0]).split(": ", 1)[0]}
+        for m in methods:
+            x = g[g["method"] == m].iloc[0]
+            r[f"{m}_blocked"] = "yes" if x["value"] == 1 else "no"
+            r[f"{m}_result"] = _short_result(x["detail"])
+        rows.append(r)
+    n = b["case"].nunique()
+    rows.append({"attack": "Blocked", **{f"{m}_blocked": f"{int(b.loc[b['method'] == m, 'value'].sum())}/{n}"
+                                         for m in methods}})
+    p = df[df["metric"] == "property_case_rejected"]
+    for prefix, g in p.groupby(p["case"].str.split("_").str[0], sort=False):
+        rows.append({"attack": f"Hypothesis cases, attack ({prefix[1:]})",
+                     "ours_blocked": f"{int(g['value'].sum())}/{len(g)} rejected"})
+    gas = df[df["metric"] == "gas_used"]
+    if not gas.empty:
+        row = {"attack": f"Mint gas, mean (min-max), n={gas.groupby('method').size().min()}"}
+        for m in methods:
+            row[f"{m}_blocked"] = _gas_summary(gas.loc[gas["method"] == m, "value"])
+        overhead = gas.loc[gas["method"] == "ours", "value"].mean() - gas.loc[gas["method"] == "baseline", "value"].mean()
+        row["ours_result"] = f"overhead {overhead:+,.0f} gas per mint"
+        rows.append(row)
+    out = pd.DataFrame(rows).fillna("")
+    out.columns = ["Attack", "Ours blocked", "Ours result", "Baseline blocked", "Baseline result"]
+    write(out, f"Tab_{sid}_attacks",
+          f"{sid}: attacks blocked by GreenPaddyCredit (ours) and BaselineMint (baseline) on Anvil")
+
+
+def cmd_reuse(a):
+    """T1-04: reuses of retired tonnes per method over all sequences, and retire gas."""
+    df = pd.read_csv(a.file)
+    sid = a.stem or df["scenario_id"].iloc[0]
+    rows = []
+    for m in dict.fromkeys(df["method"]):
+        d = df[df["method"] == m]
+        wide = d[d["case"].str.startswith("S")].pivot(index="case", columns="metric", values="value")
+        after = wide["action_after_retirement"] == 1
+        gas = d.loc[d["metric"] == "gas_used", "value"]
+        rows.append(dict(
+            method=m, sequences=len(wide),
+            sequences_with_reuse=int((wide["reuses"] > 0).sum()),
+            reuses=int(wide["reuses"].sum()), reused_tonnes=int(wide["reused_tonnes"].sum()),
+            sequences_with_forced_reuse=int((wide["forced_reuses"] > 0).sum()),
+            sequences_with_action_after_retirement=int(after.sum()),
+            of_which_with_reuse=int((after & (wide["reuses"] > 0)).sum()),
+            actions_ok=int(wide["actions_ok"].sum()), actions_failed=int(wide["actions_failed"].sum()),
+            retire_gas_n=len(gas), retire_gas_mean=round(gas.mean()), retire_gas_min=int(gas.min()),
+            retire_gas_max=int(gas.max()),
+        ))
+    out = pd.DataFrame(rows)
+    out.columns = ["Method", "Sequences", "With a reuse", "Reuses", "Reused tonnes", "With a forced reuse",
+                   "With an action after a retirement", "Of which with a reuse", "Actions ok", "Actions failed",
+                   "Retire gas n", "Retire gas mean", "Retire gas min", "Retire gas max"]
+    write(out, f"Tab_{sid}_reuse",
+          f"{sid}: reuses of retired tonnes over random action sequences, and retire gas (Anvil)")
+
+
+def cmd_gas_size(a):
+    """T1-05: gas, storage and personal fields per network x method x function x evidence size;
+    spread of our mean across sizes and the saving vs the baseline at each size."""
+    df = pd.read_csv(a.file)
+    sid = a.stem or df["scenario_id"].iloc[0]
+    by = ["network", "method", "function", "input_size"]
+    w = df.pivot_table(index=by + ["case"], columns="metric", values="value", aggfunc="first",
+                       dropna=False).reset_index()
+    w = w.dropna(subset=["gas_used"])
+    out = w.groupby(by, sort=False, dropna=False).agg(
+        n=("gas_used", "size"), gas_mean=("gas_used", "mean"), gas_min=("gas_used", "min"),
+        gas_max=("gas_used", "max"), storage_bytes_mean=("storage_bytes", "mean"),
+        personal_fields_readable=("personal_fields_readable", "max"),
+        personal_fields_calldata=("personal_fields_calldata", "max")).reset_index()
+    out["spread_across_sizes_pct"] = np.nan
+    out[f"saving_vs_{a.baseline}_pct"] = np.nan
+    sized = out["input_size"].notna()
+    for (net, meth, fn), g in out[sized].groupby(["network", "method", "function"], sort=False):
+        out.loc[g.index, "spread_across_sizes_pct"] = 100 * (g["gas_mean"].max() - g["gas_mean"].min()) / g["gas_mean"].min()
+        if meth == a.baseline:
+            continue
+        for i, row in g.iterrows():
+            base = out[sized & (out["network"] == net) & (out["method"] == a.baseline) & (out["function"] == fn)
+                       & (out["input_size"] == row["input_size"])]
+            if len(base) == 1:
+                out.loc[i, f"saving_vs_{a.baseline}_pct"] = 100 * (1 - row["gas_mean"] / base["gas_mean"].iloc[0])
+    out["input_size"] = out["input_size"].map(lambda v: "--" if pd.isna(v) else int(v))
+    for c in ("gas_mean", "gas_min", "gas_max", "storage_bytes_mean", "personal_fields_readable",
+              "personal_fields_calldata"):
+        out[c] = out[c].round().astype(int)
+    out.columns = ["Network", "Method", "Function", "Evidence size (B)", "n", "Gas mean", "Gas min", "Gas max",
+                   "Storage bytes", "Personal fields readable", "Personal fields in calldata",
+                   "Spread across sizes (pct)", f"Saving vs {a.baseline} (pct)"]
+    write(out, f"Tab_{sid}_gas",
+          f"{sid}: gas per call, storage bytes per field-season and personal fields on-chain, by evidence size")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -156,10 +283,15 @@ def main():
                    help="n_test/n_train for the Nadeau-Bengio correction (k-fold CV); 0 = off")
     g = sub.add_parser("gas"); g.add_argument("file"); g.add_argument("--gas-price-gwei", type=float, default=20)
     lt = sub.add_parser("latency"); lt.add_argument("file")
-    for s in (r, g, lt):
+    at = sub.add_parser("attacks", help="T1-03 attack table"); at.add_argument("file")
+    ru = sub.add_parser("reuse", help="T1-04 reuse table"); ru.add_argument("file")
+    gs = sub.add_parser("gas_size", help="T1-05 gas vs evidence size table"); gs.add_argument("file")
+    gs.add_argument("--baseline", default="baseline")
+    for s in (r, g, lt, at, ru, gs):
         s.add_argument("--stem", help="scenario id used in output names (default: from file)")
     a = p.parse_args()
-    {"runs": cmd_runs, "gas": cmd_gas, "latency": cmd_latency}[a.cmd](a)
+    {"runs": cmd_runs, "gas": cmd_gas, "latency": cmd_latency, "attacks": cmd_attacks,
+     "reuse": cmd_reuse, "gas_size": cmd_gas_size}[a.cmd](a)
 
 
 if __name__ == "__main__":

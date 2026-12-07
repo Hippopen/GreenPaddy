@@ -1,0 +1,45 @@
+# Week 4 card T1-05 (W4_T1_cards_I2_I3_T7-03). Added after m2-freeze (results/DEVIATIONS.md D10):
+# preconditions, input, steps, expected, pass and rejected_if are copied verbatim from the card.
+# The `run:` values are not on the card: the 10 fictional reports and how storage is measured.
+# Run on a fresh Anvil:  python scripts/run_t1_baselines.py --only T1-05
+config_id: T1-05
+scenario: Hash-only on-chain data vs full report data on-chain (I3; H3g)
+hypothesis: H3g
+kind: chain
+preconditions: >-
+  Fresh Anvil chain. Deployed: GreenPaddyCredit and BaselineReport.vy, whose submitReport stores the
+  raw field ID (String[32]), the owner name (String[64]), the plot coordinates (2 × int256) and the
+  evidence file itself (Bytes[4096]) instead of the hashes.
+input: The same 10 field-season reports for both designs, with evidence files of 256 B, 1 KB and 4 KB (3 input sizes).
+steps:
+  - Submit the 10 reports at each evidence size to both contracts.
+  - Record gasUsed per call and the number of storage bytes written per field-season.
+  - Scan both contracts’ storage and events for personal fields (field ID, owner name, coordinates).
+  - Plot gas against evidence size for both designs.
+methods: [ours, baseline]            # ours = GreenPaddyCredit.submitReport; baseline = BaselineReport.submitReport
+reports: 10
+evidence_sizes: [256, 1024, 4096]    # bytes
+personal_fields: [field_id, owner_name, coordinates]
+hypothesis_settings: {max_examples: 200, deadline: null, seed: 20261125, used: false}   # deterministic: no Hypothesis
+metrics: [gas_used, storage_bytes, storage_slots_new, personal_fields_storage, personal_fields_events, personal_fields_readable, personal_fields_calldata]
+expected: >-
+  Ours: ≈ 75k–80k gas at every evidence size (it stores 2 slots = 64 bytes per field-season, whatever
+  the file size). Baseline at 1 KB: ≈ 33 evidence slots + ≈ 7 slots for the other fields ≈ 40 × 22,100
+  + 21,000 base + calldata ≈ 0.9M–1.0M gas, growing ≈ linearly with the file size (≈ 3.5M at 4 KB).
+  So hash-only saves ≈ 90% of the gas at 1 KB. Personal fields readable on-chain: baseline 3, ours 0.
+pass: Pass if our gas stays within ±1% across the three file sizes, is at least 80% below the baseline at 1 KB, and 0 personal fields are readable on-chain.
+rejected_if: Our gas varies > 1% with file size, or saves < 80% (H3g)
+runs: "Iteration unit: one call (10 per size per design = 60 calls). Anvil (gas is deterministic for the same input and state)."
+run:
+  # 10 fictional plots, all registered to one cooperative before the snapshot; each evidence size
+  # starts from that snapshot, so every report writes empty slots on both contracts.
+  salt: DEMO-SALT-NOT-REAL           # ours stores keccak256(salt:field ID) only
+  field_ids: "99999/30/101 ... 99999/30/110"
+  owner_names: "Demo Owner 01 ... Demo Owner 10"
+  coordinates: "lat 10.400000 + i*0.012345, lon 105.600000 + i*0.023456 (degrees * 10**6, i = 1..10)"
+  registered_area: 400              # 4 ha, cap 24 t
+  season: 20261
+  amounts_t: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  evidence: "ASCII water-log CSV text (date, day, water level, event; no personal fields), cut to exactly the size; ours submits its SHA-256"
+  storage_bytes: "32 x storage slots of the contract changed by the call (Anvil debug_traceTransaction, prestateTracer diffMode)"
+  personal_field_scan: "written storage values and event topics/data of each call searched for the field ID text, the owner name text and the 32-byte latitude/longitude words; calldata reported separately"

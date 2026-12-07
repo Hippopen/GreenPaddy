@@ -1,0 +1,48 @@
+# Week 4 card T1-04 (W4_T1_cards_I2_I3_T7-03). Added after m2-freeze (results/DEVIATIONS.md D10):
+# preconditions, input, steps, expected, pass and rejected_if are copied verbatim from the card.
+# The `run:` values are not on the card; they fix how the script reads "retire(x) again", how the
+# test ledger assigns tonnes, and how the buyer gets its 100 credits.
+# Run on a fresh Anvil:  python scripts/run_t1_baselines.py --only T1-04
+config_id: T1-04
+scenario: Burn on retirement vs event-only retirement (I2; H3f)
+hypothesis: H3f
+kind: chain
+preconditions: >-
+  Fresh Anvil chain. Deployed: GreenPaddyCredit and BaselineRetire.vy (same token, but retire() only
+  emits CreditRetired and keeps the balance). A buyer holding 100 credits on each; fixed Hypothesis seed.
+input: "200 random sequences of 2–6 actions from {retire(x), transfer(x), list(x), retire(x) again}, amounts 1–100 credits."
+steps:
+  - Snapshot both contracts in the same starting state.
+  - Run each sequence on both; a test ledger tracks which tonnes have been retired.
+  - Count a reuse whenever a retired tonne is transferred, listed or retired again.
+  - "Measure retire gas on both: 10 calls each."
+methods: [ours, baseline]            # ours = GreenPaddyCredit (burns); baseline = BaselineRetire (event only)
+sequences: {n: 200, min_actions: 2, max_actions: 6, actions: [retire, transfer, list, retire_again], amount_min: 1, amount_max: 100}
+buyer_credits: 100
+gas: {calls_per_contract: 10}
+hypothesis_settings: {max_examples: 200, deadline: null, seed: 20261125}
+metrics: [reuses, reused_tonnes, forced_reuses, actions_ok, actions_failed, gas_used]
+expected: >-
+  Ours: 0 reuses in 200 sequences. Baseline: a reuse in every sequence that contains an action after
+  a retirement. Gas: ours ≈ 35k–45k vs baseline ≈ 24k–28k per retirement (no storage write), so
+  burning costs ≈ +10k–15k gas.
+pass: Pass if ours has 0 reuses and the baseline at least 1 (which shows the test can detect reuse).
+rejected_if: Ours has ≥ 1 reuse (H3f)
+runs: "Iteration unit: one random sequence (200); gas: 10 calls per contract. Anvil."
+run:
+  # Each side has its own Marketplace and TestUSD. Ours: field registered (20 ha), cooperative reports
+  # 100 t, the verifier approves, the cooperative lists 100 and the buyer buys them on the marketplace.
+  # Baseline: the admin mints 100 to the buyer (BaselineRetire.mint, test set-up only).
+  field_id: 99999/40/104             # fictional
+  salt: DEMO-SALT-NOT-REAL
+  registered_area: 2000
+  season: 20261
+  price: 6530000000000000000         # 6.53 TestUSD per credit (Table 2)
+  beneficiary: Company X 2026
+  # retire_again: retires the amount of the sequence's most recent retirement again (x if none yet).
+  # list: approve the marketplace for x, then list x. transfer: buyer -> another account.
+  # Ledger: the buyer's tonnes are numbered and every action uses them oldest first (FIFO), so a
+  # retired tonne that is still held is the first one used. reuses = successful actions that use
+  # >= 1 retired tonne. forced_reuses (sensitivity) = successful actions that need more tonnes than
+  # the buyer holds unretired, i.e. a reuse under any assignment of tonnes.
+  gas_amounts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
