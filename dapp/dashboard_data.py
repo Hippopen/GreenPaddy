@@ -8,16 +8,20 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import time
 from decimal import Decimal, localcontext
 from pathlib import Path
 
 EVENTS = {
+    "ReportSubmitted": "GreenPaddyCredit",
     "CreditsMinted": "GreenPaddyCredit",
     "CreditRetired": "GreenPaddyCredit",
     "Listed": "Marketplace",
     "Sold": "Marketplace",
     "Cancelled": "Marketplace",
 }
+HEAD_LAG = 3
+MAX_CHUNK_SIZE = 2000
 
 
 def units(value: int, decimals: int = 18) -> Decimal:
@@ -46,7 +50,7 @@ def aggregate_events(events: dict[str, list]) -> dict:
     because credits may be relisted; active listings are a separate stock.
     """
     if set(EVENTS) - events.keys():
-        raise ValueError("All five event groups are required")
+        raise ValueError("All activity event groups are required")
     timeline, identities = [], {}
     for event_name in EVENTS:
         for log in events[event_name]:
@@ -62,13 +66,16 @@ def aggregate_events(events: dict[str, list]) -> dict:
             timeline.append((int(log["blockNumber"]), int(log.get("transactionIndex", 0)),
                              int(log["logIndex"]), event_name, log))
     timeline.sort(key=lambda row: row[:3])
-    totals = {key: 0 for key in ("minted", "listed", "sold", "retired", "income", "active_listed")}
+    totals = {key: 0 for key in ("minted", "listed", "sold", "retired", "income", "active_listed",
+                                "reports_submitted")}
     listings, income, audit_rows = {}, {}, []
     for block, _, index, name, log in timeline:
         args = log["args"]
         amount = _uint(args.get("amount", 0), "amount")
         listing_id = args.get("listingId")
-        if name == "CreditsMinted":
+        if name == "ReportSubmitted":
+            totals["reports_submitted"] += 1
+        elif name == "CreditsMinted":
             totals["minted"] += amount
         elif name == "CreditRetired":
             totals["retired"] += amount
@@ -107,6 +114,34 @@ def aggregate_events(events: dict[str, list]) -> dict:
             "listings": listings, "events": audit_rows}
 
 
+def _read_log_range(event, name: str, first: int, last: int) -> list:
+    """Retry a lagging-head error once after 5 s, then bisect without skipping blocks.
+
+    Each child range follows the same bounded policy. A persistently unavailable single
+    block fails the whole snapshot; other RPC errors fail immediately with a redacted message.
+    """
+    for attempt in range(2):
+        try:
+            logs = event.get_logs(from_block=first, to_block=last)
+            break
+        except Exception as exc:
+            if "block range extends beyond current head" not in str(exc).lower():
+                raise RuntimeError(f"Could not fetch {name} logs in blocks {first}--{last}; "
+                                   "check RPC availability and log-range limits") from None
+            if attempt == 0:
+                time.sleep(5)
+    else:
+        if first == last:
+            raise RuntimeError(f"Block {first} is still unavailable for {name}; "
+                               "refresh when the RPC has caught up") from None
+        middle = (first + last) // 2
+        return (_read_log_range(event, name, first, middle)
+                + _read_log_range(event, name, middle + 1, last))
+    if any(int(log["blockNumber"]) < first or int(log["blockNumber"]) > last for log in logs):
+        raise ValueError("RPC returned a log outside the requested range")
+    return list(logs)
+
+
 def read_snapshot(w3, contracts: dict, *, chain_id: int, start_block: int,
                   to_block: int | None = None, chunk_size: int = 500) -> dict:
     """Fetch a complete fixed block range, then reconcile with state at that block.
@@ -116,7 +151,8 @@ def read_snapshot(w3, contracts: dict, *, chain_id: int, start_block: int,
     """
     if int(w3.eth.chain_id) != int(chain_id):
         raise ValueError("Connected chain does not match the selected deployment")
-    if not 1 <= chunk_size <= 5000 or start_block < 0:
+    if (isinstance(chunk_size, bool) or not isinstance(chunk_size, int)
+            or not 1 <= chunk_size <= MAX_CHUNK_SIZE or start_block < 0):
         raise ValueError("Invalid scan range/chunk size")
     credit, market, payment = (contracts.get(k) for k in
                                ("GreenPaddyCredit", "Marketplace", "TestUSD"))
@@ -126,9 +162,11 @@ def read_snapshot(w3, contracts: dict, *, chain_id: int, start_block: int,
         if not any(a.get("type") == "event" and a.get("name") == name
                    for a in contracts[contract_name].abi):
             raise ValueError(f"ABI for {contract_name} is missing {name}; run ape compile")
-    end = int(w3.eth.block_number if to_block is None else to_block)
+    head = int(w3.eth.block_number)
+    safe_head = head - HEAD_LAG
+    end = safe_head if to_block is None else min(int(to_block), safe_head)
     if end < start_block:
-        raise ValueError("Deployment start block is after the snapshot block")
+        raise ValueError("No confirmed scan range yet; wait for three blocks after deployment")
     before = w3.eth.get_block(end)
     for token in (credit, payment):
         if token.functions.decimals().call(block_identifier=end) != 18:
@@ -141,15 +179,7 @@ def read_snapshot(w3, contracts: dict, *, chain_id: int, start_block: int,
         event = getattr(contracts[contract_name].events, name)()
         for first in range(start_block, end + 1, chunk_size):
             last = min(first + chunk_size - 1, end)
-            try:
-                logs = event.get_logs(from_block=first, to_block=last)
-            except Exception as exc:
-                # Provider errors may include a credential-bearing URL. Keep it out of the UI/log.
-                raise RuntimeError(f"Could not fetch {name} logs in blocks {first}--{last}; "
-                                   "check RPC availability and log-range limits") from None
-            if any(int(log["blockNumber"]) < first or int(log["blockNumber"]) > last for log in logs):
-                raise ValueError("RPC returned a log outside the requested range")
-            collected[name].extend(logs)
+            collected[name].extend(_read_log_range(event, name, first, last))
     summary = aggregate_events(collected)
     supply = int(credit.functions.totalSupply().call(block_identifier=end))
     escrow = int(credit.functions.balanceOf(market.address).call(block_identifier=end))
@@ -157,6 +187,7 @@ def read_snapshot(w3, contracts: dict, *, chain_id: int, start_block: int,
         raise ValueError("Snapshot block changed during the scan; refresh")
     t = summary["totals"]
     summary.update({"chain_id": int(chain_id), "from_block": start_block, "to_block": end,
+                    "observed_head": head, "head_lag_blocks": HEAD_LAG,
                     "block_hash": _hex(before["hash"]), "block_timestamp": int(before["timestamp"]),
                     "credit_address": credit.address, "marketplace_address": market.address,
                     "supply_base_units": supply, "escrow_base_units": escrow,
