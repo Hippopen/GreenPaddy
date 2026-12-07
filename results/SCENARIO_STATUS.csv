@@ -1,0 +1,57 @@
+scenario_id,owner,status,evidence,remaining,audit_date,source_main
+T1-01,Nhi,Pending official artifacts,configs/T1-01.yaml,Final clean-freeze raw rows; actual environment; aggregates/CI; generated tables/figures; Results .tex,2026-12-07,e710b80
+T1-02,Nhi,Pending official artifacts,configs/T1-02.yaml,Final clean-freeze raw rows; actual environment; aggregates/CI; generated tables/figures; Results .tex,2026-12-07,e710b80
+T2-01,Nhi,Pending official artifacts,configs/T2-01.yaml,Final clean-freeze raw rows; actual environment; aggregates/CI; generated tables/figures; Results .tex,2026-12-07,e710b80
+T2-02,Nhi,Pending official artifacts,configs/T2-02.yaml,Final clean-freeze raw rows; actual environment; aggregates/CI; generated tables/figures; Results .tex,2026-12-07,e710b80
+T7-01,Nhi,Pending official artifacts,configs/T7-01.yaml,Final clean-freeze raw rows; actual environment; aggregates/CI; generated tables/figures; Results .tex,2026-12-07,e710b80
+T7-02,Nhi,Pending official artifacts,configs/T7-02.yaml,Final clean-freeze raw rows; actual environment; aggregates/CI; generated tables/figures; Results .tex,2026-12-07,e710b80
+T7-03,Nhi,Pending official artifacts,configs/T7-03.yaml,Final clean-freeze raw rows; actual environment; aggregates/CI; generated tables/figures; Results .tex,2026-12-07,e710b80
+T1-03,Dat,Available; pending final reviewer sign-off,results/raw/T1-03_attacks.csv,Source main contains results; compact tables integrated; retain D10/D11 provenance,2026-12-07,e710b80
+T1-04,Dat,Available; pending final reviewer sign-off,results/raw/T1-04_sequences.csv,Source main contains results; compact tables integrated; retain D10/D11 provenance,2026-12-07,e710b80
+T1-05,Dat,Available; pending final reviewer sign-off,results/raw/T1-05_gas.csv,Source main contains results; compact tables integrated; retain D10/D11 provenance,2026-12-07,e710b80
+T3-01,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-02,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-03,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-04,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-05,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-06,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-07,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-08,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-09,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-10,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-11,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-12,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-13,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-14,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-15,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-16,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-17,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-18,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-19,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-20,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-21,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T3-22,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil results/raw/T3_T4_tests.xml + run/environment log; pilot counts do not close this item,2026-12-07,e710b80
+T4-01,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-02,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-03,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-04,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-05,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-06,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-07,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-08,Dat,Available design-limit measurement,results/raw/T4-08_09_design_limits.csv,Expected limits; no automatic revert/pass claim; final review,2026-12-07,e710b80
+T4-09,Dat,Available design-limit measurement,results/raw/T4-08_09_design_limits.csv,Expected limits; no automatic revert/pass claim; final review,2026-12-07,e710b80
+T4-10,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-11,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-12,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T4-13,Bao,Pending official JUnit,docs/week5/NOTES_W5_Bao.md,Anvil JUnit; T4-06 requires real pending-pool ordering,2026-12-07,e710b80
+T5-01,Bao,Pending official artifacts,scripts/measure_gas.py,Actual final gas rows; per-function n/failures; environment; aggregate table/Results .tex,2026-12-07,e710b80
+T5-02,Bao,Pending official artifacts,scripts/measure_gas.py,Actual final gas rows; per-function n/failures; environment; aggregate table/Results .tex,2026-12-07,e710b80
+T5-03,Bao,Pending official artifacts,scripts/measure_gas.py,Actual final gas rows; per-function n/failures; environment; aggregate table/Results .tex,2026-12-07,e710b80
+T5-04,Bao,Pending official artifacts,scripts/measure_gas.py,Actual final gas rows; per-function n/failures; environment; aggregate table/Results .tex,2026-12-07,e710b80
+T5-05,Bao,Pending official artifacts,scripts/measure_gas.py,Actual final gas rows; per-function n/failures; environment; aggregate table/Results .tex,2026-12-07,e710b80
+T5-06,Bao,Pending official artifacts,scripts/measure_gas.py,Actual final gas rows; per-function n/failures; environment; aggregate table/Results .tex,2026-12-07,e710b80
+T5-07,Bao,Pending official artifacts,scripts/measure_gas.py,Actual final gas rows; per-function n/failures; environment; aggregate table/Results .tex,2026-12-07,e710b80
+T5-L,Bao,Planned; execution not certified,docs/week5/NOTES_W5_Bao.md,Two windows 7 Dec 20-22 / 8 Dec 08-10 Saigon; actual send/receipt times; attempts/failures; median/p95 by function/window,2026-12-07,e710b80
+T6,Loc,Partial: one deployment flow available,results/logs/sepolia_flow.csv,Registered fresh/repeated E2E runs + required exact scenario IDs/counts from W4 card; consistency export; Results .tex,2026-12-07,e710b80
+RQ1-income,Nhi/Phu,Pending official estimates and price sources,configs/T7-03.yaml,Final credit/ha sensitivity + two sourced prices; gross income calculation; no TestUSD-demo price substitution,2026-12-07,e710b80
+W5-25,Phu,Review-ready,results/logs/dashboard_sepolia_check.json,Merge review; run UI on team machine; Nhi final risk export required for official review-share value,2026-12-07,e710b80
