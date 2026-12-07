@@ -162,7 +162,8 @@ class FlowLog:
         if status != "success":
             raise SystemExit(f"{contract}.{function} reverted in tx {hexstr(receipt.txn_hash)}")
         self.total_gas += receipt.gas_used
-        print(f"  {self.step}. {contract}.{function:<15} block {receipt.block_number}  "
+        name = f"{contract}.{function}"
+        print(f"  {self.step}. {name:<32} block {receipt.block_number:<9} "
               f"gas {receipt.gas_used:>7,}  tx {hexstr(receipt.txn_hash)}")
         return receipt
 
