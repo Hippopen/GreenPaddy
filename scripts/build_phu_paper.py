@@ -63,7 +63,7 @@ def status_tables():
             plan, state, raw, result = (row[k] for k in
                                        ('paper_count', 'paper_state', 'raw_key', 'paper_result_ids'))
         data.append((identifier, plan, state, raw, result or '--'))
-    text = table('Part 1 (R13): plan and retained official evidence at the 7 December audit. '
+    text = table('Part 1 (R13): plan and retained official evidence at the original 7 December audit (\\texttt{e710b80}). '
                  'Functional/security cases are grouped as in the scenario overview; '
                  'the CSV retains one row per individual ID.', 'tab:progress',
                  'p{0.15\\linewidth}p{0.30\\linewidth}cp{0.07\\linewidth}p{0.17\\linewidth}',
@@ -117,7 +117,7 @@ def verdict_table(attacks, reuse, gas):
         ('H3c', r'Later-mint gas change $<1\%$ (1 vs 100 prior)$^{*}$', pending, 'Pending'),
         ('H3d', r'Latency median/p95/max within registered limits$^{*}$', pending, 'Pending'),
         ('H3e', '8/8 blocked; all replay/domain property cases rejected',
-         '8/8; 200/200 each (R1, R6)', 'Supported'),
+         '8/8; 200/200 each (R1, R20)', 'Supported'),
         ('H3f', 'Ours 0 reuse; baseline at least one',
          f"{ours['With a reuse']}/200 vs {base['With a reuse']}/200 sequences (R10)", 'Supported'),
         ('H3g', r'Spread $\leq1\%$; saving $\geq80\%$ at 1 KB; 0 personal fields',
@@ -145,7 +145,7 @@ def main():
              'Amount above public claim', 'Evidence reuse', 'Cross-domain approval reuse',
              'Copied approval: recipient theft', 'Zero amount']
     data = [(i+1, names[i], a['Ours blocked'], a['Baseline blocked']) for i,a in enumerate(attacks)]
-    text = table('T1-03 (R6): attacks blocked. Copied approval cannot steal the recipient in either method; '
+    text = table('T1-03 (R20): attacks blocked. Copied approval cannot steal the recipient in either method; '
                  'the baseline nevertheless permits repeat issuance.', 'tab:paper-attacks',
                  'rlcc', ['Case','Attack','Ours','Baseline'], data)
     reuse = rows('results/tables/Tab_T1-04_reuse.csv')
