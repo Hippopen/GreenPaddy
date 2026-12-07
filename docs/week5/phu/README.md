@@ -10,8 +10,8 @@ Audit: 7 December 2026, Asia/Ho_Chi_Minh. Source main `e710b80`. Frozen contract
 | W5-11 / W5-12 | Accepted earlier by Dat per Phu; literature/Part 0 preserved; ledger updated with D12–D19 | Dat reviews the new 7 Dec additions |
 | W5-17 | Method + Experimental Setup written from frozen code/configs, with Nhi/Dat source material integrated | Dat's substantive review; verify actual final owner environments |
 | W5-25 | Dashboard implemented, local logic/contract/UI tests, direct Sepolia reconciliation | Team-machine UI smoke test and Dat review; Nhi's final risk export for the official review-share number |
-| W5-32 | Scenario status CSV, deviations, manifest extensions, available Results `.tex` and compact tables | Nhi/Bao/Loc commit their missing official outputs and `.tex`; refresh the status audit |
-| W5-37 | Evidence-based Abstract, Discussion, Threats, Conclusion and contribution draft | Fill final findings after official outputs; all authors confirm credits/interests/licensing |
+| W5-32 | Part 0/Part 1 tables in Overleaf, per-ID target/retained counts, deviations, per-table/key-number manifest IDs, available Results `.tex` and compact tables | Nhi/Bao/Loc commit their missing official outputs and `.tex`; refresh the status audit |
+| W5-37 | Evidence-based Abstract, hypothesis-verdict table, Conditional self-rating, Discussion, Threats, Conclusion and contribution draft | Fill final findings after official outputs; all authors confirm credits/interests/licensing |
 | W5-38 | Reproducible LNCS source and working Overleaf assembly | Complete data, final review, <=15-page PDF, release and submission |
 
 Overleaf: https://www.overleaf.com/project/6b13ba06b0e7561057969190
@@ -71,7 +71,7 @@ The integration test requires `eth-tester[py-evm]` and Vyper 0.4.3. It compiles 
 python scripts/build_phu_paper.py
 ```
 
-This regenerates `results/tables/Tab_W5_chain_paper.tex` directly from Dat's committed summary CSVs and creates `docs/week5/phu/main_overleaf.tex`, embedding the same section/table/workflow sources. The compact tables preserve counts/means/ranges and omit wide redundant columns; original tables and CSVs are retained.
+This regenerates `results/tables/Tab_W5_chain_paper.tex` directly from Dat's committed summary CSVs, and the Part 0, Part 1, hypothesis and literature-scope tables and creates `docs/week5/phu/main_overleaf.tex`, embedding the same section/table/workflow sources. The compact tables preserve counts/means/ranges and omit wide redundant columns; original tables and CSVs are retained.
 
 - `main.tex`: repository-root input paths; unchanged LNCS class.
 - `method_setup.tex`: W5-17.
@@ -80,7 +80,7 @@ This regenerates `results/tables/Tab_W5_chain_paper.tex` directly from Dat's com
 - `main_overleaf.tex`: self-contained source to use as Overleaf `main.tex`, with `references.bib` beside it. It contains no external figure dependencies or template example numbers.
 - `results/figures/Fig_method_workflow.tex`: reproducible TikZ source. Included unchanged in the generated Overleaf main.
 
-The source split is for maintainability; edit sections first and regenerate. Copying only `main.tex` without its repo-root inputs will not build outside the repository. Local TeX installation was incomplete; Overleaf compiled the assembled working report to 13 pages with no LaTeX errors. Two inherited class/package warnings concern aliascnt and the amsmath vec accent. The remaining final experiments may require trimming before the 15-page submission gate. No class options, margins, fonts or line spacing were altered.
+The source split is for maintainability; edit sections first and regenerate. Copying only `main.tex` without its repo-root inputs will not build outside the repository. Local TeX installation was incomplete; Overleaf compiled the assembled working report to 15 pages with no LaTeX errors. Two inherited class/package warnings concern aliascnt and the amsmath vec accent. After adding Part 0, Part 1 and the hypothesis table, repeated prose was condensed. The final experiments will require a new page check and may require further trimming before the 15-page submission gate. No class options, margins, fonts or line spacing were altered.
 
 The primary detector comparator follows the frozen config: combined vs fixed rule **1.5**. An earlier Phu draft described tuned rule as primary; Dat should reconcile that wording with the actually submitted Week 4 plan before final hypothesis sign-off. Do not silently retune or relabel the comparator after seeing results.
 
@@ -95,7 +95,7 @@ The primary detector comparator follows the frozen config: combined vs fixed rul
 
 Prepared group update for Phu to send manually after PR publication:
 
-> Phu has prepared Method + Setup, the updated deviations/progress/manifest and available Results, and implemented Dashboard. Sepolia accounting matches 25 t minted/listed/sold/retired and 163.25 TestUSD at the saved snapshot. Please review the PR. Nhi/Bao/Loc: please commit official artifacts and Results .tex by Tuesday evening; the paper marks these items pending until the files are available.
+> Phu has prepared Method + Setup, the updated deviations/progress/manifest and available Results, and implemented Dashboard. The Overleaf report now includes Part 0, Part 1 and the hypothesis-verdict table within 15 pages. Sepolia accounting matches 25 t minted/listed/sold/retired and 163.25 TestUSD at the saved snapshot. Please review the PR. Nhi/Bao/Loc: please commit official artifacts and Results .tex by Tuesday evening; the paper marks these items pending until the files are available.
 
 ## Separate Dashboard validation environment
 
@@ -116,3 +116,11 @@ Code fingerprints for the acceptance checks (SHA-256):
 - `tests/test_dashboard_data.py`: `691827bcba346da9ef7c35877a92ea8b9f8c6b11f7dfb1ade4d54f9c8ce6c93f`
 - `tests/test_dashboard_integration.py`: `eee43957216212d6832de757402caba304a8d28c92bc1d774c653bf7b7acafb5`
 - `tests/test_dashboard_ui.py`: `0709171a3250cd72faf7d6c66aa73264a8b49ecc501f578479ccff121e0592a0`
+
+## Recovery and completion check (7 December)
+
+The interrupted connection did not lose PR #23 or the Overleaf source. A fresh GitHub/Drive audit found no new official ML/JUnit/gas/latency/T6 artifacts. The earlier CSV-only progress handoff has now been expanded into the paper's Part 1 table. Part 0 milestone/feedback evidence and a hypothesis-verdict table are included, with a Conditional self-rating.
+
+Every paper table/figure caption now includes its manifest ID (R6, R7, R10, R11, R12, R13, R15, R16); design-limit/deployment/accounting key numbers cite R5, R8, R14 and R17 in the text. Multiple tables may be generated into one TeX file, but each has its own manifest row and caption ID. The manuscript compiles to 15 pages without LaTeX errors or line-overflow warnings; the two inherited class/package warnings remain.
+
+Progress semantics: Complete certifies the stated retained output, not final reviewer approval. Not run means no official retained output at this audit; it does not certify unobserved owner-local execution. The CSV records each ID, planned unit, target source, retained count, raw file and paper result ID. The manuscript groups T3/T4 case ranges as in the scenario overview. Submitted-card counts/criteria and Loc's exact T6 IDs still require owner confirmation; no missing counts or confidence intervals are invented.
