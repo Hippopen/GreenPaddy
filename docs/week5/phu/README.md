@@ -7,7 +7,7 @@ Audit: 7 December 2026, Asia/Ho_Chi_Minh. Source main `e710b80`. Frozen contract
 | Task | Work prepared | Gate still needed |
 |---|---|---|
 | W5-03 | Existing Group 1 Overleaf project, LNCS template and author metadata | Viewer invitations were the user's choice; other members deliver `.tex` for Phu to assemble |
-| W5-11 / W5-12 | Accepted earlier by Dat per Phu; literature/Part 0 preserved; ledger updated with D12–D19 | Dat reviews the new 7 Dec additions |
+| W5-11 / W5-12 | Accepted earlier by Dat per Phu; literature/Part 0 preserved; ledger updated with D14–D21 | Dat reviews the new 7 Dec additions |
 | W5-17 | Method + Experimental Setup written from frozen code/configs, with Nhi/Dat source material integrated | Dat's substantive review; verify actual final owner environments |
 | W5-25 | Dashboard implemented, local logic/contract/UI tests, direct Sepolia reconciliation | Team-machine UI smoke test and Dat review; Nhi's final risk export for the official review-share number |
 | W5-32 | Part 0/Part 1 tables in Overleaf, per-ID target/retained counts, deviations, per-table/key-number manifest IDs, available Results `.tex` and compact tables | Nhi/Bao/Loc commit their missing official outputs and `.tex`; refresh the status audit |
@@ -130,7 +130,11 @@ Progress semantics: Complete certifies the stated retained output, not final rev
 - Shared scanner (Dashboard + CLI) caps every log/state scan at observed head minus 3, including an explicit historical upper bound. Chunk size is 1..2000; the CLI rejects an invalid value before RPC access. On a `block range extends beyond current head` error, wait 5 seconds and retry that range once, then split it into two disjoint halves if the same error persists. Children use the same policy; an unavailable single block fails the whole scan. Other RPC errors fail immediately. No partial totals are presented as complete.
 - UI displays contract totalSupply at the same snapshot, counts ReportSubmitted events (including resubmissions, separate from risk CSV rows), and shows the latest 20 business-activity events with Sepolia transaction links. The session cache version was changed so an older five-event snapshot cannot bypass the new scan. Allow three mined blocks after a fresh Anvil flow before checking the snapshot.
 - `pytest.importorskip("streamlit")` gates the Dashboard UI test module. The deterministic integration fixture mines three blocks before each assertion and checks two report-submission events.
-- D12 is corrected to 2 h 14 min rounded, tag at 14:13:39 Saigon on 7 December. R12/R13/R15/R16 are each explicitly annotated as hand-authored context/status tables, not independent experimental results; their existing rows are updated instead of duplicated.
+- D14 is corrected to 2 h 14 min rounded, tag at 14:13:39 Saigon on 7 December. R12/R13/R15/R16 are each explicitly annotated as hand-authored context/status tables, not independent experimental results; their existing rows are updated instead of duplicated.
 - Only H3e/H3f/H3g are Supported. All remaining verdicts are Pending for Wednesday 9 December, 12:00 (Saigon), then require actual results/review before changing. Method/Setup source remains byte-for-byte unchanged. The generated milestone/verdict tables reflect the corrections.
 
 Validation: 28 Dashboard checks passed; a separate pytest run with Streamlit imports blocked passed 23 accounting tests and skipped the UI module. Fresh public Sepolia read checks and the captured snapshot are in `results/logs/dashboard_feedback_validation.txt` and `results/logs/dashboard_sepolia_head3_check.json`. These do not replace Bao's formal Anvil or latency results.
+
+## Deviation ID allocation
+
+D12/D13 belong to the latency and final-ML-environment entries now on main and are retained verbatim. Phu's eight entries use D14–D21 (formerly D12–D19); paper/table/manifest references are renumbered consistently. D14 is the corrected freeze delay, D15 is the fixed T7-01 threshold, D18 is the historical latency proposal, and D21 is the Dashboard change. D12 supplies the newer latency windows; D13 closes D08 for the reported W5-20 environment. No additional experiment is certified by this renumbering.
