@@ -12,7 +12,14 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'dapp')]
 
 import config
-from dashboard_data import read_snapshot
+from dashboard_data import MAX_CHUNK_SIZE, read_snapshot
+
+
+def chunk_size(value):
+    number = int(value)
+    if not 1 <= number <= MAX_CHUNK_SIZE:
+        raise argparse.ArgumentTypeError(f'--chunk-size must be between 1 and {MAX_CHUNK_SIZE}')
+    return number
 
 
 def main():
@@ -20,7 +27,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--network',choices=['local','sepolia'],default='sepolia')
     parser.add_argument('--output',type=Path,default=ROOT/'results/logs/dashboard_check.json')
-    parser.add_argument('--chunk-size',type=int,default=500)
+    parser.add_argument('--chunk-size',type=chunk_size,default=500)
     args=parser.parse_args()
     config.load_env()
     net=config.network_config(args.network)
