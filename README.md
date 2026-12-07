@@ -320,7 +320,71 @@ python scripts/evaluate_detectors.py
 - `evaluate_detectors.py` reads `Data/field_reports.csv` and produces the detection results per fraud type.
 - For all options: `python Data/generate_reports.py --help`.
 
-Setup steps for the contracts and the DApp will be added here in Phase 2–3.
+### Deploy
+
+Contracts, deploy scripts and tests run in environment 2 (`requirements-chain.txt`: Ape 0.8.55 with Vyper 0.4.3 and Foundry's Anvil). Run every command from the repo root with that environment active. Copy `.env.example` to `.env` and fill in the addresses and the salt. `.env` is git-ignored: never commit it, and never paste a key into a command.
+
+The three scripts read their settings from the environment, so load `.env` first in each new terminal: `set -a; . ./.env; set +a`.
+
+| Script | Does | Reads from `.env` |
+|---|---|---|
+| `scripts/deploy.py` | Deploys TestUSD, GreenPaddyCredit and Marketplace(credit, payment), trusts the verifier, writes `deployments.json` | `VERIFIER_ADDRESS`, `DEPLOYER_ALIAS` (Sepolia) |
+| `scripts/register_fields.py` | Registers the fictional plots of `configs/demo_fields.yaml` to the cooperative; prints only hashes | `GREENPADDY_SALT`, `COOPERATIVE_ADDRESS` |
+| `scripts/mint_testusd.py` | Mints 1,000 TestUSD to the demo buyer | `BUYER_ADDRESS` |
+
+**Anvil (local):**
+
+```bash
+ape compile
+anvil                                                    # terminal 1: leave it running
+
+# terminal 2
+set -a; . ./.env; set +a
+ape run deploy --network ethereum:local:foundry
+ape run register_fields --network ethereum:local:foundry
+ape run mint_testusd --network ethereum:local:foundry
+streamlit run dapp/app.py                                # the DApp reads deployments.json
+```
+
+On Anvil the deployer is Anvil's first account unless `DEPLOYER_ALIAS` is set. A fresh Anvil always gives the same contract addresses.
+
+**Sepolia:**
+
+```bash
+ape accounts import deployer          # once per machine: paste the deploy wallet's key when asked
+                                      # and choose a passphrase; Ape keeps it encrypted in ~/.ape
+set -a; . ./.env; set +a              # with DEPLOYER_ALIAS=deployer and SEPOLIA_RPC_URL set
+export WEB3_PROVIDER_URI="$SEPOLIA_RPC_URL"
+ape run deploy --network ethereum:sepolia:node
+ape run register_fields --network ethereum:sepolia:node
+ape run mint_testusd --network ethereum:sepolia:node
+git add deployments.json && git commit -m "Sepolia deployment"
+```
+
+- Ape asks for the passphrase before it signs anything. The scripts never see or print a key.
+- `deploy.py` refuses Sepolia while tracked files are modified, so `deployments.json` names the exact commit. It also refuses to replace an existing Sepolia entry unless `GREENPADDY_REDEPLOY=1` is set.
+- Without `WEB3_PROVIDER_URI`, Ape picks a public Sepolia RPC.
+
+**`deployments.json`** (repo root) has one entry per network, in the shape `dapp/deployments.example.json` describes. It holds public data only:
+
+```json
+{
+  "sepolia": {
+    "chain_id": 11155111,
+    "start_block": 0,
+    "git_commit": "abc1234",
+    "deployer": "0x…",
+    "verifier": "0x…",
+    "GreenPaddyCredit": "0x…",
+    "TestUSD": "0x…",
+    "Marketplace": "0x…"
+  }
+}
+```
+
+`start_block` is the block of the first deployment transaction; the DApp reads events from there. The `local` entry also has `"rpc": "http://127.0.0.1:8545"`. The Sepolia RPC URL stays in `.env`.
+
+**Tests:** `ape test tests/ -s` runs everything on a fresh Anvil, including `tests/test_deploy_flow.py`. That test runs the three scripts, then report → approval → mint → list → buy → retire.
 
 **Project documents:**
 
