@@ -1,0 +1,17 @@
+% Reproducible source; copied unchanged into the Overleaf build.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=stealth, every node/.style={font=\small}, box/.style={draw,rounded corners,align=center,text width=3.1cm,minimum height=.9cm}]
+\node[box] (report) {1. Cooperative report\\Evidence held off-chain};
+\node[box,right=1.2cm of report] (screen) {2. Layered screening (I1)\\Verifier approval};
+\node[box,below=1.1cm of screen] (mint) {3. Report + signed mint (I2)\\Hashes on-chain (I3)};
+\node[box,left=1.2cm of mint] (market) {4. Escrow, buy, burn (I2)\\Event Dashboard};
+\draw[->] (report)--(screen);
+\draw[->] (screen)--(mint);
+\draw[->] (mint)--(market);
+\draw[dashed] (-1.8,-.98)--(6.2,-.98);
+\node[anchor=east,font=\footnotesize] at (-1.8,-.75) {Off-chain};
+\node[anchor=east,font=\footnotesize] at (-1.8,-1.2) {On-chain};
+\end{tikzpicture}
+\caption{GreenPaddy workflow and trust boundary. Screening and verifier judgement remain external to contract enforcement.}\label{fig:workflow}
+\end{figure}
