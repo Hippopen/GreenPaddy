@@ -1,0 +1,44 @@
+\begin{table}[t]
+\centering
+\caption{T1-03: attacks blocked. Copied approval cannot steal the recipient in either method; the baseline nevertheless permits repeat issuance.}\label{tab:paper-attacks}
+\begin{tabular}{@{}rlcc@{}}
+\toprule
+Case & Attack & Ours & Baseline \\
+\midrule
+1 & Replay & yes & no \\
+2 & Second nonce, same field-season & yes & no \\
+3 & Second cooperative, same plot & yes & no \\
+4 & Amount above public claim & yes & no \\
+5 & Evidence reuse & yes & no \\
+6 & Cross-domain approval reuse & yes & no \\
+7 & Copied approval: recipient theft & yes & yes \\
+8 & Zero amount & yes & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[t]
+\centering
+\caption{T1-04: reuse and retirement gas. Each method has 200 sequences and ten gas calls.}\label{tab:paper-reuse}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Reuse seq. & Actions & Forced seq. & Retire gas \\
+\midrule
+ours & 0 & 0 & 0 & 36,529 \\
+baseline & 141 & 316 & 90 & 26,556 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[t]
+\centering
+\caption{T1-05: default-Anvil report gas, ten calls per method/size.}\label{tab:paper-gas}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Evidence (B) & Ours (gas) & Baseline (gas) & Saving \\
+\midrule
+256 & 75,740 & 389,046 & 80.5\% \\
+1,024 & 75,742 & 933,150 & 91.9\% \\
+4,096 & 75,744 & 3,109,566 & 97.6\% \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize Observed ranges: ours 75,720--75,756; baseline 389,033--389,057 (256 B), 933,137--933,161 (1,024 B), 3,109,553--3,109,577 (4,096 B).}
+\end{table}
