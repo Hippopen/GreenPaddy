@@ -16,6 +16,8 @@ latency  Sepolia latency, one row per transaction
 attacks  T1-03 (scripts/run_t1_baselines.py): blocked per attack and method, Hypothesis cases, mint gas
 reuse    T1-04: reuses of retired tonnes per method, retire gas
 gas_size T1-05: gas, storage bytes and personal fields per method and evidence size
+t5_gas   T5 (scripts/run_t5_gas.py): gas per function x configuration x state x network vs the
+         Week 4 estimate, ETH cost, and the H3a / H3c checks
 
 Examples
 --------
@@ -26,6 +28,7 @@ python scripts/aggregate.py latency results/raw/T5-02_latency.csv
 python scripts/aggregate.py attacks  results/raw/T1-03_attacks.csv
 python scripts/aggregate.py reuse    results/raw/T1-04_sequences.csv
 python scripts/aggregate.py gas_size results/raw/T1-05_gas.csv
+python scripts/aggregate.py t5_gas   results/raw/T5_gas.csv --gas-price-gwei 3
 """
 import argparse
 from pathlib import Path
@@ -274,6 +277,84 @@ def cmd_gas_size(a):
           f"{sid}: gas per call, storage bytes per field-season and personal fields on-chain, by evidence size")
 
 
+def sepolia_median_price(path):
+    """Median effective gas price (wei) of the successful transactions in a Sepolia log, or None
+    if the log has no effective_gas_price column."""
+    if not path or not Path(path).exists():
+        return None
+    log = pd.read_csv(path)
+    if "effective_gas_price" not in log.columns:
+        return None
+    ok = log[log["status"] == "success"] if "status" in log.columns else log
+    return float(ok["effective_gas_price"].median()) if len(ok) else None
+
+
+def t5_gas_summary(df):
+    """One row per function x configuration x state x network, in the raw file's order, the
+    networks of one configuration next to each other."""
+    keys = ["scenario_id", "function", "configuration", "state"]
+    out = (df.groupby(keys + ["network"], sort=False)
+             .agg(n=("gas_used", "size"), estimate=("estimated_gas", "first"), mean=("gas_used", "mean"),
+                  min=("gas_used", "min"), max=("gas_used", "max")).reset_index())
+    order = {k: i for i, k in enumerate(dict.fromkeys(map(tuple, df[keys].to_numpy())))}
+    nets = {k: i for i, k in enumerate(dict.fromkeys(df["network"]))}
+    out["_o"] = [order[tuple(r)] for r in out[keys].to_numpy()]
+    out["_n"] = out["network"].map(nets)
+    out = out.sort_values(["_o", "_n"]).drop(columns=["_o", "_n"]).reset_index(drop=True)
+    out["diff_pct"] = 100 * (out["mean"] / out["estimate"] - 1)
+    return out
+
+
+def cmd_t5_gas(a):
+    """T5 (W5-27): gas per function x configuration x state x network against the Week 4 estimate,
+    ETH cost at a fixed price and at the median effective gas price of the Sepolia flow; prints the
+    H3a and H3c checks (Week 4 Table 4)."""
+    df = pd.read_csv(a.file)
+    out = t5_gas_summary(df)
+    sep_wei = sepolia_median_price(a.sepolia_log)
+    out[f"eth_at_{a.gas_price_gwei:g}gwei"] = out["mean"] * a.gas_price_gwei * 1e-9
+    out["eth_at_sepolia_median"] = out["mean"] * sep_wei * 1e-18 if sep_wei else np.nan
+    sep_text = (f"median effective gas price of {Path(a.sepolia_log).name}: {sep_wei / 1e9:.4g} gwei" if sep_wei
+                else f"Sepolia median price not available ({Path(a.sepolia_log).name} has no effective gas price)")
+    stem = a.stem or "T5"
+    TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    out.round({"mean": 1, "diff_pct": 3, f"eth_at_{a.gas_price_gwei:g}gwei": 10,
+               "eth_at_sepolia_median": 10}).to_csv(TABLE_DIR / f"Tab_{stem}_gas.csv", index=False)
+    tex = pd.DataFrame({
+        "Function": out["function"], "Configuration": out["configuration"], "State": out["state"],
+        "Network": out["network"], "n": out["n"], "Estimate": out["estimate"].map("{:,.0f}".format),
+        "Mean": out["mean"].map("{:,.1f}".format), "Min": out["min"].map("{:,.0f}".format),
+        "Max": out["max"].map("{:,.0f}".format), "Diff (pct)": out["diff_pct"].map("{:+.1f}".format),
+        f"ETH at {a.gas_price_gwei:g} gwei": out[f"eth_at_{a.gas_price_gwei:g}gwei"].map("{:.6f}".format),
+        "ETH at Sepolia median": out["eth_at_sepolia_median"].map(lambda v: "--" if pd.isna(v) else f"{v:.6f}"),
+    })
+    caption = (f"T5: gas per call (n calls per row) against the Week 4 estimate, by function, configuration, "
+               f"state and network; Diff = mean vs estimate. ETH cost at {a.gas_price_gwei:g} gwei; "
+               f"{sep_text}.").replace("%", "\\%").replace("_", "\\_")
+    with open(TABLE_DIR / f"Tab_{stem}_gas.tex", "w", encoding="utf-8") as f:
+        f.write(tex.to_latex(index=False, longtable=True, caption=caption, label=f"tab:{stem}_gas"))
+    print(f"wrote Tab_{stem}_gas.csv and Tab_{stem}_gas.tex ({len(out)} rows; {sep_text})")
+
+    # H3a: every configuration's mean within +-50 % of its estimate (rejected if any is outside).
+    # H3c: approveAndMint after 1 vs after 100 earlier mints differs by < 1 % (Table 4); the T5-01
+    # card rejects it if the mean after 100 is more than 1 % above the mean after 1.
+    for net, g in out.groupby("network", sort=False):
+        within = g["diff_pct"].abs() <= 50
+        print(f"\nH3a [{net}]: {int(within.sum())}/{len(g)} configurations within +-50 % "
+              f"(diff from {g['diff_pct'].min():+.1f} % to {g['diff_pct'].max():+.1f} %)")
+        for fn, f in g.groupby("function", sort=False):
+            w = f["diff_pct"].abs() <= 50
+            verdict = "Supported" if w.all() else "Partly supported" if w.any() else "Not supported"
+            print(f"  {fn:15} {verdict:17} {int(w.sum())}/{len(f)} within; diff "
+                  + ", ".join(f"{d:+.1f}" for d in f["diff_pct"]))
+        m = g[g["function"] == "approveAndMint"].set_index("configuration")["mean"]
+        m1, m100 = m.get("later mint, after 1 earlier mints"), m.get("later mint, after 100 earlier mints")
+        if m1 is not None and m100 is not None:
+            d = 100 * (m100 / m1 - 1)
+            print(f"H3c [{net}]: approveAndMint after 1 earlier mint {m1:,.1f}, after 100 {m100:,.1f}: "
+                  f"{d:+.3f} % ({'< 1 %' if abs(d) < 1 else '>= 1 %'})")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -287,11 +368,17 @@ def main():
     ru = sub.add_parser("reuse", help="T1-04 reuse table"); ru.add_argument("file")
     gs = sub.add_parser("gas_size", help="T1-05 gas vs evidence size table"); gs.add_argument("file")
     gs.add_argument("--baseline", default="baseline")
-    for s in (r, g, lt, at, ru, gs):
+    t5 = sub.add_parser("t5_gas", help="T5 gas table vs the Week 4 estimates, H3a/H3c checks")
+    t5.add_argument("file")
+    t5.add_argument("--gas-price-gwei", type=float, default=3, help="fixed price for the ETH column (Week 4: 3)")
+    t5.add_argument("--sepolia-log", default=str(Path(__file__).resolve().parents[1] / "results" / "logs"
+                                                 / "sepolia_flow.csv"),
+                    help="Sepolia log whose median effective_gas_price gives the second ETH column")
+    for s in (r, g, lt, at, ru, gs, t5):
         s.add_argument("--stem", help="scenario id used in output names (default: from file)")
     a = p.parse_args()
     {"runs": cmd_runs, "gas": cmd_gas, "latency": cmd_latency, "attacks": cmd_attacks,
-     "reuse": cmd_reuse, "gas_size": cmd_gas_size}[a.cmd](a)
+     "reuse": cmd_reuse, "gas_size": cmd_gas_size, "t5_gas": cmd_t5_gas}[a.cmd](a)
 
 
 if __name__ == "__main__":
