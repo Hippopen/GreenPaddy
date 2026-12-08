@@ -1,0 +1,55 @@
+PR #23 review regression checks, 7 December 2026 (Saigon)
+
+Command: python -m unittest discover -s tests -p test_dashboard*.py -v
+test_committed_demo_amounts_and_exact_income (test_dashboard_data.AccountingTests.test_committed_demo_amounts_and_exact_income) ... ok
+test_conflicting_duplicate_logs_fail (test_dashboard_data.AccountingTests.test_conflicting_duplicate_logs_fail) ... ok
+test_duplicate_rpc_logs_count_once (test_dashboard_data.AccountingTests.test_duplicate_rpc_logs_count_once) ... ok
+test_empty_successful_scan_has_real_zeroes (test_dashboard_data.AccountingTests.test_empty_successful_scan_has_real_zeroes) ... ok
+test_large_uint_keeps_precision (test_dashboard_data.AccountingTests.test_large_uint_keeps_precision) ... ok
+test_missing_event_group_and_oversell_fail (test_dashboard_data.AccountingTests.test_missing_event_group_and_oversell_fail) ... ok
+test_missing_history_fails (test_dashboard_data.AccountingTests.test_missing_history_fails) ... ok
+test_partial_sale_cancel_and_relisting (test_dashboard_data.AccountingTests.test_partial_sale_cancel_and_relisting) ... ok
+test_removed_log_fails (test_dashboard_data.AccountingTests.test_removed_log_fails) ... ok
+test_resubmissions_count_as_events_and_rpc_duplicates_do_not (test_dashboard_data.AccountingTests.test_resubmissions_count_as_events_and_rpc_duplicates_do_not) ... ok
+test_chunk_size_cli_limit (test_dashboard_data.CLITests.test_chunk_size_cli_limit) ... ok
+test_other_rpc_errors_fail_without_retry (test_dashboard_data.LaggingRPCTests.test_other_rpc_errors_fail_without_retry) ... ok
+test_retry_waits_five_seconds_then_recovers (test_dashboard_data.LaggingRPCTests.test_retry_waits_five_seconds_then_recovers) ... ok
+test_second_head_error_bisects_without_holes_or_overlap (test_dashboard_data.LaggingRPCTests.test_second_head_error_bisects_without_holes_or_overlap) ... ok
+test_unavailable_single_block_stops_and_redacts_provider_url (test_dashboard_data.LaggingRPCTests.test_unavailable_single_block_stops_and_redacts_provider_url) ... ok
+test_invalid_and_duplicate_reports_fail (test_dashboard_data.RiskTests.test_invalid_and_duplicate_reports_fail) ... ok
+test_no_rows_is_unavailable_not_zero (test_dashboard_data.RiskTests.test_no_rows_is_unavailable_not_zero) ... ok
+test_uses_exported_flag_and_selected_population (test_dashboard_data.RiskTests.test_uses_exported_flag_and_selected_population) ... ok
+test_chunk_boundaries_and_snapshot_reconciliation (test_dashboard_data.SnapshotTests.test_chunk_boundaries_and_snapshot_reconciliation) ... ok
+test_explicit_block_cannot_bypass_three_block_lag (test_dashboard_data.SnapshotTests.test_explicit_block_cannot_bypass_three_block_lag) ... ok
+test_rejects_oversized_chunks_and_unconfirmed_deployment (test_dashboard_data.SnapshotTests.test_rejects_oversized_chunks_and_unconfirmed_deployment) ... ok
+test_rpc_error_never_returns_partial_zeroes_or_url (test_dashboard_data.SnapshotTests.test_rpc_error_never_returns_partial_zeroes_or_url) ... ok
+test_wrong_chain_and_reorganisation_fail (test_dashboard_data.SnapshotTests.test_wrong_chain_and_reorganisation_fail) ... ok
+test_shared_helper_mint_partial_buy_cancel_and_retire (test_dashboard_integration.RealContractTests.test_shared_helper_mint_partial_buy_cancel_and_retire) ... ok
+test_latest_activity_is_limited_to_twenty_with_sepolia_links (test_dashboard_ui.DashboardUITests.test_latest_activity_is_limited_to_twenty_with_sepolia_links) ... 2026-12-07 13:26:34.512 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_offline_reports_pending_without_crash (test_dashboard_ui.DashboardUITests.test_offline_reports_pending_without_crash) ... 2026-12-07 13:26:35.674 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_real_snapshot_display (test_dashboard_ui.DashboardUITests.test_real_snapshot_display) ... 2026-12-07 13:26:35.838 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_rpc_failure_shows_no_partial_metrics_or_url (test_dashboard_ui.DashboardUITests.test_rpc_failure_shows_no_partial_metrics_or_url) ... 2026-12-07 13:26:35.989 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.075s
+
+OK
+
+Pytest with Streamlit import deliberately unavailable (module import hook):
+.......................                                              [100%]
+23 passed, 1 skipped, 4 subtests passed in 0.07s
+Validated pytest collection with Streamlit unavailable: UI skipped; accounting suite passes.
+
+CLI rejects --chunk-size 2001 with exit 2, before RPC access:
+usage: check_dashboard.py [-h] [--network {local,sepolia}] [--output OUTPUT]
+                          [--chunk-size CHUNK_SIZE]
+check_dashboard.py: error: argument --chunk-size: --chunk-size must be between 1 and 2000
+
+Three fresh read-only CLI processes through publicnode Sepolia (not a latency experiment):
+Cold read 1: head=12288952 end=12288949 hash=0x5a4b80c3417ccd14beb17571dbecda3b0305a98f5d8407c753fe0aaf98d5dae0 reports=1 supply_matches=True escrow_matches=True
+Cold read 2: head=12288958 end=12288955 hash=0x69b13fb06d9535d498244a1338311c31ca9d9c9c113d782376ed98c0d75e1417 reports=1 supply_matches=True escrow_matches=True
+Cold read 3: head=12288958 end=12288955 hash=0x69b13fb06d9535d498244a1338311c31ca9d9c9c113d782376ed98c0d75e1417 reports=1 supply_matches=True escrow_matches=True
