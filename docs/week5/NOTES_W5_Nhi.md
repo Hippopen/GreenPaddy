@@ -60,23 +60,3 @@ no longer rewrites the cache when nothing was fetched; seed 42 output is still b
 - For W5-29: `aggregate.py runs` groups by method × metric over all rows, so the ML raw files must be
   filtered first (fraud_type = all, no random_reference / data rows; T2-02 per contamination) into
   `results/processed/`, then aggregated with `--baseline rule` (T1-01, T7) or `--baseline combined` (T2-01).
-
-## Status on Tue 08/12/2026
-
-| Task | Status | Where |
-|---|---|---|
-| W5-20 Final ML runs | Done 07/12 (PR #24): T1-01, T1-02, T2-01, T7-01, T7-02 from `m2-freeze` (499c8e6), pinned `.venv` | `results/raw/`, `results/logs/`, D13 |
-| W5-30 T2-02, T7-03 | Done 08/12, same worktree and `.venv` | `results/raw/T2-02_runs.csv`, `T7-03_runs.csv` |
-| W5-29 Tables, figures, error analysis | Done; `make results` rebuilds all ML outputs | `scripts/ml_results.py`, `results/tables/Tab_T*`, `results/figures/Fig_T1-01_*`, `Fig_T2-02_*`, `Fig_T7-02_*` |
-| W5-31 RQ1 income | Done | `results/tables/Tab_T7-02_income.*` |
-| ML .tex | Done | `docs/week5/nhi/results_ml.tex`, `discussion_ml_errors.tex`, `dataset_section.tex`, `nhi_refs.bib` |
-
-Manifest rows R29-R50; deviations D25 (Wilson on distinct cases) and D26 (T7-01 at 10%: borderline).
-IDs chosen to avoid Phu's open branch, which already uses D14-D21 and R7-R20.
-
-Verdicts: H1, H1b, H2a, H2b, H2c, H2d supported; T2-01 and T2-02 registered criteria met;
-T7-01 met on the mean but borderline at 10% (D26).
-
-For Phu: `results_ml.tex` replaces the "pending" ML parts of Results; `discussion_ml_errors.tex` fills the
-per-type error analysis in "Failure Analysis"; `dataset_section.tex` is the fuller dataset explanation the
-lecturer asked for. Add `nhi_refs.bib` (worldbank2020, ecosystem2024) to the bibliography.

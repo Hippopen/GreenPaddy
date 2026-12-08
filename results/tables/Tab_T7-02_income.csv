@@ -1,7 +1,0 @@
-credit_basis,credits_low_t_ha,credits_high_t_ha,price_source,price_bibkey,price_usd_per_t,income_low_usd_ha,income_high_usd_ha,H1_supported
-"Simulated honest median, Tier 2 (T7-02)",1.724,1.751,World Bank Vietnam FCPF ERPA (US$51.5m for 10.3m t),worldbank2020,5.0,8.62,8.754999999999999,True
-"Simulated honest median, Tier 2 (T7-02)",1.724,1.751,Voluntary carbon market average 2023 (Ecosystem Marketplace),ecosystem2024,6.53,11.25772,11.43403,True
-"Same reports, Tier 1 factors (T7-03)",1.057792,1.077232,World Bank Vietnam FCPF ERPA (US$51.5m for 10.3m t),worldbank2020,5.0,5.28896,5.38616,True
-"Same reports, Tier 1 factors (T7-03)",1.057792,1.077232,Voluntary carbon market average 2023 (Ecosystem Marketplace),ecosystem2024,6.53,6.907381760000001,7.03432496,True
-"Same reports, field-study factors (T7-03)",3.31245,3.373082,World Bank Vietnam FCPF ERPA (US$51.5m for 10.3m t),worldbank2020,5.0,16.56225,16.86541,True
-"Same reports, field-study factors (T7-03)",3.31245,3.373082,Voluntary carbon market average 2023 (Ecosystem Marketplace),ecosystem2024,6.53,21.630298500000002,22.026225460000003,True

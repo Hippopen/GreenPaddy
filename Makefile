@@ -8,8 +8,6 @@
 # hardfork = registered, --hardfork amsterdam = addition, DEVIATIONS D23).
 # Sepolia receipts of the W5-23 flow: python scripts/fetch_sepolia_receipts.py (read-only; not run by make).
 # T5-L latency (W5-28): raw rows from scripts/latency_sepolia.py on Sepolia, one window at a time (D12).
-# ML T1/T2/T7 + RQ1 (W5-29/30/31, Nhi): raw files from scripts/run_ml.py in the m2-freeze worktree;
-# tables and figures from scripts/ml_results.py (one line per output).
 # On Windows without GNU make: mingw32-make results
 PY ?= python
 
@@ -22,15 +20,6 @@ tables:
 	$(PY) scripts/aggregate.py t5_gas   results/raw/T5_gas.csv --gas-price-gwei 3 --sepolia-log results/logs/sepolia_flow_receipts.csv
 	$(PY) scripts/aggregate.py t5_gas_main results/raw/T5_gas.csv --receipts results/logs/sepolia_flow_receipts.csv
 	$(PY) scripts/aggregate.py latency results/raw/T5-L_latency.csv --expect-windows W1,W2
-	$(PY) scripts/ml_results.py table  T1-01
-	$(PY) scripts/ml_results.py table  T1-02
-	$(PY) scripts/ml_results.py table  T2-01
-	$(PY) scripts/ml_results.py table  T2-02
-	$(PY) scripts/ml_results.py table  T7-01
-	$(PY) scripts/ml_results.py table  T7-02
-	$(PY) scripts/ml_results.py table  T7-03
-	$(PY) scripts/ml_results.py table  RQ1
-	$(PY) scripts/ml_results.py table  errors
 #	$(PY) scripts/aggregate.py runs    results/raw/EXAMPLE_T1-01_runs.csv --baseline baseline
 #	$(PY) scripts/aggregate.py gas     results/raw/EXAMPLE_T5-01_gas.csv --gas-price-gwei 20
 #	$(PY) scripts/aggregate.py latency results/raw/EXAMPLE_T5-02_latency.csv
@@ -39,9 +28,6 @@ figures:
 	$(PY) scripts/make_figures.py gas_vs_size results/raw/T1-05_gas.csv
 	$(PY) scripts/make_figures.py t5_gas results/raw/T5_gas.csv
 	$(PY) scripts/make_figures.py latency results/raw/T5-L_latency.csv --expect-windows W1,W2
-	$(PY) scripts/ml_results.py figure T1-01
-	$(PY) scripts/ml_results.py figure T2-02
-	$(PY) scripts/ml_results.py figure T7-02
 #	$(PY) scripts/make_figures.py runs    results/raw/EXAMPLE_T1-01_runs.csv --metric pr_auc --baseline baseline
 #	$(PY) scripts/make_figures.py gas     results/raw/EXAMPLE_T5-01_gas.csv
 #	$(PY) scripts/make_figures.py latency results/raw/EXAMPLE_T5-02_latency.csv
