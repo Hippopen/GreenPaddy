@@ -200,3 +200,31 @@ def test_dry_run_windows_on_anvil(lat_env, capsys, project, chain, coop, buyer):
     for text in (out.out + out.err, path.read_text(encoding="utf-8"),
                  (lat_env / "logs" / "T5-L_setup_anvil.csv").read_text(encoding="utf-8")):
         assert KEY_HEX not in text.lower()
+
+
+def test_w2_can_run_before_w1(lat_env, project, chain):
+    """D12 update 08/12: W2 runs on 08/12 and W1 on 09/12. Nothing carries over from one window to the
+    other: each makes its own listing and takes the next unused season codes."""
+    deploy_script.main()
+    register_script.main()
+    mint_script.main()
+    entry = json.loads((lat_env / "deployments.json").read_text(encoding="utf-8"))["local"]
+    credit = project.GreenPaddyCredit.at(entry["GreenPaddyCredit"])
+    market = project.Marketplace.at(entry["Marketplace"])
+    start = chain.blocks.head.number + 1
+
+    lat.run("W2", dry_run=True, count=2)
+    lat.run("W1", dry_run=True, count=2)
+
+    _, rows = read(lat_env / "logs" / "T5-L_latency_anvil.csv")
+    assert [r["window"] for r in rows] == ["W2"] * 8 + ["W1"] * 8
+    assert all(r["status"] == "success" for r in rows)
+    _, setup = read(lat_env / "logs" / "T5-L_setup_anvil.csv")
+    assert [r["window"] for r in setup] == ["W2"] * 3 + ["W1"] * 3
+    sold = [args(log) for log in market.Sold.range(start, chain.blocks.head.number + 1)]
+    assert [s["listingId"] for s in sold] == [1, 1, 2, 2]                 # one listing per window
+    # Fields in turn from 2027 early: W2 takes 2027 early on fields 1 and 2, W1 the next two.
+    fh = [field_hash(f[0], DEMO_SALT) for f in register_script.read_fields()]
+    used = [(fh[0], 20271), (fh[1], 20271), (fh[2], 20271), (fh[0], 20272)]
+    assert all(credit.credited(field_season_key(h, s)) for h, s in used)
+    assert not credit.credited(field_season_key(fh[1], 20272))
