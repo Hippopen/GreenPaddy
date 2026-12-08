@@ -1,0 +1,4 @@
+run | step | function | sender | block | gas_used | tx_hash | verifier_action
+1 | 1 | submitReport | Cooperative | 9 | 75756 | 0x41fd036ffffc564b67c9c14224f691f5f85f3433974021fe6d89d42bb5a5fe98 | Rejected (R00486, score 0.5925, 0 credits minted)
+2 | 1 | submitReport | Cooperative | 9 | 75756 | 0x41fd036ffffc564b67c9c14224f691f5f85f3433974021fe6d89d42bb5a5fe98 | Rejected (R00486, score 0.5925, 0 credits minted)
+3 | 1 | submitReport | Cooperative | 9 | 75756 | 0x41fd036ffffc564b67c9c14224f691f5f85f3433974021fe6d89d42bb5a5fe98 | Rejected (R00486, score 0.5925, 0 credits minted)

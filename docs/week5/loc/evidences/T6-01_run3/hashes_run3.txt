@@ -1,0 +1,8 @@
+step | function | sender | block | gas_used | tx_hash
+1 | submitReport | Cooperative | 9 | 75756 | 0x55d5845b0d2520ca23931cb329325e7cd3e770e5dfc4438aa7370582c8bdff99
+2 | approveAndMint | Verifier | 10 | 152513 | 0x9172cf9b4f9d504a545b00bb1787c71384af7e3ddb4262ae86f0a4528a472197
+3 | GreenPaddyCredit.approve | Cooperative | 11 | 45839 | 0x0774f62972dfbb0c43d5a6cebc2cbe45bd4dc0fd265626836cd2cec4a20edfb7
+4 | Marketplace.list | Cooperative | 12 | 125513 | 0x40729e64b63568e1d67eb56dc3d64da09f42ace7f9d6e167012a983cea372ae3
+5 | TestUSD.approve | Buyer | 13 | 45839 | 0x7b88934cae6b1bac50d6cd33555c4d6606c24cd0bc2d512dad941a669e9e2cab
+6 | Marketplace.buy | Buyer | 14 | 93706 | 0x04e6913c8ba423ccbe9739ef35eb4f4c9a904c7f47c5fe960386b25adb6531f5
+7 | GreenPaddyCredit.retire | Buyer | 15 | 29233 | 0xb65bcdf0becc350d697e5ad7cd6b877c45fb7ae3d44be9c9897e54797797b219

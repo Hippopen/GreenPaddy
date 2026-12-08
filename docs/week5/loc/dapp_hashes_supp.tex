@@ -1,0 +1,30 @@
+% Supplementary material for dapp.tex (T6 transaction hashes). Not \input into the main report:
+% the course LNCS template allows no appendix in the PDF. Needs booktabs.
+% ---------------------------------------------------------------------------------------------
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Transaction hashes of the DApp runs on Anvil. Hashes are identical across runs except
+\texttt{approveAndMint}. Screenshots: \texttt{docs/week5/loc/evidences/}.}\label{tab:dapp-hash}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Card & Transaction (run) & Hash \\
+\midrule
+T6-01 & \texttt{submitReport} (1--3) & {\tiny\texttt{0x55d5845b0d2520ca23931cb329325e7cd3e770e5dfc4438aa7370582c8bdff99}} \\
+ & \texttt{approveAndMint} (1) & {\tiny\texttt{0x6c6b4745d86c138781bc41ab355a0bb7d93cb80aacd4d47137aad9bcd13d54b0}} \\
+ & \texttt{approveAndMint} (2) & {\tiny\texttt{0xe5efeb3df4d6196f4ba4b8434fe5a42d285bc95932a83dba425af81eaabec691}} \\
+ & \texttt{approveAndMint} (3) & {\tiny\texttt{0x9172cf9b4f9d504a545b00bb1787c71384af7e3ddb4262ae86f0a4528a472197}} \\
+ & \texttt{GreenPaddyCredit.approve} (1--3) & {\tiny\texttt{0x0774f62972dfbb0c43d5a6cebc2cbe45bd4dc0fd265626836cd2cec4a20edfb7}} \\
+ & \texttt{Marketplace.list} (1--3) & {\tiny\texttt{0x40729e64b63568e1d67eb56dc3d64da09f42ace7f9d6e167012a983cea372ae3}} \\
+ & \texttt{TestUSD.approve} (1--3) & {\tiny\texttt{0x7b88934cae6b1bac50d6cd33555c4d6606c24cd0bc2d512dad941a669e9e2cab}} \\
+ & \texttt{Marketplace.buy} (1--3) & {\tiny\texttt{0x04e6913c8ba423ccbe9739ef35eb4f4c9a904c7f47c5fe960386b25adb6531f5}} \\
+ & \texttt{GreenPaddyCredit.retire} (1--3) & {\tiny\texttt{0xb65bcdf0becc350d697e5ad7cd6b877c45fb7ae3d44be9c9897e54797797b219}} \\
+\midrule
+T6-02 & \texttt{submitReport} (1--3) & {\tiny\texttt{0x41fd036ffffc564b67c9c14224f691f5f85f3433974021fe6d89d42bb5a5fe98}} \\
+ & Reject (1--3) & no transaction (off-chain record) \\
+\midrule
+Sepolia & T6-01, T6-02 & TODO (not run yet) \\
+\bottomrule
+\end{tabular}
+\end{table}

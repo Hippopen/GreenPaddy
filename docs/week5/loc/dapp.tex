@@ -1,0 +1,99 @@
+% DApp evaluation (T6-01, T6-02) for the Week 5 report. Written by Loc.
+% Source of every number: docs/week5/loc/evidences/T6-01_run{1,2,3}/hashes_run*.txt,
+% docs/week5/loc/evidences/T6-02/hashes.txt and the screenshots next to them.
+% Screenshot paths below are relative to \dappev; change it to match where the main .tex is compiled.
+\providecommand{\dappev}{loc/evidences}
+
+\subsection{End-to-End DApp Evaluation (T6)}\label{sec:res-dapp}
+
+\paragraph{Setup.} The Streamlit DApp has three working screens: Cooperative (report
+submission with an evidence upload), Verifier (pending reports joined with the AI risk scores,
+then approve and mint, or reject) and Buyer (list, buy and retire). A Dashboard screen exists but
+is still empty. All runs used a local Anvil chain (chain id 31337) and the three contracts
+(\texttt{TestUSD}, \texttt{GreenPaddyCredit}, \texttt{Marketplace}) at tag \texttt{m2-freeze}
+(commit \texttt{499c8e6}), deployed with \texttt{ape run deploy --network ethereum:local:foundry},
+followed by \texttt{register\_fields} (three fictional demo plots) and \texttt{mint\_testusd}
+(1,000 TestUSD to the buyer). The local deployment file was kept outside the repository through
+the \texttt{GREENPADDY\_DEPLOYMENTS} variable, so the tracked \texttt{deployments.json} (Sepolia
+entry) was never modified. Before every run Anvil was restarted and the contracts redeployed, so
+each run started from the same clean state. The verifier is Anvil account~0 (also the deployer),
+the cooperative account~1 and the buyer account~2. Every transaction was sent from the DApp
+screens; the DApp shows the transaction hash, block and gas used after one confirmation, and
+these were copied together with one screenshot per step.
+
+\paragraph{T6-01: happy path.} On the demo plot \texttt{99999/12/457} (5.25~ha, cap 31.5~t), the
+cooperative submitted 25~t\,CO$_2$e for the 2026 early season (season code 20261) with the
+evidence file \texttt{docs/week5/demo/water\_log\_demo.csv}, whose SHA-256 is
+\texttt{0x779ccb10\ldots35674e68}. The file is not part of the simulated dataset, so the Verifier
+screen showed no report ID and no risk score for it. The verifier approved and minted 25 credits;
+the cooperative listed them at 6.53 TestUSD per credit; the buyer approved and bought all 25 for
+163.25 TestUSD (the cost shown before the purchase), leaving 836.75 of its 1,000 TestUSD; finally
+the buyer retired the 25 credits for ``Company X 2026'', after which its credit balance was 0 and
+the retirement appeared in its list with that beneficiary. \Cref{tab:dapp-flow} gives the seven
+transactions. Block numbers and gas were identical in all three runs, and six of the seven
+transaction hashes were identical too, because the chain, accounts and nonces were the same.
+Only \texttt{approveAndMint} differed between runs, because each approval is signed with a fresh
+random nonce. The gas of \texttt{approveAndMint} (152,513) lies in the range measured for T1-03
+(\cref{sec:res-chain}).
+
+\begin{table}[t]
+\centering
+\caption{T6-01 transactions sent from the DApp (Anvil, $n=3$ runs; block and gas identical in
+every run).}\label{tab:dapp-flow}
+\begin{tabular}{clrr}
+\toprule
+\# & Function (sender) & Block & Gas used \\
+\midrule
+1 & \texttt{submitReport} (Cooperative) & 9 & 75,756 \\
+2 & \texttt{approveAndMint} (Verifier) & 10 & 152,513 \\
+3 & \texttt{GreenPaddyCredit.approve} (Cooperative) & 11 & 45,839 \\
+4 & \texttt{Marketplace.list} (Cooperative) & 12 & 125,513 \\
+5 & \texttt{TestUSD.approve} (Buyer) & 13 & 45,839 \\
+6 & \texttt{Marketplace.buy} (Buyer) & 14 & 93,706 \\
+7 & \texttt{GreenPaddyCredit.retire} (Buyer) & 15 & 29,233 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Against the T6-01 card, the values shown by the DApp matched the expected ones in all three runs
+for the report amount and evidence hash, the signing verifier (\texttt{isVerifier} true), the
+cost (163.25 TestUSD), the buyer's remaining balance (836.75 TestUSD) and the retirement record.
+These checks are read from the DApp screens, which query the contracts; we did not cross-check
+them with a separate tool. The three checks that need the Dashboard (seller income, totals of
+issued, sold and retired credits, and circulating supply equal to \texttt{totalSupply()}) are
+pending until the Dashboard screen is built.
+
+\paragraph{T6-02: flagged report rejected.} We submitted report R00486 of the simulated dataset
+(cooperative C005, field F00098, fraud type \texttt{phantom\_awd}, test split). Because F00098 is
+not registered on-chain, the report was submitted on the demo plot \texttt{99999/12/457}, for the
+2023 late season (season code 20233), with its dataset amount of 13.205~t, below the plot's
+31.5~t cap. The evidence was a 25-byte text file containing \texttt{R00486-0.3938347561850223}
+with no trailing newline: the string the data generator (seed 42) hashed for this report. Its
+SHA-256, \texttt{0x6b8d512d\ldots aff4f0de5d2}, equals the \texttt{evidence\_hash} of R00486 in
+\texttt{Data/data/field\_reports.csv}, so the Verifier screen could join the on-chain report to its
+risk score. The \texttt{submitReport} transaction was identical in all three runs (block~9,
+75,756 gas, same hash). The Verifier screen showed the report as a red row with report ID R00486
+and risk score 0.5925 (displayed 0.593), above the decision threshold of 0.5553
+(\texttt{results/raw/risk\_scores.csv}), and the warning ``Flagged by the AI screening''
+(\cref{fig:dapp-reject}). The verifier pressed Reject with the reason ``AI flagged: score 0.593
+$>$ threshold 0.555''. Rejecting signs nothing and sends no transaction: the reason is stored
+off-chain in \texttt{results/rejections.csv}, and the report stays public on-chain without
+credits. In all three runs no approval was signed and no \texttt{approveAndMint} was sent, so no credit
+could be minted for the report. As for T6-01, the
+on-chain values (no \texttt{CreditsMinted} event, \texttt{credited} false, zero balance and
+supply) were read through the DApp only, and the Dashboard check (1 report, 0 issued) is
+pending.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{\dappev/T6-02/02_reject_run1.png}
+\caption{T6-02, run 1: the Verifier screen joins the on-chain report to its risk score through
+the evidence hash, shows R00486 as flagged (score 0.593) and records the rejection without
+signing.}\label{fig:dapp-reject}
+\end{figure}
+
+The full transaction hashes of every run are in the supplementary material
+(\url{dapp_hashes_supp.tex}) and, for each run, in the \url{hashes*.txt} files next to the
+screenshots in \url{docs/week5/loc/evidences/}.
+
+\paragraph{Sepolia.} TODO: T6-01 and T6-02 on Sepolia (3 runs each) are not run yet.
