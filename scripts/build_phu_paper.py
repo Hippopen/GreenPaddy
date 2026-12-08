@@ -40,7 +40,7 @@ def status_tables():
     data = []
     groups = ['T1-01', 'T1-02', 'T1-03', 'T1-04', 'T1-05', 'T2-01', 'T2-02',
               'T3-01--22', 'T4-01--06', 'T4-07--11', 'T4-12--13',
-              'T5-01', 'T5-02', 'T5-03', 'T5-04', 'T5-05', 'T5-06', 'T5-07',
+              'T5-01--07',
               'T5-L', 'T6', 'T7-01', 'T7-02', 'T7-03']
     grouped = {}
     for name, prefix, first, last, raw in [
@@ -55,6 +55,11 @@ def status_tables():
         result = ', '.join(dict.fromkeys(row['paper_result_ids'] for row in complete
                                        if row['paper_result_ids'])) or '--'
         grouped[name] = (f'{len(members)} cards / {len(complete)}', state, raw, result)
+    gas_cards = [status[f'T5-{n:02}'] for n in range(1, 8)]
+    gas_complete = all(row['status'] == 'Complete' for row in gas_cards)
+    gas_calls = sum(int(row['retained_runs'].split()[0]) for row in gas_cards)
+    grouped['T5-01--07'] = (f'410 calls / {gas_calls}',
+                              'C' if gas_complete else 'P', 'G', 'R21--25')
     for identifier in groups:
         if identifier in grouped:
             plan, state, raw, result = grouped[identifier]
@@ -64,14 +69,14 @@ def status_tables():
                                        ('paper_count', 'paper_state', 'raw_key', 'paper_result_ids'))
         data.append((identifier, plan, state, raw, result or '--'))
     text = table('Part 1 (R13): plan and retained official evidence on 8 December (main \\texttt{72017a5}). '
-                 'Functional/security cases are grouped as in the scenario overview; '
+                 'Functional/security cases and T5 gas cards are grouped; '
                  'the CSV retains one row per individual ID.', 'tab:progress',
                  'p{0.15\\linewidth}p{0.30\\linewidth}cp{0.07\\linewidth}p{0.17\\linewidth}',
                  ['Scenario', 'Plan / retained', 'State', 'Raw', 'Result'], data,
                  'C = Complete for the stated output; P = Partial; N = Not run (no retained '
                  'official output). N does not establish that an owner has never executed a local run. '
                  'R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork '
-                 'calls; the amsterdam addition is separate (D23). T6 still awaits registered repeats. '
+                 'calls (41 configurations, ten each); the amsterdam addition is separate (D23). T6 still awaits registered repeats. '
                  'T5-L has 40 W2 transactions; W1 is due 9 December (D12/D18). '
                  'ML table/manifest integration (R29--50) awaits PR 34.')
     text = text.replace('\\centering\n', '\\centering\\small\n', 1)
