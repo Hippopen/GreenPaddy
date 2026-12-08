@@ -321,8 +321,9 @@ def cmd_t5_gas(a):
     out.round({"mean": 1, "diff_pct": 3, f"eth_at_{a.gas_price_gwei:g}gwei": 10,
                "eth_at_sepolia_median": 10}).to_csv(TABLE_DIR / f"Tab_{stem}_gas.csv", index=False)
     tex = pd.DataFrame({
-        "Function": out["function"], "Configuration": out["configuration"], "State": out["state"],
-        "Network": out["network"], "n": out["n"], "Estimate": out["estimate"].map("{:,.0f}".format),
+        "Function": out["function"],
+        "Configuration": out["configuration"].str.replace("->", r"$\rightarrow$", regex=False),
+        "State": out["state"], "Network": out["network"], "n": out["n"], "Estimate": out["estimate"].map("{:,.0f}".format),
         "Mean": out["mean"].map("{:,.1f}".format), "Min": out["min"].map("{:,.0f}".format),
         "Max": out["max"].map("{:,.0f}".format), "Diff (pct)": out["diff_pct"].map("{:+.1f}".format),
         f"ETH at {a.gas_price_gwei:g} gwei": out[f"eth_at_{a.gas_price_gwei:g}gwei"].map("{:.6f}".format),
