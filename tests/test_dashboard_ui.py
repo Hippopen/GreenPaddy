@@ -41,6 +41,33 @@ class DashboardUITests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertTrue(any('Connect to Anvil' in x.value for x in app.info))
 
+    def test_pilot_checkbox_selects_pilot_file_and_restores_final_override(self):
+        import config
+
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            final, pilot, override = [directory/name for name in
+                                      ('final.csv', 'week4.csv', 'override.csv')]
+            header = 'report_id,flag,split,run_type,git_commit\n'
+            final.write_text(header+'F1,0,test,final,499c8e6\n')
+            pilot.write_text(header+'P1,1,test,pilot,week4\nP2,1,test,pilot,week4\n')
+            override.write_text(header+''.join(
+                f'R{i},{int(i == 0)},test,final,499c8e6\n' for i in range(4)))
+            with patch('config.RISK_SCORES_PATH', final), \
+                 patch('config.RISK_SCORES_PILOT_PATH', pilot), \
+                 patch.dict(os.environ, {'GREENPADDY_DASHBOARD_RISK': str(override)}), \
+                 patch('ui.sidebar', return_value={'connected': False}):
+                app = AppTest.from_file(str(ROOT/'dapp/pages/4_Dashboard.py')).run(timeout=15)
+                self.assertFalse(app.exception)
+                self.assertEqual(app.metric[0].value, '25.0%')
+                app.checkbox[0].check().run(timeout=15)
+                self.assertFalse(app.exception)
+                self.assertEqual(app.metric[0].value, '100.0%')
+                self.assertTrue(any('Week 4 pilot data' in x.value for x in app.warning))
+                self.assertTrue(any('week4.csv' in x.value for x in app.caption))
+                app.checkbox[0].uncheck().run(timeout=15)
+                self.assertEqual(app.metric[0].value, '25.0%')
+
     def test_real_snapshot_display(self):
         app = self.run_page(True)
         self.assertFalse(app.exception)
