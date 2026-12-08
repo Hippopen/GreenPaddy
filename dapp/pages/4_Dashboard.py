@@ -29,9 +29,9 @@ def display_amount(value):
 st.subheader("Reports flagged for review")
 pilot = st.checkbox("Use the Week 4 pilot risk export", value=False)
 scope = st.selectbox("Report population", ["All reports", "Test split only"])
-risk_path = (config.RISK_SCORES_PATH if pilot else
+risk_path = (config.RISK_SCORES_PILOT_PATH if pilot else
              Path(os.environ.get("GREENPADDY_DASHBOARD_RISK",
-                                 config.REPO_ROOT / "results/raw/risk_scores.csv")))
+                                 config.RISK_SCORES_PATH)))
 if not risk_path.exists():
     st.info("The current risk export is not available yet. Nhi's --risk-out export can be read here when ready.")
 else:
