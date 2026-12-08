@@ -63,7 +63,7 @@ def status_tables():
             plan, state, raw, result = (row[k] for k in
                                        ('paper_count', 'paper_state', 'raw_key', 'paper_result_ids'))
         data.append((identifier, plan, state, raw, result or '--'))
-    text = table('Part 1 (R13): plan and retained official evidence on 8 December (main \\texttt{74f078e}). '
+    text = table('Part 1 (R13): plan and retained official evidence on 8 December (main \\texttt{72017a5}). '
                  'Functional/security cases are grouped as in the scenario overview; '
                  'the CSV retains one row per individual ID.', 'tab:progress',
                  'p{0.15\\linewidth}p{0.30\\linewidth}cp{0.07\\linewidth}p{0.17\\linewidth}',
@@ -72,14 +72,15 @@ def status_tables():
                  'official output). N does not establish that an owner has never executed a local run. '
                  'R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork '
                  'calls; the amsterdam addition is separate (D23). T6 still awaits registered repeats. '
-                 'T5-L has 40 W2 transactions; W1 is due 9 December (D12/D18).')
+                 'T5-L has 40 W2 transactions; W1 is due 9 December (D12/D18). '
+                 'ML table/manifest integration (R29--50) awaits PR 34.')
     text = text.replace('\\centering\n', '\\centering\\small\n', 1)
     text += r'''\noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
 M: \path{raw/<scenario>_runs.csv}; A: \path{raw/T1-03_attacks.csv};
 B: \path{raw/T1-04_sequences.csv}; C: \path{raw/T1-05_gas.csv};
 D: \path{raw/T4-08_09_design_limits.csv}; J: \path{raw/T3_T4_tests.xml};
 G: \path{raw/T5_gas.csv}; L: \path{raw/T5-L_latency.csv}; F: \path{logs/sepolia_flow.csv}.
-M/J/G and W2 latency are retained outputs; W1 is pending.
+Raw runs and prepared ML summaries have separate provenance; R29--50 await PR 34. W1 is pending.
 The full per-ID ledger records target units, source, retained counts and missing evidence.
 '''
     (ROOT/'results/tables/Tab_W5_progress.tex').write_text(text, encoding='utf-8')
@@ -116,7 +117,7 @@ def verdict_table(attacks, reuse, gas):
         ('H3a', r'Mean gas estimate error $\leq50\%$ per configuration', '41/41; 10 calls/configuration (R21--22)', 'Supported'),
         ('H3b', 'All specified state/event/revert checks pass', '44/44; 0 failures/errors/skips (R6)', 'Supported'),
         ('H3c', r'Later-mint gas change $<1\%$ (1 vs 100 prior)', r'+.002\%; $n=10$/state (R22)', 'Supported'),
-        ('H3d', r'Registered latency limits in both windows$^{*}$', 'W2: 40/40 within 180 s; W1 pending (R26--28)', 'Not supported'),
+        ('H3d', r'Registered latency limits in both windows$^{*}$', r'Medians $<12$ s: \texttt{approveAndMint} 11.32 s; retire 11.33 s; W2 40/40 within 180 s; W1 pending (R26--28)', 'Not supported'),
         ('H3e', '8/8 blocked; all replay/domain property cases rejected',
          '8/8; 200/200 each (R1, R20)', 'Supported'),
         ('H3f', 'Ours 0 reuse; baseline at least one',
@@ -126,12 +127,12 @@ def verdict_table(attacks, reuse, gas):
          f"{float(kb['Saving vs baseline (pct)']):.1f}\\% saving; "
          r'0 fields; $n=10$/size/design (R11)', 'Supported'),
     ]
-    text = table('R15: hypothesis audit on 8 December. ML verdicts follow Nhi\'s merged Results; '
+    text = table('R15: hypothesis audit on 8 December. ML verdicts follow Nhi\'s prepared Results (PR 34, merge pending); '
                  'H3a/H3c use the registered default hardfork. H3d is provisional until W1.',
                  'tab:verdict', 'lp{0.31\\linewidth}p{0.31\\linewidth}l',
                  ['ID', 'Expected / acceptance criterion', 'Observed ($n$, uncertainty)', 'Verdict'], data,
-                 r'$^{*}$ H3d is provisionally Not supported per Dat; W2 alone does not complete '
-                 'the two-window criterion. T7-01 at 10\\% fraud is borderline (D26), not a clean '
+                 r'$^{*}$ H3d is provisionally Not supported: two W2 medians are below 12 s; '
+                 'W1 remains pending. T7-01 at 10\\% fraud is borderline (D26), not a clean '
                  'robustness pass. Wilson intervals use distinct cases (D25). '
                  'No CI is inferred for deterministic attack/sequence counts; gas ranges appear '
                  r'in Table~\ref{tab:paper-gas}.')
