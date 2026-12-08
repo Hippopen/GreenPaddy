@@ -6,7 +6,9 @@ never drawn or edited by hand, so it can be regenerated for the paper.
 python scripts/make_figures.py runs    results/raw/T1-01_runs.csv --metric pr_auc --baseline baseline
 python scripts/make_figures.py gas     results/raw/T5-01_gas.csv
 python scripts/make_figures.py latency results/raw/T5-02_latency.csv
+python scripts/make_figures.py latency results/raw/T5-L_latency.csv --expect-windows W1,W2  # GreenPaddy T5-L
 python scripts/make_figures.py gas_vs_size results/raw/T1-05_gas.csv     # GreenPaddy T1-05
+python scripts/make_figures.py t5_gas results/raw/T5_gas.csv              # GreenPaddy T5 (W5-27)
 """
 import argparse
 
@@ -70,11 +72,16 @@ def fig_latency(a):
         y = np.arange(1, len(x) + 1) / len(x)
         ax.step(x, y, where="post", color=COLORS[i % 6], linestyle=LINES[i % 6],
                 label=f"{fn} (n={len(x)})")
+    pending = [w for w in (a.expect_windows or "").split(",") if w and "window" in df.columns
+               and w not in set(df["window"])]
+    title = None
+    if pending:                                       # GreenPaddy T5-L: say which windows are missing
+        title = f"Window {', '.join(dict.fromkeys(df['window']))}; {', '.join(pending)} pending"
     ax.axhline(0.95, color=GREY, linewidth=0.6, linestyle=":")
     ax.text(ax.get_xlim()[1], 0.95, " p95", va="center", fontsize=6, color=GREY)
     ax.set_xlabel("Confirmation latency on Sepolia (s)")
     ax.set_ylabel("Fraction of transactions")
-    ax.legend(loc="lower right")
+    ax.legend(loc="lower right", title=title, title_fontsize=7)
     save(fig, f"Fig_{sid}_latency_ecdf")
 
 
@@ -118,6 +125,46 @@ def fig_gas_vs_size(a):
     save(fig, f"Fig_{sid}_gas_vs_size")
 
 
+def fig_t5_gas(a):
+    """T5 (W5-27): measured mean gas of every function and configuration against its Week 4
+    estimate, in %, with the H3a band of +-50 %; one marker per network, bars = min-max."""
+    df = pd.read_csv(a.file)
+    keys = ["function", "configuration"]
+    rows = list(dict.fromkeys(map(tuple, df[keys].to_numpy())))      # raw file order, top to bottom
+    nets = list(dict.fromkeys(df["network"]))                        # registered run first
+    names = {"anvil": "Anvil, default hardfork (registered)", "anvil-amsterdam": "Anvil --hardfork amsterdam (addition)"}
+    fork = df.groupby("network")["hardfork"].first()
+    fig, ax = setup("double", height_ratio=0.82)
+    y = np.arange(len(rows))[::-1].astype(float)
+    ax.axvspan(-50, 50, color="#F3F4F6", zorder=0, linewidth=0)
+    ax.axvline(0, color=GREY, linewidth=0.6, zorder=1)
+    for k in range(1, len(rows)):                                    # thin rule between functions
+        if rows[k][0] != rows[k - 1][0]:
+            ax.axhline(y[k] + 0.5, color="#E5E7EB", linewidth=0.5, zorder=1)
+    offsets = np.linspace(0.17, -0.17, len(nets)) if len(nets) > 1 else [0.0]   # registered on top
+    n = []
+    for j, net in enumerate(nets):
+        g = (df[df["network"] == net].groupby(keys, sort=False)
+             .agg(mean=("gas_used", "mean"), lo=("gas_used", "min"), hi=("gas_used", "max"),
+                  est=("estimated_gas", "first"), n=("gas_used", "size")).reindex(rows))
+        pct = 100 * (g["mean"] / g["est"] - 1)
+        err = [pct - 100 * (g["lo"] / g["est"] - 1), 100 * (g["hi"] / g["est"] - 1) - pct]
+        ax.errorbar(pct, y + offsets[j], xerr=err, fmt=MARKERS[j], color=COLORS[j], markersize=3.5,
+                    elinewidth=0.8, capsize=0, zorder=3, label=f"{names.get(net, net)}: {fork[net]}")
+        n += list(g["n"])
+    ax.set_yticks(y, [f"{fn}: {cfg}" for fn, cfg in rows])
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.set_xlabel("Measured mean gas vs Week 4 estimate (%)")
+    ax.text(0, len(rows) - 0.25, "H3a band ±50 %", ha="center", va="bottom", fontsize=6, color=GREY)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=len(nets))
+    ns = f"{min(n)}" if min(n) == max(n) else f"{min(n)}–{max(n)}"
+    ax.text(0.99, 0.005, f"n = {ns} calls per marker; bars: min–max",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=GREY)
+    save(fig, f"Fig_{a.stem}_gas")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -125,10 +172,13 @@ def main():
     r.add_argument("--baseline", default="baseline")
     g = sub.add_parser("gas"); g.add_argument("file")
     lt = sub.add_parser("latency"); lt.add_argument("file")
+    lt.add_argument("--expect-windows", default="", help="e.g. W1,W2: windows without rows are marked pending")
     gs = sub.add_parser("gas_vs_size"); gs.add_argument("file")
     gs.add_argument("--network", default="anvil", help="network column to plot (default: anvil)")
+    t5 = sub.add_parser("t5_gas"); t5.add_argument("file"); t5.add_argument("--stem", default="T5")
     a = p.parse_args()
-    {"runs": fig_runs, "gas": fig_gas, "latency": fig_latency, "gas_vs_size": fig_gas_vs_size}[a.cmd](a)
+    {"runs": fig_runs, "gas": fig_gas, "latency": fig_latency, "gas_vs_size": fig_gas_vs_size,
+     "t5_gas": fig_t5_gas}[a.cmd](a)
 
 
 if __name__ == "__main__":

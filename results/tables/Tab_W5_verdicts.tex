@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering\small
+\caption{R15: hypothesis audit on 8 December. ML verdicts follow Nhi's merged Results; H3a/H3c use the registered default hardfork. H3d is provisional until W1.}\label{tab:verdict}
+\begin{tabular}{@{}lL{0.31\linewidth}L{0.31\linewidth}l@{}}
+\toprule
+ID & Expected / acceptance criterion & Observed ($n$, uncertainty) & Verdict \\
+\midrule
+H1 & Honest median 1.54--4.82 t/ha & 1.724--1.751; 5 datasets (R43) & Supported \\
+H1b & Tier 2 closer than Tier 1 in all five datasets & 5/5 datasets (R45) & Supported \\
+H2a & Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud & .712 recall; .069 review; $n=5$ (R37) & Supported \\
+H2b & Paired F1 difference: lower 95\% bound $>0$ & +.335; 95\% CI [.303, .368] (R38) & Supported \\
+H2c & Phantom-AWD IF recall $\geq .50$; rule 0 & .80; Wilson [.66, .89]; 46 distinct cases (R39) & Supported \\
+H2d & Slight-inflation recall $<.20$ per detector & .08 IF/combined; 0 rule/registry (R44) & Supported \\
+H3a & Mean gas estimate error $\leq50\%$ per configuration & 41/41; 10 calls/configuration (R21--22) & Supported \\
+H3b & All specified state/event/revert checks pass & 44/44; 0 failures/errors/skips (R6) & Supported \\
+H3c & Later-mint gas change $<1\%$ (1 vs 100 prior) & +.002\%; $n=10$/state (R22) & Supported \\
+H3d & Registered latency limits in both windows$^{*}$ & W2: 40/40 within 180 s; W1 pending (R26--28) & Not supported \\
+H3e & 8/8 blocked; all replay/domain property cases rejected & 8/8; 200/200 each (R1, R20) & Supported \\
+H3f & Ours 0 reuse; baseline at least one & 0/200 vs 141/200 sequences (R10) & Supported \\
+H3g & Spread $\leq1\%$; saving $\geq80\%$ at 1 KB; 0 personal fields & 0.005\% spread; 91.9\% saving; 0 fields; $n=10$/size/design (R11) & Supported \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize $^{*}$ H3d is provisionally Not supported per Dat; W2 alone does not complete the two-window criterion. T7-01 at 10\% fraud is borderline (D26), not a clean robustness pass. Wilson intervals use distinct cases (D25). No CI is inferred for deterministic attack/sequence counts; gas ranges appear in Table~\ref{tab:paper-gas}.}
+\end{table}

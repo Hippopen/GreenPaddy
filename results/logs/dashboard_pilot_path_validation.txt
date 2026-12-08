@@ -1,0 +1,25 @@
+PR #23 review update — 8 December 2026 (Asia/Ho_Chi_Minh)
+
+Imported main 74f078e (includes requested 290c87e) at merge commit 1e3ac27.
+
+Command:
+/workspace/scratch/fbd6ca1270b8/gp-dashboard-venv/bin/python -m pytest tests/test_dashboard_data.py tests/test_dashboard_ui.py tests/test_dashboard_integration.py -q
+
+Result: 29 passed, 4 subtests passed in 6.10 s.
+One dependency warning: websockets.legacy is deprecated.
+
+New UI regression: the final override file yields 25.0% review; enabling
+the Week 4 pilot checkbox selects a distinct config.RISK_SCORES_PILOT_PATH
+file yielding 100.0% and the pilot warning; disabling it restores 25.0%.
+The final config path is deliberately a third distinct fixture, so the old
+pilot-to-final-path bug cannot pass this check.
+
+Structural checks: 50 unique manifest IDs; all canonical main entries retained;
+D10/D12/D13/D23/D25/D26 match main verbatim; Phu D14-D21 retained;
+D22 reserved; Method/Setup checksum unchanged; 56 unique scenario IDs.
+Generated verdicts include H3b 44/44 Supported and H3a/H3c Supported;
+H3d is provisionally Not supported with W2 complete and W1 pending.
+
+This is Dashboard acceptance validation. It is not a formal T5 latency run,
+and does not claim that the complete Ape suite was rerun in this workspace.
+R6 retains the team's official 44/44 final Anvil result.
