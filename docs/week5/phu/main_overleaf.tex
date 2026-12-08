@@ -64,86 +64,36 @@ Vietnam National University Ho Chi Minh City, Vietnam\\
 \maketitle
 
 \begin{abstract}
-Credible rice carbon credits require both trustworthy field reports and a ledger that prevents repeated issuance and reuse after retirement. GreenPaddy combines formula plausibility, registry checks and Isolation Forest screening with verifier-signed issuance, hash-only evidence, escrow trading and token burning. The evaluation plan uses 5,000 simulated seasonal reports, externally sourced rainfall and emission factors, registered detector comparisons, permissive contract controls, and Anvil/Sepolia runs. Available frozen-contract experiments blocked eight of eight issuance attacks versus one of eight for a signature-only control, and prevented retired-tonne reuse in 200 generated sequences. Hash-only reporting reduced gas by 80.5--97.6\% across 256--4,096-byte evidence inputs (ten calls per method and size), while adding issuance checks increased mint gas from 74,878 to 152,493 on average. A deployed 25-tonne lifecycle reconciled with event-derived supply and marketplace balances. Colluding verifiers and compromised registry salts remain demonstrated limits. The combined detector reached 71.2\% recall at 6.9\% review. Final Anvil checks passed 44/44; registered gas criteria were met. Sepolia W2 latency is retained, with W1 and repeated end-to-end runs pending. The evidence supports the tested ledger mechanisms, while field verification and verifier governance remain necessary.\footnote{\url{\repourl}; frozen contracts \texttt{m2-freeze}, \texttt{499c8e6}; final release pending.}
+GreenPaddy combines report screening, signed issuance, evidence hashes, escrow and burning. We evaluate 5,000 simulated seasonal reports using real rainfall and sourced emission factors, registered detector comparisons and permissive contract controls. Combined screening reached 71.2\% recall at 6.9\% review. Frozen contracts passed 44/44 checks, blocked 8/8 issuance attacks versus 1/8 for the signed-mint control, and prevented retired-tonne reuse in 200 generated sequences. Hash-only reporting saved 80.5--97.6\% gas across tested evidence sizes. A deployed 25-tonne lifecycle reconciled with event-derived supply and escrow. Registered gas criteria were met; Sepolia W2 latency is retained, with W1 and registered repeated end-to-end runs pending. Simulated Tier~2 estimates imply US\$8.6--11.4 gross per hectare-season at two sourced prices. Authorised verifier collusion and compromised salts remain demonstrated limits; field truth and production certification require independent evidence.\footnote{\url{\repourl}; frozen contracts \texttt{m2-freeze}, \texttt{499c8e6}; final release pending.}
 \keywords{Blockchain \and Carbon credits \and Alternate wetting and drying \and Fraud screening}
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
-% Writer: Phu. Page budget: approximately 1 page.
-Rice methane emissions depend on water management, duration and local conditions~\cite{ipcc2019,nguyen2026}. Alternate wetting and drying (AWD) effects depend on drying severity~\cite{carrijo2017}. Carbon finance needs credible links between reported practice, estimated reductions and credit lifecycle. VM0051 requires baseline, monitoring and verification evidence~\cite{verraVM0051}; formula estimates alone do not certify reductions.
-
-Before issuance, claims may exaggerate reductions or duplicate fields or evidence. After issuance, authorisation, uniqueness and irreversible retirement must be enforced. Carbon ledgers support tracking~\cite{sipthorpe2022}, while irrigation truth remains external. GreenPaddy studies report screening linked to contract-enforced lifecycle rules.
-
-GreenPaddy combines a cooperative report, layered screening, a verifier's signed approval,
-credit issuance, a fixed-price marketplace and retirement by burning. We ask:
+Rice methane depends on water management, duration and local conditions~\cite{ipcc2019,nguyen2026}; AWD effects depend on drying severity~\cite{carrijo2017}. Carbon finance must link reported practice, estimated reductions and credit lifecycle. VM0051 requires independent monitoring and verification~\cite{verraVM0051}; formula estimates alone do not certify reductions. GreenPaddy studies screening of suspicious reports followed by contract-enforced issuance, trading and retirement. We ask:
 \begin{description}
-  \item[RQ1] What range of estimated credits and gross income per hectare-season follows
-  from national and field-study emission factors and at least two sourced credit prices?
-  \item[RQ2] How do Isolation Forest, a formula-based rule, registry checks and their
-  combination differ in precision, recall and F1 by fraud type, and in manual-review share?
-  \item[RQ3] Do the contracts enforce authorised, single issuance and retirement under the
-  registered tests, and what gas costs and Sepolia confirmation latencies do they incur?
+  \item[RQ1] What credit and gross-income ranges follow from national/field-study factors and two sourced prices?
+  \item[RQ2] How do IF, rule, registry and combined screening differ by fraud type and review workload?
+  \item[RQ3] Do contracts enforce authorised, single issuance and retirement, and at what gas and Sepolia latency?
 \end{description}
-The evaluation isolates three contributions:
+The three contributions are:
 \begin{enumerate}
-  \item \textbf{I1: layered screening.} Measure per-type detection and review workload;
-  ablate the rule, Isolation Forest and registry checks to identify their separate effects.
-  \item \textbf{I2: report-first issuance and burn-on-retirement.} Compare signed minting
-  and retirement with the registered permissive-mint and record-only-retirement baselines.
-  \item \textbf{I3: hash-only evidence.} Compare evidence-hash storage with raw on-chain
-  evidence across input sizes, measuring gas and identifying residual disclosure risks.
+  \item \textbf{I1: layered screening.} Compare per-type detection, review share and layer ablations.
+  \item \textbf{I2: issuance and retirement.} Compare report-first issuance and burning with permissive-mint and record-only-retirement controls.
+  \item \textbf{I3: hash-only evidence.} Compare gas and disclosure with raw on-chain evidence across input sizes.
 \end{enumerate}
-All field reports and fraud labels are simulated; rainfall and emission factors provide
-external inputs. Conclusions are limited to these scenarios and a testnet prototype.
-Final effects will be assessed from frozen runs; no improvement is assumed in advance.
+Field reports and labels are simulated; rainfall and factors are external inputs. Claims are limited to these scenarios and a testnet prototype.
 
 \section{Related Work}\label{sec:related}
-% Writer: Phu. Page budget: approximately 1 page, including the comparison table.
-\paragraph{Rice accounting and digital MRV.}
-The IPCC rice method combines emission factors, cultivation periods and areas, with
-adjustments for management conditions~\cite{ipcc2019}. Nguyen et al.~\cite{nguyen2026}
-compare IPCC Tiers against Vietnamese site measurements and show why the available
-management data matter. Lovell~\cite{lovell2019} uses Sentinel-1 radar and in-situ moisture
-readings to investigate AWD adoption. This supplies evidence about field conditions;
-GreenPaddy instead evaluates suspicious reports generated in simulation. ERA5 provides
-weather context~\cite{hersbach2020}, but rainfall at reanalysis resolution does not verify
-an individual field's irrigation. VM0051's monitoring requirements~\cite{verraVM0051}
-remain outside the certification claims of our prototype.
+\paragraph{Accounting and field evidence.}
+IPCC rice accounting combines factors, duration, area and management~\cite{ipcc2019}; Nguyen et al.~\cite{nguyen2026} evaluate Tiers against Vietnamese measurements. Lovell~\cite{lovell2019} studies AWD adoption with Sentinel-1 and in-situ moisture. GreenPaddy instead evaluates simulated reports: ERA5 supplies weather context~\cite{hersbach2020}, not field irrigation verification. VM0051's monitoring requirements~\cite{verraVM0051} remain outside our certification claims.
 
-\paragraph{Carbon ledgers and lifecycle controls.}
-Sipthorpe et al.~\cite{sipthorpe2022} survey projects from 39 organisations and distinguish
-technical readiness from wider adoption barriers. Verra's 2022 notice prohibits creating
-tokens based on already retired credits~\cite{verra2022tokens}. We use this as a lifecycle
-design lesson: GreenPaddy issues demonstration credits natively and burns them when
-retired; it does not bridge registry credits. ERC-20 specifies token balances and transfers,
-while ERC-191 specifies signed-data framing~\cite{erc20,erc191}. Field-season uniqueness,
-nonce use and the binding of approvals to chain and contract are application-level rules.
-The implementation uses Vyper~\cite{vyper043}; choosing a language does not establish
-correctness, which must be assessed by the registered tests.
+\paragraph{Ledgers and lifecycle.}
+Projects face technical and adoption barriers~\cite{sipthorpe2022}. Verra prohibits tokens based on already retired credits~\cite{verra2022tokens}; GreenPaddy issues demonstration credits natively and burns them, without bridging registry credits. ERC-20 defines balances~\cite{erc20}; ERC-191 frames signed data~\cite{erc191}. Uniqueness, nonces and domain binding are application rules tested in Vyper~\cite{vyper043}.
 
-\paragraph{Anomaly detection and complementary checks.}
-Isolation Forest isolates observations through random partitions; short isolation paths
-indicate anomalies~\cite{liu2008}. It supplies a risk signal, not evidence of fraud.
-GreenPaddy combines it with formula plausibility and registry checks because each layer
-tests a different property. Per-type metrics, review share and ablations will establish
-whether combining layers helps under the simulated conditions. Scores from these reports
-are not directly comparable with field-adoption accuracy in remote-sensing studies.
+\paragraph{Complementary screening.}
+Anomaly is not proof of fraud. Isolation Forest uses isolation depth~\cite{liu2008}. Formula and registry checks test different properties. Ablations and per-type metrics assess review costs; synthetic scores are not field accuracy.
 
-\begin{table}[htbp]
-\centering
-\caption{R12: Selected approaches and the boundary of their reuse in GreenPaddy. This is a scope comparison, not measured performance.}\label{tab:related}
-\begin{tabular}{@{}L{0.27\linewidth}L{0.31\linewidth}L{0.34\linewidth}@{}}
-\toprule
-Approach & Role in this study & Boundary \\
-\midrule
-Rice accounting~\cite{ipcc2019,nguyen2026} & Generate factor-based estimates & No certification from simulated reports \\
-Field dMRV~\cite{lovell2019} & Motivate independent corroboration & No satellite validation in our tests \\
-Carbon ledgers~\cite{sipthorpe2022} & Motivate lifecycle controls & Off-chain truth remains external \\
-Isolation Forest~\cite{liu2008} & Rank unusual reports & Anomaly does not establish fraud \\
-\bottomrule
-\end{tabular}
-\end{table}
-
+The tabular scope mapping remains in the repository (R12).
 
 
 \section{Method}\label{sec:method}
@@ -173,7 +123,7 @@ For area $A$ (ha), cultivation period $d$ (days), baseline factor $EF_s$ (kg CH$
 \begin{equation}\label{eq:credits}
 \Delta E=A\,d\,EF_s(1-SF_w)\,28/1000 \quad\text{t CO$_2$e}.
 \end{equation}
-The adopted GWP is 28. National factors are 1.95, 1.83 and 2.20 for early, mid and late seasons~\cite{nguyen2026}. Single and multiple drainage use $SF_w=.71$ and $.55$~\cite{ipcc2019}. Factor sensitivity preserves the report's rain and noise multiplier. Gross income multiplies credits by a sourced price and excludes costs and fees; final ranges require two independent price sources. These are simulation estimates, not certified credits.
+The adopted 100-year GWP is 28 (IPCC AR5, Table~8.7)~\cite{ipccAR5}. National factors are 1.95, 1.83 and 2.20 for early, mid and late seasons~\cite{nguyen2026}. Single and multiple drainage use $SF_w=.71$ and $.55$~\cite{ipcc2019}. Factor sensitivity preserves the report's rain and noise multiplier. Gross income multiplies credits by a sourced price and excludes costs and fees; final ranges require two independent price sources. These are simulation estimates, not certified credits.
 
 \subsection{I1: Complementary Screening Layers}
 The fixed rule flags $q=\mathrm{claim}/\Delta E>1.5$. A secondary arm tunes the rule on validation over $\{1.1,1.2,1.3,1.4,1.5,2.0\}$. Registry checks flag evidence reuse, duplicate field--season--year keys and area above registration. Experimental duplicate detection uses the complete available registry and flags both members of a pair, so it measures retrospective screening rather than arrival-order delay.
@@ -211,10 +161,109 @@ The read-only Dashboard scans events over one fixed block range. It distinguishe
 Experimental controls isolate each mechanism: BaselineMint omits registry, report, replay and domain checks; BaselineRetire logs without burning; BaselineReport stores identifiers and raw evidence. They are permissive controls, not production-registry reproductions.
 
 \section{Experimental Setup}\label{sec:setup}
-\subsection{Data and Splits}
-Generator v2 creates 5,000 simulated reports from 50 cooperatives, 20 fields each and five seasonal slots per field (seed 42). The 250 fraud-labelled reports comprise six non-overlapping types (41--42 each): inflated claim, slight inflation (10--20\%), phantom AWD, inflated area, duplicate evidence and duplicate field. External inputs are cached daily ERA5 rainfall at eight Mekong Delta sites (December 2018--December 2025) via Open-Meteo~\cite{hersbach2020,openmeteo}, and sourced emission factors. Rainfall does not verify irrigation. The generator's rain multiplier $f(R)=\mathrm{clip}(1-(R-400)/1500,0.6,1)$, lognormal variation $\sigma=.15$ and 5\% reporting noise are modelling assumptions.
+% Integrated from Nhi PR #34, commit 60eb06e; original owner source unchanged.
+% W5-18 Dataset subsection (Nhi). Paste into Overleaf, Section 4 (Setup).
+% Parameters follow the Week 3 data-settings table (docs/week3/data_settings.csv): generation, 50 coops x 20
+% fields x 5 seasons, six fraud types, 60/20/20 split.
+% Every number below was checked on 05/12/2026 against Data/generate_reports.py and
+% Data/data/field_reports.csv (SHA-256 0edf399b...); Week 4 values: W4_Nhi Sections B and E.
+% Citation keys: nguyen2026, ipcc2019, hersbach2020 in docs/week5/phu/references.bib; openmeteo, vo2024 in docs/week5/nhi/nhi_refs.bib.
+% For Phu: the lecturer asked for a fuller dataset explanation than the short "Data and Splits" paragraph;
+% this subsection (with Table tab:dataset) can replace or follow it.
+% \eqref{eq:credits} must point to Eq. (1) in Section 3; change the label if it differs.
 
-The frozen split is report-level 60/20/20 (3,000/1,000/1,000), stratified on fraud status with split seed 42. Test fraud prevalence is 5\%, the random-ranking PR-AUC reference. Fields may recur across splits; excluding IDs does not ensure independence. T7 regenerates data at 2/5/10\% fraud and data seeds 101--105. T7-03 compares Tier 1 ($EF=1.22$), national Tier 2 and a mixed field-study set: $EF=2.96$, multiple-drainage $SF_w=.40$~\cite{vo2024}, with IPCC .71 retained for single drainage because that trial supplies no corresponding factor.
+\subsection{Dataset}\label{sec:dataset}
+
+\paragraph{What is simulated.}
+Real field-level MRV reports and confirmed fraud cases from Mekong Delta cooperatives are not
+public, so \textbf{all field reports and all fraud labels in this study are simulated}. They come
+from our generator v2 (\texttt{Data/generate\_reports.py}, seed 42), which builds 50 cooperatives
+with 20 registered fields each (1,000 fields, registered area
+lognormal with log-mean $\ln 5$ and log-SD .6, clipped to .5--25\,ha; median 5.0\,ha), places each
+cooperative at one of eight Mekong Delta sites (Long Xuyen, Rach Gia, Cao Lanh, Can Tho, Soc Trang,
+Vi Thanh, Tra Vinh, Tan An), and draws five distinct season--year slots per field from 2019--2025
+(early, mid or late season, i.e.\ Winter--Spring, Summer--Autumn and Autumn--Winter). This gives
+5,000 reports, one per field per season, with no honest duplicate of a field and season.
+
+\paragraph{What is real.}
+Two inputs are real. (i) Daily precipitation from the ERA5 reanalysis~\cite{hersbach2020}, taken
+from the Open-Meteo historical archive~\cite{openmeteo} for the eight site coordinates
+(01/12/2018--31/12/2025, 2,588 days) and cached in \texttt{rainfall\_cache.csv}; the column
+\texttt{rain\_source} records the origin, and it is \texttt{era5} for all 5,000 reports. Median
+seasonal rain is 150\,mm (early), 823\,mm (mid) and 1,093\,mm (late season).
+(ii) The emission factors of Eq.~\eqref{eq:credits}: Vietnam's Tier~2 factors for the South
+(1.95/1.83/2.20\,kg\,CH$_4$\,ha$^{-1}$\,day$^{-1}$ by season)~\cite{nguyen2026}, the IPCC
+water-regime scaling factors (1.00 continuously flooded, 0.71 single, 0.55 multiple
+drainage)~\cite{ipcc2019}, and the 100-year GWP of 28 for CH$_4$ (IPCC AR5, Table~8.7, without climate--carbon feedback for methane)~\cite{ipccAR5}. The
+IPCC Tier~1 default and the field-study values of Vo et al.~\cite{vo2024} are used only for the
+factor comparison (T7-03).
+
+\paragraph{How an honest report is made.}
+For each slot the generator draws the season length (90--110 days) and the water regime (multiple
+drainage with probability 0.75, 2--5 drain events; otherwise single drainage), sums the ERA5 rain $R$
+over the season, and computes the expected credits $\Delta E$ by Eq.~\eqref{eq:credits}. The true
+reduction is $\Delta E \cdot f(R) \cdot \mathrm{LogNormal}(0, 0.15)$, where
+$f(R) = \mathrm{clip}(1 - (R - 400)/1500, 0.6, 1)$ lowers the reduction in wet seasons; $f$ is a
+modelling assumption, not a measured relation. An honest report states the registered area, so area inflation can be checked against the
+register. The claim adds 5\% reporting noise, and the number of
+water-log entries is about one every 4--8 days. The honest median is 1.75\,t\,CO$_2$e/ha
+(IQR 1.41--2.17).
+
+\paragraph{Fraud types.}
+5\% of the reports (250) are turned into six non-overlapping fraud types, 41--42 each
+(Table~\ref{tab:dataset}): \emph{inflated\_claim} multiplies the claim by 1.6--3.0;
+\emph{slight\_inflation} by only 1.10--1.20; \emph{phantom\_awd} picks mostly wet reports, sets them
+to multiple drainage, claims the full AWD formula value and keeps 20--50\% of the water logs;
+\emph{inflated\_area} reports 1.3--2.0 times the registered area; \emph{duplicate\_evidence} reuses
+the evidence hash of another report; \emph{duplicate\_field} lets a second cooperative claim a field
+and season already reported by another.
+
+\paragraph{Split and leakage.}
+The data are split 60/20/20 (3,000/1,000/1,000), stratified on \texttt{is\_fraud} with split seed
+42, so each part holds exactly 5\% fraud; per-type counts are not stratified. The Isolation Forest
+is fitted on the training features without labels; IF contamination and the secondary tuned-rule threshold are selected on validation only; the primary rule stays at 1.5. Test labels are used for final scoring only. The detectors see
+the 12 features in Table~\ref{tab:dataset}; identifiers, hashes, site, year, labels and the formula
+value itself are excluded. For the robustness scenarios (T7-01, T7-02) the same generator produces
+datasets at fraud rates of 2\% and 10\% and with data seeds 101--105.
+
+\paragraph{Limits.}
+The reports are synthetic, so the detection results show how the screening behaves on fraud patterns
+we designed, not on observed fraud. \emph{slight inflation} (10--20\%) lies inside the natural
+field noise ($\sigma = 0.15$) and is expected to stay undetected. The field-study factors come from a
+single two-season trial~\cite{vo2024}, and the rain factor $f(R)$ is assumed. Reports of the same
+field can fall into different splits; excluding IDs does not ensure independence of related reports; a field-grouped split would be stricter.
+
+\begin{table}[t]
+\centering
+\caption{Dataset (R51): simulated reports (generator v2, seed 42). Fraud counts per split; the split is
+stratified on \texttt{is\_fraud} only.}\label{tab:dataset}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\hline
+ & Train & Validation & Test & Total \\
+\hline
+Reports & 3,000 & 1,000 & 1,000 & 5,000 \\
+Honest & 2,850 & 950 & 950 & 4,750 \\
+Fraud (5\%) & 150 & 50 & 50 & 250 \\
+\quad inflated\_claim & 23 & 7 & 12 & 42 \\
+\quad phantom\_awd & 28 & 7 & 7 & 42 \\
+\quad duplicate\_evidence & 26 & 10 & 6 & 42 \\
+\quad inflated\_area & 23 & 12 & 7 & 42 \\
+\quad slight\_inflation & 26 & 6 & 9 & 41 \\
+\quad duplicate\_field & 24 & 8 & 9 & 41 \\
+\hline
+\multicolumn{5}{p{0.92\linewidth}}{\raggedright\footnotesize\textbf{Features (12).}
+\texttt{reported\_area\_ha}, \texttt{area\_ratio} (reported/registered), \texttt{days},
+\texttt{drain\_events}, \texttt{season\_rain\_mm} (ERA5), \texttt{log\_entries},
+\texttt{logs\_per\_day}, \texttt{claim\_per\_ha}, \texttt{claim\_vs\_formula} (claim / Eq.~(1)),
+\texttt{season} (3 one-hot columns).
+\textbf{Registry checks} use \texttt{evidence\_hash}, (\texttt{field\_id}, \texttt{season},
+\texttt{year}) and \texttt{registered\_area\_ha}. \textbf{Labels} \texttt{is\_fraud},
+\texttt{fraud\_type} are used for tuning (validation) and scoring (test) only.} \\
+\hline
+\end{tabular}
+\end{table}
+
 
 \subsection{Comparisons, Counts and Uncertainty}
 T1-01 compares combined screening with fixed rule 1.5, IF and registry over five model seeds; its primary paired F1 difference uses a 95\% $t$ interval (df 4). H2a requires mean recall at least .65 and review share at most 10\% at 5\% fraud; H2b requires a positive paired interval. The tuned-rule arm is secondary. T1-02/T7-02 use five data seeds by five model seeds; phantom-AWD recall includes the registered pooled counts and Wilson interval, with dependence of repeated predictions acknowledged. T2-01 uses 26 paired seeds for full versus three ablations (df 25). T2-02 uses six fixed contamination values by eight seeds. T7-01 re-tunes IF on each validation set but keeps the rule at 1.5; T7-03 uses deterministic estimates over five datasets (df 4 for mean factor bias). We retain the registered uncertainty definitions; exploratory comparisons are identified and no uncomputed significance claim is made.
@@ -252,7 +301,7 @@ Table~\ref{tab:progress} lists retained official evidence (R13). Counts from fro
 
 \begin{table}[htbp]
 \centering\small
-\caption{Part 1 (R13): plan and retained official evidence on 8 December (main \texttt{72017a5}). Functional/security cases are grouped as in the scenario overview; the CSV retains one row per individual ID.}\label{tab:progress}
+\caption{Part 1 (R13): plan and retained official evidence on 8 December (main \texttt{72017a5}). Functional/security cases and T5 gas cards are grouped; the CSV retains one row per individual ID.}\label{tab:progress}
 \begin{tabular}{@{}L{0.15\linewidth}L{0.30\linewidth}cL{0.07\linewidth}L{0.17\linewidth}@{}}
 \toprule
 Scenario & Plan / retained & State & Raw & Result \\
@@ -268,13 +317,7 @@ T3-01--22 & 22 cards / 22 & C & J & R6 \\
 T4-01--06 & 6 cards / 6 & C & J & R6 \\
 T4-07--11 & 5 cards / 5 & C & D, J & R6, R5, R17 \\
 T4-12--13 & 2 cards / 2 & C & J & R6 \\
-T5-01 & 50 calls / 50 & C & G & R21--25 \\
-T5-02 & 30 calls / 30 & C & G & R21--25 \\
-T5-03 & 30 calls / 30 & C & G & R21--25 \\
-T5-04 & 30 calls / 30 & C & G & R21--25 \\
-T5-05 & 30 calls / 30 & C & G & R21--25 \\
-T5-06 & 30 calls / 30 & C & G & R21--25 \\
-T5-07 & 210 calls / 210 & C & G & R21--25 \\
+T5-01--07 & 410 calls / 410 & C & G & R21--25 \\
 T5-L & 80 tx / 40 (W2) & P & L & R26--28 \\
 T6 & card n ? / 0 & P & F & R14 (demo only) \\
 T7-01 & 15 pairs / 15 & C & M & R33, R42 \\
@@ -282,7 +325,7 @@ T7-02 & 25 pairs / 25 & C & M & R34, R43--44 \\
 T7-03 & 5 datasets / 5 & C & M & R35, R45 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize C = Complete for the stated output; P = Partial; N = Not run (no retained official output). N does not establish that an owner has never executed a local run. R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork calls; the amsterdam addition is separate (D23). T6 still awaits registered repeats. T5-L has 40 W2 transactions; W1 is due 9 December (D12/D18). ML table/manifest integration (R29--50) awaits PR 34.}
+\par\smallskip{\footnotesize C = Complete for the stated output; P = Partial; N = Not run (no retained official output). N does not establish that an owner has never executed a local run. R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork calls (41 configurations, ten each); the amsterdam addition is separate (D23). T6 still awaits registered repeats. T5-L has 40 W2 transactions; W1 is due 9 December (D12/D18). ML table/manifest integration (R29--50) awaits PR 34.}
 \end{table}
 \noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
 M: \path{raw/<scenario>_runs.csv}; A: \path{raw/T1-03_attacks.csv};
@@ -295,21 +338,21 @@ The full per-ID ledger records target units, source, retained counts and missing
 
 \section{Results}\label{sec:results}
 \subsection{Evidence at the 8 December Cut-off}
-Main \texttt{72017a5} retains Anvil T3/T4 JUnit (R6), T5 gas (R21--25) and Sepolia W2 latency (R26--28), alongside the baseline experiments. The ML passages use Nhi's prepared Results in open PR~34; its tables/figures and manifest R29--50 await merge. Table~\ref{tab:progress} distinguishes completed outputs from remaining work. W1 is scheduled for 9 December, 08:00--10:00 Saigon (D12); registered T6 repeats still await Loc. The actual W5-20 environment is Python 3.13.7 with the pinned libraries (D13), superseding the earlier pending environment statement in Setup. Bao's EthTester pilots remain separate (D16).
+Main \texttt{72017a5} retains R6 JUnit, R21--25 gas and R26--28 W2 latency. Prepared ML passages and R29--50 await Nhi's PR~34. W1 is due 9 December, 08:00--10:00 Saigon; registered T6 awaits Loc (Table~\ref{tab:progress}). D13 records Python 3.13.7 with pinned libraries; EthTester pilots remain separate (D16).
 
 \subsection{Screening, Robustness and Income}\label{sec:res-ml}
-At 5\% fraud, the combined detector achieved F1 $0.598\pm0.026$, versus $0.262$ for the fixed-1.5 rule (R37). The paired difference was $0.335$ (95\% CI $[0.303,0.368]$, five seeds; R38), supporting H2b. Recall was 71.2\% ($[69.0,73.4]$\%) at 6.9\% review, meeting H2a; PR-AUC was .565 versus .259 for the rule. Precision fell from .727 to .517 as recall increased. The tuned-rule arm remains secondary.
+At 5\% fraud, the combined detector achieved F1 $0.598\pm0.026$, versus $0.262$ for the fixed-1.5 rule (R37). The paired difference was $0.335$ (95\% CI $[0.303,0.368]$, five seeds; R38), supporting H2b. Recall was 71.2\% ($[69.0,73.4]$\%) at 6.9\% review, meeting H2a; PR-AUC was .565 versus .259 for the rule. Precision fell from .727 to .517 as recall increased.
 
 For phantom AWD (R39), the IF detected 184/230 seed-case predictions (recall .80), while the rule detected none, supporting H2c. The Wilson interval $[.66,.89]$ uses 46 distinct cases, not 230 independent observations (D25). Slight-inflation recall was .08 for IF/combined and zero for rule/registry (R44), supporting H2d. Across 26 paired seeds, removing registry checks reduced recall by .362; removing IF reduced it by .111 while adding 1.9 percentage points of review when restored (R40). IF F1 peaked at contamination .03; combined review exceeded 10\% from .08 (R41).
 
 At 2/5/10\% fraud, combined recall was 70.0/71.2/85.4\% (R42). The 10\% mean difference from 5\% was .142, but its CI $[.111,.173]$ crosses the .15 limit (D26); robustness is claimed only for 2--5\%. Across five regenerated datasets, F1 ranged .594--.667 (between-dataset SD .029); honest median credits were 1.724--1.751 t/ha/season, within H1's 1.54--4.82 range (R43).
 
-Tier~2 factors were closer than Tier~1 to the field-study set in all five datasets (H1b; R45). Median credits were 1.06--1.08, 1.72--1.75 and 3.31--3.37 t/ha for Tier~1, Tier~2 and field-study factors, respectively. The field-study set retains the IPCC single-drainage fallback (D06). At US\$5/t~\cite{worldbank2020} and US\$6.53/t~\cite{ecosystem2024}, Tier~2 gives US\$8.6--11.4/ha/season gross (R46), excluding verification, registry and transaction costs. These simulated income estimates do not establish certified credits or realised farm revenue.
+Tier~2 factors were closer than Tier~1 to the field-study set in all five datasets (H1b; R45). Median credits were 1.06--1.08, 1.72--1.75 and 3.31--3.37 t/ha for Tier~1, Tier~2 and field-study factors, respectively. At prices of US\$5~\cite{worldbank2020} and US\$6.53~\cite{ecosystem2024} per tonne, the Tier~2 range is US\$8.6--11.4 gross per hectare and season (R46), before verification, registry and transaction costs.
 
 \subsection{Issuance, Retirement and Storage}\label{sec:res-chain}
-GreenPaddy blocked 8/8 issuance attacks versus 1/8 for the signature-only control (R1/R20; Table~\ref{tab:paper-attacks}); both replay/domain properties rejected 200/200 cases. Mint gas was 152,493 versus 74,878 ($n=10$/design). In the copied-approval case, both prevented recipient theft, but the baseline issued 40 t from a twice-used 20 t approval. This supports H3e for the tested attacks.
+GreenPaddy blocked 8/8 issuance attacks versus 1/8 for the signature-only control (R1/R20; Table~\ref{tab:paper-attacks}); both replay/domain properties rejected 200/200 cases. Mint gas was 152,493 versus 74,878 ($n=10$/design). In the copied-approval case, both prevented recipient theft, but the baseline issued 40 t from a twice-used 20 t approval.
 
-Across 200 sequences/design, ours had zero retired-tonne reuse; the baseline reused tonnes in all 141 sequences containing a post-retirement action (316 actions). Forced-reuse sensitivity identified 90 sequences. Retirement gas was 36,529 versus 26,556 ($n=10$/design; R10), supporting H3f. Hash-only reporting saved 80.5/91.9/97.6\% gas at 256/1,024/4,096 B (R11); gas spread was .005\% and no tested personal field was readable in storage/events. H3g is supported; anonymity is not established. The alternate-hardfork addition (D11) is separate.
+Across 200 sequences/design, ours had zero retired-tonne reuse; the baseline reused tonnes in all 141 sequences containing a post-retirement action (316 actions). Forced-reuse sensitivity identified 90 sequences. Retirement gas was 36,529 versus 26,556 ($n=10$/design; R10), supporting H3f. Hash-only reporting saved 80.5/91.9/97.6\% gas at 256/1,024/4,096 B (R11); gas spread was .005\% and no tested personal field was readable in storage/events. The alternate-hardfork addition is separate (D11).
 
 \begin{table}[htbp]
 \centering
@@ -358,20 +401,20 @@ Evidence (B) & Ours (gas) & Baseline (gas) & Saving \\
 
 
 \subsection{Registered Checks, Gas and Latency}\label{sec:res-performance}
-The final Anvil suite passed 44/44 cases, with zero failures, errors or skips (R6), supporting H3b for the specified state, event and revert checks. These include the T4-06 approval-front-running test skipped in the earlier EthTester pilot.
+The final Anvil suite passed 44/44 cases, with zero failures, errors or skips (R6), supporting H3b for the specified state, event and revert checks.
 
 T5 retained 410 default-hardfork calls (41 configurations, ten calls each) plus 410 separate \texttt{amsterdam} calls (R21/D23). All 41 registered mean-gas errors were within 50\% of the Week~4 estimates (H3a Supported). Later-mint gas changed by +.002\% between one and 100 prior mints (H3c Supported; R22). In the exploratory fork, 22/41 errors exceeded 50\%, reaching +280.3\%; the original budget underestimates that schedule. R25 compares selected configurations with Sepolia receipts; unmatched configurations are labelled. The median effective price of seven flow receipts was 1,013,535 wei (R24), distinct from the W2 priority-fee setting.
 
 W2 ran on 8 December, 20:01:48--20:20:12 ICT: all 40 measured transactions succeeded within 180 s (R26). Per function, $n=10$; median/p95 seconds were 12.65/23.71 (report), 11.32/17.37 (mint), 12.50/18.57 (buy), and 11.33/12.51 (retire); maximum was 23.77 s (R27). W1 remains pending. Two W2 medians are below 12 s: approveAndMint 11.32 s and retire 11.33 s. H3d remains provisionally Not supported; W1 and the full two-window assessment are pending.
 
 \subsection{Deployment, Dashboard and Design Limits}\label{sec:res-e2e}
-The seven-transaction deployment demonstration minted, listed, sold and retired 25 t (R14), separate from registered T6 repeats. Its saved Dashboard snapshot reconciled supply/escrow at block 12288329 and 163.25 TestUSD proceeds (R8). Dat reports 8/8 subsequent Sepolia scans correct. The Dashboard defaults to the final risk export; its explicit pilot checkbox reads the separate Week~4 file. Acceptance scans are not latency experiments.
+The seven-transaction deployment demonstration minted, listed, sold and retired 25 t (R14), separate from registered T6 repeats. Its saved Dashboard snapshot reconciled supply/escrow at block 12288329 and 163.25 TestUSD proceeds (R8). The Dashboard defaults to the final risk export; its explicit pilot checkbox reads the separate Week~4 file.
 
-An authorised colluding verifier still minted 64.866 t for a flagged report below the 71.82 t cap (T4-08/R5). The final-risk rerun used .6093 against threshold .5553, with flags unchanged (D10). The contract authenticates approval, not off-chain truth. With the public test salt, 50/50 fictional field IDs were recovered from 499,500 candidates in 7.35 s; wrong/no-salt recovery was zero (T4-09/R17).
+An authorised colluding verifier still minted 64.866 t for a flagged report below the 71.82 t cap (T4-08/R5). The final-risk rerun used .6093 against threshold .5553, with flags unchanged (D10). With the public test salt, 50/50 fictional field IDs were recovered from 499,500 candidates in 7.35 s; wrong/no-salt recovery was zero (T4-09/R17).
 
 \section{Discussion}\label{sec:discussion}
 \subsection{Hypotheses and Practical Effects}
-The retained cards support H1/H1b, H2a--d and H3a--c/e--g (Table~\ref{tab:verdict}). H3d is provisionally Not supported with W1 pending. T7-01 at 10\% remains borderline. These verdicts concern the registered operational criteria, not production certification.
+The retained cards support H1/H1b, H2a--d and H3a--c/e--g (Table~\ref{tab:verdict}). H3d is provisionally Not supported with W1 pending. T7-01 at 10\% remains borderline.
 
 \begin{table}[htbp]
 \centering\small
@@ -399,15 +442,17 @@ H3g & Spread $\leq1\%$; saving $\geq80\%$ at 1 KB; 0 personal fields & 0.005\% s
 \end{table}
 
 
-Screening buys recall at a review cost. Registry checks catch duplicates but can also flag an honest member of a reused-hash pair. Nhi's error analysis (R47) identifies misses where slight/large inflation remains below 1.5, phantom AWD resembles sparse honest logs, and an honest large field looks anomalous. Human evidence review remains necessary. Issuance checks and burning add gas, while hashing saves storage; TestUSD proceeds are not carbon-price evidence.
+Screening buys recall at a review cost. Nhi's error cases (R47) include inflation remaining below 1.5, phantom AWD resembling honest logs, an honest reused-hash partner flagged by the registry, and a large honest field flagged by IF. Human evidence review remains necessary. Issuance checks and burning add gas; hashing saves storage.
 
 \paragraph{Self-rating: Conditional.}
-Most registered outputs are retained, but W1, repeated T6 and final review remain open. The mechanism controls isolate engineering effects, not superiority over deployed registries. Authorised verifier collusion, leaked salts, semantic duplicates and limited field corroboration remain trust boundaries.
+W1, registered T6 and final review remain open. The controls isolate mechanisms, not superiority over registries. Verifier collusion, leaked salts, semantic duplicates and limited field corroboration remain trust boundaries.
 
 \section{Threats to Validity}\label{sec:threats}
-Report-level splits allow related fields across partitions; registry duplicate checks use the full registry. Training-only preprocessing and validation-only tuning do not remove those dependencies. Post-freeze runners and environment differences are disclosed (D10--D13/D23); frozen contracts are retained. Bao's isolation workaround avoids swallowed assertions.
+\textbf{Internal:} report-level splits correlate fields across partitions; registry checks use the full registry. Validation-only tuning does not remove those dependencies. Post-freeze runners/environments are disclosed (D10--13/D23); contracts remain frozen. Bao's isolation workaround avoids swallowed assertions.
 
-Synthetic labels, assumed rainfall effects and limited field factors restrict external validity. Anvil/Sepolia with test tokens do not establish field emissions, certified credits, liquidity or production security. Anomaly scores are not fraud probabilities; privacy depends on salt custody, entropy and linkage. Gas differs from ETH cost and confirmation latency. Gas ranges are not inferential intervals; $n=10$ gives unstable latency tails. Wilson intervals use distinct cases (D25), and the high-fraud robustness ambiguity is explicit (D26). Exploratory hardfork rows are not pooled with registered runs.
+\textbf{External/construct:} synthetic fraud, assumed rain effects and limited field factors restrict generalisation. Testnet results do not establish field emissions, certified credits, liquidity or production security. Anomaly is not fraud; hash privacy depends on salt custody, entropy and linkage. TestUSD proceeds are not carbon-price evidence.
+
+\textbf{Conclusion:} gas ranges are not CIs and $n=10$ gives unstable latency tails. Wilson intervals use distinct cases (D25); high-fraud robustness is borderline (D26). Exploratory hardfork rows are not pooled.
 
 \section{Conclusion and Future Work}\label{sec:conclusion}
 GreenPaddy links report screening, controlled issuance, evidence hashes, escrow and burning. On synthetic reports, recall reached 71.2\% at 6.9\% review; Tier~2 estimates gave US\$8.6--11.4 gross per hectare and season. Frozen tests passed 44/44, blocked 8/8 issuance attacks and prevented retired-tonne reuse in 200 sequences; hash-only reporting saved 80.5--97.6\% gas. Registered T5 gas criteria were met; W2 latency is retained, with W1 and repeated T6 outstanding. Future work should prioritise independent field evidence, grouped/temporal evaluation and verifier/salt governance.
