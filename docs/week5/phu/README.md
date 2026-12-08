@@ -1,6 +1,6 @@
 # Phu — Week 5 completion and handoff
 
-Audit: 8 December 2026, Asia/Ho_Chi_Minh. PR #23 is merged on main `72017a5`. Nhi's ML tables/figures and manifest R29–R50 are pending PR #34; the manuscript already contains the prepared draft passages. Frozen contracts: `m2-freeze` = `499c8e6c1399ccc69fc27c95cd4e20384fa1a176`. No freeze tag is moved by this work.
+Assembly check: 9 December 2026, Asia/Ho_Chi_Minh. PR #23 is merged on main `72017a5`. Nhi's ML tables/figures and manifest R29–R50 are pending PR #34; the manuscript already contains the prepared draft passages. Frozen contracts: `m2-freeze` = `499c8e6c1399ccc69fc27c95cd4e20384fa1a176`. No freeze tag is moved by this work.
 
 ## Task status
 
@@ -141,12 +141,21 @@ D12/D13 belong to the latency and final-ML-environment entries now on main and a
 
 Manifest merge alignment: R6 is retained unchanged from main for the T3/T4 JUnit artifact. Phu's compact attacks table is now R20; its caption, prose, progress CSV and manifest references are aligned. Both entries are preserved with unique IDs.
 
-The main manifest now has 28 unique result IDs. Nhi owns R29–R50 in PR #34; no duplicate rows are added by this follow-up. The manuscript labels that prepared ML material as awaiting integration.
+The main manifest has R1–R28; this paper branch adds descriptive dataset table R51. Nhi owns R29–R50 in PR #34; no duplicate rows are added by this follow-up. The manuscript labels that prepared ML material as awaiting integration.
 
 ## Post-merge handoff — 8 December
 
-- PR #23 merged on main `72017a5`. This follow-up only clarifies H3d evidence and the working paper's integration status; Dashboard code and Method/Setup are unchanged.
+- PR #23 merged on main `72017a5`. This follow-up clarifies H3d and integrates the full dataset; Dashboard/contract code and experimental decisions are unchanged.
 - The H3d evidence cell states both W2 medians below 12 s: approveAndMint 11.32 s and retire 11.33 s. It also retains 40/40 within 180 s and W1 pending. The verdict remains provisionally Not supported.
-- Main manifest R1–R28 is preserved. Nhi's R29–R50 are supplied by open PR #34 (`nhi/w5-ml-results`); this follow-up does not add those rows. Prepared ML prose/verdicts in the Overleaf working draft are attributed to that PR, rather than described as already merged.
+- Main manifest R1–R28 is preserved; R51 indexes the descriptive dataset table. Nhi's R29–R50 are supplied by open PR #34 (`nhi/w5-ml-results`); this follow-up does not add those rows. Prepared ML prose/verdicts in the Overleaf working draft are attributed to that PR, rather than described as already merged.
 - The Overleaf framework contains Introduction, Related Work, Method/Setup, scenario progress, available chain/gas/W2 results, the prepared ML/RQ1 passages, Discussion, Threats, Conclusion, Credits and references. W1, Loc's registered T6 and final author sign-off remain open.
 - Rebuild with `python scripts/build_phu_paper.py`; use `docs/week5/phu/main_overleaf.tex` as Overleaf main.tex. The source is assembled from the repo's sections and tables without changing LNCS class options, fonts, margins or spacing.
+
+## Dataset integration and compile check — 9 December
+
+- Use Nhi's `dataset_section.tex` at PR #34 commit `60eb06e`, integrated as `docs/week5/phu/dataset_section.tex`. It replaces the short Data and Splits subsection once; the owner source on Nhi's branch is unchanged.
+- Retained: generator v2 / seed 42; 50 cooperatives x 20 fields x 5 slots = 5,000 reports; all eight named sites and season mappings; ERA5 inputs; honest-area and claim generation; rain multiplier; six fraud mechanisms; continuously flooded factor 1.00; and the full split table `tab:dataset` (R51). Fraud rows sum to 150/50/50 (250 total), reports to 3,000/1,000/1,000.
+- GWP100 = 28 now cites IPCC AR5 Chapter 8, Table 8.7, rather than IPCC 2019. The existing accounting equation and factor settings are unchanged. The primary rule stays at 1.5; only the secondary tuned rule is selected on validation. Excluding IDs is not described as proving split independence.
+- Condensed duplicated opening/discussion prose. R12's scope table remains in the repository, with its contents summarized in Related Work. The seven T5 cards share a 410-call paper overview row; their individual CSV records are unchanged. No paper class/font/margin/line-spacing adjustments.
+- Overleaf compilation of the integrated source: **15 pages, zero errors, no overfull/underfull boxes**, two inherited package warnings (aliascnt/amsmath). Compiler output: `15 pages, 416789 bytes`. Proof: `results/logs/paper_dataset_compile.txt`.
+- Nhi's table/figure/manifest integration R29–R50 remains assigned to PR #34. PR #35 contains the paper integration and H3d clarification; Dat reviews and merges. W1, registered T6 and final author sign-off remain open.
