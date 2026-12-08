@@ -1,0 +1,52 @@
+[2026-12-08T11:05:15Z] run_t5_gas.py T5-01 T5-02 T5-03 T5-04 T5-05 T5-06 T5-07 | network label anvil-amsterdam | hardfork amsterdam | 10 calls per configuration | runner commit 04059e4 | calls by gp-freeze/scripts/measure_gas.py at 499c8e6 (m2-freeze) | Windows 11 10.0.26300 / Intel64 Family 6 Model 141 Stepping 1  GenuineIntel / 16 threads / 15.8GB
+anvil --version: anvil Version: 1.10.1 | Commit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378 | Build Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496) | Build Profile: build
+[2026-12-08T11:05:42Z] T5-01: 50 calls | fresh Anvil pid 31844, head 0 at start | anvil/v1.10.1 | hardfork Amsterdam | chain 31337 | measure_gas 499c8e6 final | 27 s
+[2026-12-08T11:05:56Z] T5-02: 30 calls | fresh Anvil pid 36084, head 0 at start | anvil/v1.10.1 | hardfork Amsterdam | chain 31337 | measure_gas 499c8e6 final | 13 s
+[2026-12-08T11:06:08Z] T5-03: 30 calls | fresh Anvil pid 17792, head 0 at start | anvil/v1.10.1 | hardfork Amsterdam | chain 31337 | measure_gas 499c8e6 final | 12 s
+[2026-12-08T11:06:22Z] T5-04: 30 calls | fresh Anvil pid 11284, head 0 at start | anvil/v1.10.1 | hardfork Amsterdam | chain 31337 | measure_gas 499c8e6 final | 13 s
+[2026-12-08T11:06:35Z] T5-05: 30 calls | fresh Anvil pid 7996, head 0 at start | anvil/v1.10.1 | hardfork Amsterdam | chain 31337 | measure_gas 499c8e6 final | 13 s
+[2026-12-08T11:06:50Z] T5-06: 30 calls | fresh Anvil pid 39508, head 0 at start | anvil/v1.10.1 | hardfork Amsterdam | chain 31337 | measure_gas 499c8e6 final | 15 s
+[2026-12-08T11:07:14Z] T5-07: 210 calls | fresh Anvil pid 34188, head 0 at start | anvil/v1.10.1 | hardfork Amsterdam | chain 31337 | measure_gas 499c8e6 final | 24 s
+[2026-12-08T11:07:14Z] appended 410 rows (final) to results\raw\T5_gas.csv | Anvil ['anvil/v1.10.1'] | hardfork ['Amsterdam'] | 7 fresh Anvil processes
+scenario function       configuration                                  state       n      mean      min      max      est   diff%
+T5-01    approveAndMint very first mint of the contract                new        10  586595.0   586577   586613   154244  +280.3
+T5-01    approveAndMint cooperative's first mint                       new        10  488670.2   488657   488681   137144  +256.3
+T5-01    approveAndMint later mint, after 1 earlier mints              overwrite  10  390751.4   390737   390773   120044  +225.5
+T5-01    approveAndMint later mint, after 10 earlier mints             overwrite  10  390755.0   390749   390773   120044  +225.5
+T5-01    approveAndMint later mint, after 100 earlier mints            overwrite  10  390753.8   390725   390773   120044  +225.5
+T5-02    submitReport   first report of a field-season                 new        10  245585.2   245584   245596    77300  +217.7
+T5-02    submitReport   resubmission, new amount and evidence          overwrite  10   49744.0    49720    49756    43100   +15.4
+T5-02    submitReport   resubmission, same evidence                    overwrite  10   39746.4    39744    39756    40300    -1.4
+T5-03    retire         beneficiary of 1 byte(s)                       overwrite  10   44773.0    44773    44773    37645   +18.9
+T5-03    retire         beneficiary of 32 byte(s)                      overwrite  10   45142.0    45142    45142    38017   +18.7
+T5-03    retire         beneficiary of 64 byte(s)                      overwrite  10   45910.0    45910    45910    38805   +18.3
+T5-04    list           first listing of the marketplace               new        10  491265.0   491265   491265   151580  +224.1
+T5-04    list           later listing                                  overwrite  10  393345.0   393345   393345   117380  +235.1
+T5-04    list           later listing, seller lists whole balance      overwrite  10  381741.0   381741   381741   112580  +239.1
+T5-05    buy            partial fill, new buyer, seller's first sale   new        10  307734.0   307734   307734   105296  +192.3
+T5-05    buy            partial fill, repeat buyer and seller          overwrite  10  111894.0   111894   111894    71096   +57.4
+T5-05    buy            full fill, repeat buyer and seller             overwrite  10  100288.8   100278   100290    66296   +51.3
+T5-06    registerField  first field of the registry                    new        10  240594.6   240585   240597    71672  +235.7
+T5-06    registerField  10 new fields (each)                           new        10  240595.8   240585   240597    71672  +235.7
+T5-06    registerField  after 100 fields                               new        10  240597.0   240597   240597    71672  +235.7
+T5-07    setVerifier    add a new key                                  new        10  129387.8   129377   129389    48153  +168.7
+T5-07    setVerifier    revoke a key                                   overwrite  10   25165.0    25156    25166    26253    -4.1
+T5-07    setVerifier    re-add a revoked key                           new        10  129387.8   129377   129389    48153  +168.7
+T5-07    transferAdmin  to a new address                               overwrite  10   29454.0    29454    29454    28732    +2.5
+T5-07    transferAdmin  back to the previous admin                     overwrite  10   29454.0    29454    29454    28732    +2.5
+T5-07    transferAdmin  to the current admin (no-op)                   overwrite  10   19454.0    19454    19454    25932   -25.0
+T5-07    transfer       to a new holder                                new        10  140471.8   140461   140473    51488  +172.8
+T5-07    transfer       to an existing holder                          overwrite  10   42541.0    42541    42541    34388   +23.7
+T5-07    transfer       whole balance to an existing holder            overwrite  10   34043.0    34043    34043    29588   +15.1
+T5-07    approve        new allowance                                  new        10  127743.4   127735   127747    46288  +176.0
+T5-07    approve        change an allowance                            overwrite  10   29823.4    29815    29827    29188    +2.2
+T5-07    approve        set allowance to 0                             overwrite  10   23801.3    23795    23804    24388    -2.4
+T5-07    transferFrom   to a new holder                                new        10  153502.8   153492   153504    56856  +170.0
+T5-07    transferFrom   to an existing holder                          overwrite  10   55572.0    55572    55572    39756   +39.8
+T5-07    transferFrom   uses the whole allowance                       overwrite  10   44458.0    44458    44458    34956   +27.2
+T5-07    TestUSD.mint   very first mint                                new        10  240130.8   240120   240132    70488  +240.7
+T5-07    TestUSD.mint   to a new holder                                new        10  142212.0   142212   142212    53388  +166.4
+T5-07    TestUSD.mint   to an existing holder                          overwrite  10   44280.0    44280    44280    36288   +22.0
+T5-07    cancel         last listing (escrow balance -> 0)             overwrite  10   50862.0    50862    50862    36885   +37.9
+T5-07    cancel         untouched listing                              overwrite  10   51961.0    51961    51961    41685   +24.7
+T5-07    cancel         partly sold listing                            overwrite  10   51961.0    51961    51961    41685   +24.7
