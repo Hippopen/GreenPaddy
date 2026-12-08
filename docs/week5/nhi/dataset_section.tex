@@ -1,4 +1,6 @@
 % W5-18 Dataset subsection (Nhi). Paste into Overleaf, Section 4 (Setup).
+% Parameters follow the Week 3 data-settings table (docs/week3/data_settings.csv): generation, 50 coops x 20
+% fields x 5 seasons, six fraud types, 60/20/20 split.
 % Every number below was checked on 05/12/2026 against Data/generate_reports.py and
 % Data/data/field_reports.csv (SHA-256 0edf399b...); Week 4 values: W4_Nhi Sections B and E.
 % Citation keys: nguyen2026, ipcc2019, hersbach2020 in docs/week5/phu/references.bib; openmeteo, vo2024 in docs/week5/nhi/nhi_refs.bib.
@@ -14,8 +16,10 @@ public, so \textbf{all field reports and all fraud labels in this study are simu
 from our generator v2 (\texttt{Data/generate\_reports.py}, seed 42), which builds 50 cooperatives
 with 20 registered fields each (1,000 fields, registered area
 $\mathrm{clip}(\mathrm{LogNormal}(\ln 5, 0.6), 0.5, 25)$\,ha, median 5.0\,ha), places each
-cooperative at one of eight Mekong Delta sites, and draws five distinct season--year slots per field
-from 2019--2025 (early, mid or late season). This gives 5,000 reports, one per field per season.
+cooperative at one of eight Mekong Delta sites (Long Xuyen, Rach Gia, Cao Lanh, Can Tho, Soc Trang,
+Vi Thanh, Tra Vinh, Tan An), and draws five distinct season--year slots per field from 2019--2025
+(early, mid or late season, i.e.\ Winter--Spring, Summer--Autumn and Autumn--Winter). This gives
+5,000 reports, one per field per season, with no honest duplicate of a field and season.
 
 \paragraph{What is real.}
 Two inputs are real. (i) Daily precipitation from the ERA5 reanalysis~\cite{hersbach2020}, taken
@@ -25,7 +29,8 @@ from the Open-Meteo historical archive~\cite{openmeteo} for the eight site coord
 seasonal rain is 150\,mm (early), 823\,mm (mid) and 1,093\,mm (late season).
 (ii) The emission factors of Eq.~\eqref{eq:credits}: Vietnam's Tier~2 factors for the South
 (1.95/1.83/2.20\,kg\,CH$_4$\,ha$^{-1}$\,day$^{-1}$ by season)~\cite{nguyen2026}, the IPCC
-water-regime scaling factors (0.71 single, 0.55 multiple drainage) and GWP 28~\cite{ipcc2019}. The
+water-regime scaling factors (1.00 continuously flooded, 0.71 single, 0.55 multiple
+drainage)~\cite{ipcc2019}, and the 100-year GWP of 28 for CH$_4$ (IPCC AR5). The
 IPCC Tier~1 default and the field-study values of Vo et al.~\cite{vo2024} are used only for the
 factor comparison (T7-03).
 
@@ -35,7 +40,8 @@ drainage with probability 0.75, 2--5 drain events; otherwise single drainage), s
 over the season, and computes the expected credits $\Delta E$ by Eq.~\eqref{eq:credits}. The true
 reduction is $\Delta E \cdot f(R) \cdot \mathrm{LogNormal}(0, 0.15)$, where
 $f(R) = \mathrm{clip}(1 - (R - 400)/1500, 0.6, 1)$ lowers the reduction in wet seasons; $f$ is a
-modelling assumption, not a measured relation. The claim adds 5\% reporting noise, and the number of
+modelling assumption, not a measured relation. An honest report states the registered area, so area inflation can be checked against the
+register. The claim adds 5\% reporting noise, and the number of
 water-log entries is about one every 4--8 days. The honest median is 1.75\,t\,CO$_2$e/ha
 (IQR 1.41--2.17).
 
