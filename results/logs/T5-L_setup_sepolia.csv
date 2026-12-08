@@ -1,0 +1,4 @@
+function,window,tx_hash,block,gas_used,effective_gas_price,status,network,git_commit,run_date
+GreenPaddyCredit.approve,W2,0xd8db270437a3ac7db15de4c82e632d5e18c796a1de235ab4e5c187100a287d98,12295615,127747,1500251978,success,sepolia,3218edf,2026-12-08T13:10:38Z
+Marketplace.list,W2,0x19f21918e97003c043ee3099857b799ff0013d89c331ce93537eb4ecf3fb66c0,12295617,479649,1500252764,success,sepolia,3218edf,2026-12-08T13:11:03Z
+TestUSD.approve,W2,0xc861b68a111190090ca200bbb6a8bfab437169ca195cd1cbf71bb44e4cf48b1d,12295619,127759,1500245744,success,sepolia,3218edf,2026-12-08T13:11:27Z

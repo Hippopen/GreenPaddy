@@ -193,10 +193,10 @@ def write_rows(path, rows, append=False):
 class RunLog:
     """Prints and writes the same lines to results/logs/<name>.log."""
 
-    def __init__(self, path):
+    def __init__(self, path, append=False):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.f = open(self.path, "w", encoding="utf-8")
+        self.f = open(self.path, "a" if append else "w", encoding="utf-8")
 
     def __call__(self, *parts):
         line = " ".join(str(p) for p in parts)

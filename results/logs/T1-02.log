@@ -1,0 +1,9 @@
+T1-02: Isolation Forest vs rule on phantom_awd (I1; H2c) | seeds [1, 2, 3, 4, 5] | commit 499c8e6 | final
+55 rows -> D:\ARGGGG\Semester 7\Block chain\Final report\gp-freeze\results\raw\T1-02_runs.csv (0 failed runs) in 266.7 s
+metric                       pr_auc
+dataset    method                  
+v2-seed101 random_reference    0.05
+v2-seed102 random_reference    0.05
+v2-seed103 random_reference    0.05
+v2-seed104 random_reference    0.05
+v2-seed105 random_reference    0.05

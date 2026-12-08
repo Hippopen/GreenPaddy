@@ -8,3 +8,8 @@ T4-09 unsalted   recovered 0/50 (0 correct) in 6.95 s (13.91 us per hash)
 T4-09 wrong_salt recovered 0/50 (0 correct) in 7.46 s (14.93 us per hash)
 T4-09 T4-02 re-run on recovered ID '99990/5/991' spelled ' 99990/005/0991 ': registerField for cooperative B -> field exists; attacker's submitReport -> not cooperative
 [2026-12-07T09:41:19Z] done: 24 rows
+[2026-12-07T15:16:07Z] run_t4_design_limits.py --only T4-08 | anvil | anvil/v1.10.1 | hardfork Bpo1 | contracts 499c8e6 | commit 4668eba | final | Windows 11 10.0.26300 / Intel64 Family 6 Model 141 Stepping 1  GenuineIntel / 16 threads / 15.8GB
+T4-08 R02454 (inflated_claim, test split): registered 11.97 ha -> 1197, claim 64.866 t (5.42 t/ha), cap 71.82 t, claim_vs_formula 2.015
+T4-08 registerField 0x35643aca0f4bede290d52c818d8422a483914c2c40141de45d25f0a5504e2a51 | submitReport 0x32e70e70e7347e0b7318d9d233f361c99837479604186533e198c54a488e8c18 | approveAndMint mined, 64.866 credits to the cooperative
+T4-08 tx 0x88e6aa4378b4644f5eb4ed5580ce69152520f20906d7e3cea4a774892e21053b | R02454 risk_score 0.6093 (threshold 0.5553; 99.7th percentile of 5000) | flag 1 flag_rule 1 flag_registry 0 flag_ai 1 | split test
+[2026-12-07T15:16:07Z] done: 13 rows

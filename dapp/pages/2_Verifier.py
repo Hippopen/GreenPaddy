@@ -5,9 +5,12 @@ Approve signs with sign_approval from greenpaddy/onchain.py using VERIFIER_PRIVA
 Reject signs nothing: the report stays public on-chain and simply gets no credits.
 
 Join: ReportSubmitted.evidenceHash -> field_reports.csv evidence_hash -> report_id -> risk_scores.csv.
+Risk scores: results/raw/risk_scores.csv (final, W5-20); the Week 4 file docs/week4/risk_scores.csv is
+used only when that is missing, and is then labelled "pilot".
 """
 import os
 from decimal import Decimal
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -31,15 +34,22 @@ def is_rejected(e) -> bool:
 
 
 st.title("Verifier")
+risk_path, risk_label = config.risk_scores_file()
+risk_name = str(risk_path.relative_to(config.REPO_ROOT)).replace("\\", "/")
+if risk_label == "pilot":
+    st.warning(f"Risk scores: **pilot** (Week 4, `{risk_name}`). The final export "
+               "`results/raw/risk_scores.csv` (W5-20) is missing.")
+else:
+    st.caption(f"Risk scores: final (W5-20), `{risk_name}`.")
 
 
 @st.cache_data(show_spinner=False)
-def risk_by_evidence() -> pd.DataFrame | None:
+def risk_by_evidence(path: str) -> pd.DataFrame | None:
     """One row per evidence hash (hex, no 0x): highest risk score among the reports that use it."""
-    if not (config.RISK_SCORES_PATH.exists() and config.FIELD_REPORTS_PATH.exists()):
+    if not (Path(path).exists() and config.FIELD_REPORTS_PATH.exists()):
         return None
     reports = pd.read_csv(config.FIELD_REPORTS_PATH, usecols=["report_id", "evidence_hash"])
-    scores = pd.read_csv(config.RISK_SCORES_PATH)
+    scores = pd.read_csv(path)
     joined = reports.merge(scores, on="report_id", how="inner").sort_values("risk_score", ascending=False)
     ids = joined.groupby("evidence_hash")["report_id"].agg(", ".join)
     top = joined.drop_duplicates("evidence_hash").set_index("evidence_hash")
@@ -71,9 +81,9 @@ if onchain is None:
 
 # --- Pending reports ------------------------------------------------------------------------------
 st.subheader("Reports waiting for approval")
-risk = risk_by_evidence()
+risk = risk_by_evidence(str(risk_path))
 if risk is None:
-    st.caption("risk_scores.csv or field_reports.csv not found: risk columns stay empty.")
+    st.caption(f"{risk_name} or field_reports.csv not found: risk columns stay empty.")
 reports = get_events(ctx, "GreenPaddyCredit", "ReportSubmitted")
 pending = []
 if reports is None:
@@ -163,11 +173,11 @@ if rejections:
         st.dataframe(pd.DataFrame(rejections.values()), hide_index=True)
 
 # --- All risk scores ------------------------------------------------------------------------------
-with st.expander("All AI risk scores (risk_scores.csv)"):
-    if not config.RISK_SCORES_PATH.exists():
-        placeholder(f"{config.RISK_SCORES_PATH.relative_to(config.REPO_ROOT)} not found.")
+with st.expander(f"All AI risk scores ({risk_label}: {risk_name})"):
+    if not risk_path.exists():
+        placeholder(f"{risk_name} not found.")
     else:
-        scores = pd.read_csv(config.RISK_SCORES_PATH)
+        scores = pd.read_csv(risk_path)
         only_flagged = st.checkbox("Only flagged reports", value=True)
         view = scores[scores["flag"] == 1] if only_flagged else scores
         st.caption(f"{len(view)} of {len(scores)} reports")
