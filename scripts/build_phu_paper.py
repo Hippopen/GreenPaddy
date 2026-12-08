@@ -63,23 +63,23 @@ def status_tables():
             plan, state, raw, result = (row[k] for k in
                                        ('paper_count', 'paper_state', 'raw_key', 'paper_result_ids'))
         data.append((identifier, plan, state, raw, result or '--'))
-    text = table('Part 1 (R13): plan and retained official evidence at the original 7 December audit (\\texttt{e710b80}). '
+    text = table('Part 1 (R13): plan and retained official evidence on 8 December (main \\texttt{74f078e}). '
                  'Functional/security cases are grouped as in the scenario overview; '
                  'the CSV retains one row per individual ID.', 'tab:progress',
                  'p{0.15\\linewidth}p{0.30\\linewidth}cp{0.07\\linewidth}p{0.17\\linewidth}',
                  ['Scenario', 'Plan / retained', 'State', 'Raw', 'Result'], data,
                  'C = Complete for the stated output; P = Partial; N = Not run (no retained '
                  'official output). N does not establish that an owner has never executed a local run. '
-                 'T3/T4 case counts are the current frozen inventory; repeat/property counts await '
-                 'owner confirmation. T6 has one demo but no retained registered repeat. '
-                 'T5-L shows the current 80-call plan (D12); D18 preserves the earlier proposal.')
+                 'R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork '
+                 'calls; the amsterdam addition is separate (D23). T6 still awaits registered repeats. '
+                 'T5-L has 40 W2 transactions; W1 is due 9 December (D12/D18).')
     text = text.replace('\\centering\n', '\\centering\\small\n', 1)
     text += r'''\noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
 M: \path{raw/<scenario>_runs.csv}; A: \path{raw/T1-03_attacks.csv};
 B: \path{raw/T1-04_sequences.csv}; C: \path{raw/T1-05_gas.csv};
 D: \path{raw/T4-08_09_design_limits.csv}; J: \path{raw/T3_T4_tests.xml};
-G: \path{raw/<scenario>_gas.csv}; F: \path{logs/sepolia_flow.csv}.
-M/J/G are expected filenames, not received outputs; the latency filename is pending.
+G: \path{raw/T5_gas.csv}; L: \path{raw/T5-L_latency.csv}; F: \path{logs/sepolia_flow.csv}.
+M/J/G and W2 latency are retained outputs; W1 is pending.
 The full per-ID ledger records target units, source, retained counts and missing evidence.
 '''
     (ROOT/'results/tables/Tab_W5_progress.tex').write_text(text, encoding='utf-8')
@@ -104,18 +104,19 @@ def verdict_table(attacks, reuse, gas):
     base = next(r for r in reuse if r['Method'] == 'baseline')
     kb = next(r for r in gas if r['Network'] == 'anvil' and r['Method'] == 'ours'
               and r['Evidence size (B)'] == '1024')
-    pending = 'Not available; no final $n$/CI'
+    # ML verdicts: Nhi's merged results_ml.tex (R37--46, D25/D26).
+    # Chain verdicts: R6 and registered default-hardfork R21/R22; W2 is incomplete for H3d.
     data = [
-        ('H1', r'Honest median in registered range$^{*}$', pending, 'Pending'),
-        ('H1b', 'Tier 2 closer than Tier 1 in all five datasets', pending, 'Pending'),
-        ('H2a', r'Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud', pending, 'Pending'),
-        ('H2b', r'Paired F1 difference: lower 95\% bound $>0$', pending, 'Pending'),
-        ('H2c', r'Phantom-AWD IF recall $\geq .50$; rule 0', pending, 'Pending'),
-        ('H2d', r'Slight-inflation recall $<.20$ per detector$^{*}$', pending, 'Pending'),
-        ('H3a', r'Gas estimate error $\leq25\%$ by configuration$^{*}$', pending, 'Pending'),
-        ('H3b', r'All specified state/event/revert checks$^{*}$', pending, 'Pending'),
-        ('H3c', r'Later-mint gas change $<1\%$ (1 vs 100 prior)$^{*}$', pending, 'Pending'),
-        ('H3d', r'Latency median/p95/max within registered limits$^{*}$', pending, 'Pending'),
+        ('H1', r'Honest median 1.54--4.82 t/ha', '1.724--1.751; 5 datasets (R43)', 'Supported'),
+        ('H1b', 'Tier 2 closer than Tier 1 in all five datasets', '5/5 datasets (R45)', 'Supported'),
+        ('H2a', r'Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud', '.712 recall; .069 review; $n=5$ (R37)', 'Supported'),
+        ('H2b', r'Paired F1 difference: lower 95\% bound $>0$', '+.335; 95\\% CI [.303, .368] (R38)', 'Supported'),
+        ('H2c', r'Phantom-AWD IF recall $\geq .50$; rule 0', '.80; Wilson [.66, .89]; 46 distinct cases (R39)', 'Supported'),
+        ('H2d', r'Slight-inflation recall $<.20$ per detector', '.08 IF/combined; 0 rule/registry (R44)', 'Supported'),
+        ('H3a', r'Mean gas estimate error $\leq50\%$ per configuration', '41/41; 10 calls/configuration (R21--22)', 'Supported'),
+        ('H3b', 'All specified state/event/revert checks pass', '44/44; 0 failures/errors/skips (R6)', 'Supported'),
+        ('H3c', r'Later-mint gas change $<1\%$ (1 vs 100 prior)', r'+.002\%; $n=10$/state (R22)', 'Supported'),
+        ('H3d', r'Registered latency limits in both windows$^{*}$', 'W2: 40/40 within 180 s; W1 pending (R26--28)', 'Not supported'),
         ('H3e', '8/8 blocked; all replay/domain property cases rejected',
          '8/8; 200/200 each (R1, R20)', 'Supported'),
         ('H3f', 'Ours 0 reuse; baseline at least one',
@@ -125,14 +126,13 @@ def verdict_table(attacks, reuse, gas):
          f"{float(kb['Saving vs baseline (pct)']):.1f}\\% saving; "
          r'0 fields; $n=10$/size/design (R11)', 'Supported'),
     ]
-    text = table('R15: hypothesis audit using available frozen operational criteria. '
-                 'Supported verdicts apply only to the stated cards; other hypotheses are Pending for the 9 December, 12:00 (Saigon) results review.',
+    text = table('R15: hypothesis audit on 8 December. ML verdicts follow Nhi\'s merged Results; '
+                 'H3a/H3c use the registered default hardfork. H3d is provisional until W1.',
                  'tab:verdict', 'lp{0.31\\linewidth}p{0.31\\linewidth}l',
                  ['ID', 'Expected / acceptance criterion', 'Observed ($n$, uncertainty)', 'Verdict'], data,
-                 r'$^{*}$ Exact submitted Week 4 wording/counts await owner confirmation; '
-                 'these draft-level criteria do not create a new preregistration. '
-                 'H2b uses the frozen fixed-1.5 comparison operationally; Dat must resolve the '
-                 'earlier tuned-rule draft wording before final sign-off. '
+                 r'$^{*}$ H3d is provisionally Not supported per Dat; W2 alone does not complete '
+                 'the two-window criterion. T7-01 at 10\\% fraud is borderline (D26), not a clean '
+                 'robustness pass. Wilson intervals use distinct cases (D25). '
                  'No CI is inferred for deterministic attack/sequence counts; gas ranges appear '
                  r'in Table~\ref{tab:paper-gas}.')
     text = text.replace('\\centering\n', '\\centering\\small\n', 1)
