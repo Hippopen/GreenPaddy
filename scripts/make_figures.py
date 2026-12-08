@@ -6,6 +6,7 @@ never drawn or edited by hand, so it can be regenerated for the paper.
 python scripts/make_figures.py runs    results/raw/T1-01_runs.csv --metric pr_auc --baseline baseline
 python scripts/make_figures.py gas     results/raw/T5-01_gas.csv
 python scripts/make_figures.py latency results/raw/T5-02_latency.csv
+python scripts/make_figures.py latency results/raw/T5-L_latency.csv --expect-windows W1,W2  # GreenPaddy T5-L
 python scripts/make_figures.py gas_vs_size results/raw/T1-05_gas.csv     # GreenPaddy T1-05
 python scripts/make_figures.py t5_gas results/raw/T5_gas.csv              # GreenPaddy T5 (W5-27)
 """
@@ -71,11 +72,16 @@ def fig_latency(a):
         y = np.arange(1, len(x) + 1) / len(x)
         ax.step(x, y, where="post", color=COLORS[i % 6], linestyle=LINES[i % 6],
                 label=f"{fn} (n={len(x)})")
+    pending = [w for w in (a.expect_windows or "").split(",") if w and "window" in df.columns
+               and w not in set(df["window"])]
+    title = None
+    if pending:                                       # GreenPaddy T5-L: say which windows are missing
+        title = f"Window {', '.join(dict.fromkeys(df['window']))}; {', '.join(pending)} pending"
     ax.axhline(0.95, color=GREY, linewidth=0.6, linestyle=":")
     ax.text(ax.get_xlim()[1], 0.95, " p95", va="center", fontsize=6, color=GREY)
     ax.set_xlabel("Confirmation latency on Sepolia (s)")
     ax.set_ylabel("Fraction of transactions")
-    ax.legend(loc="lower right")
+    ax.legend(loc="lower right", title=title, title_fontsize=7)
     save(fig, f"Fig_{sid}_latency_ecdf")
 
 
@@ -166,6 +172,7 @@ def main():
     r.add_argument("--baseline", default="baseline")
     g = sub.add_parser("gas"); g.add_argument("file")
     lt = sub.add_parser("latency"); lt.add_argument("file")
+    lt.add_argument("--expect-windows", default="", help="e.g. W1,W2: windows without rows are marked pending")
     gs = sub.add_parser("gas_vs_size"); gs.add_argument("file")
     gs.add_argument("--network", default="anvil", help="network column to plot (default: anvil)")
     t5 = sub.add_parser("t5_gas"); t5.add_argument("file"); t5.add_argument("--stem", default="T5")

@@ -1,0 +1,14 @@
+\begin{table}
+\caption{T5-L: confirmation latency on Sepolia in seconds (median, p95, max); W1 pending}
+\label{tab:Tab_T5-L_latency}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+function & window & n & median & p95 & min & max & mean & within\_3min\_share & median\_gas\_price\_gwei & total\_fee\_eth \\
+\midrule
+submitReport & W2 & 10 & 12.65 & 23.71 & 10.36 & 23.77 & 15.56 & 1 & 1.5 & 0.003684 \\
+approveAndMint & W2 & 10 & 11.32 & 17.37 & 8.904 & 22.26 & 11.86 & 1 & 1.5 & 0.006156 \\
+buy & W2 & 10 & 12.5 & 18.57 & 10.1 & 23.38 & 12.93 & 1 & 1.5 & 0.001792 \\
+retire & W2 & 10 & 11.33 & 12.51 & 9.2 & 12.53 & 11.17 & 1 & 1.5 & 0.0006588 \\
+\bottomrule
+\end{tabular}
+\end{table}
