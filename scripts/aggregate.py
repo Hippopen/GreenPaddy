@@ -18,6 +18,7 @@ reuse    T1-04: reuses of retired tonnes per method, retire gas
 gas_size T1-05: gas, storage bytes and personal fields per method and evidence size
 t5_gas   T5 (scripts/run_t5_gas.py): gas per function x configuration x state x network vs the
          Week 4 estimate, ETH cost, and the H3a / H3c checks
+t5_gas_main  T5 main-text table: selected configurations and the Sepolia flow receipts
 
 Examples
 --------
@@ -29,6 +30,7 @@ python scripts/aggregate.py attacks  results/raw/T1-03_attacks.csv
 python scripts/aggregate.py reuse    results/raw/T1-04_sequences.csv
 python scripts/aggregate.py gas_size results/raw/T1-05_gas.csv
 python scripts/aggregate.py t5_gas   results/raw/T5_gas.csv --gas-price-gwei 3
+python scripts/aggregate.py t5_gas_main results/raw/T5_gas.csv --receipts results/logs/sepolia_flow_receipts.csv
 """
 import argparse
 from pathlib import Path
@@ -289,6 +291,19 @@ def sepolia_median_price(path):
     return float(ok["effective_gas_price"].median()) if len(ok) else None
 
 
+def tex_sci(v, digits=3):
+    """1.53e-07 -> $1.53\\times10^{-7}$; NaN -> --."""
+    if pd.isna(v):
+        return "--"
+    m, e = f"{v:.{digits - 1}e}".split("e")
+    return f"${m}\\times10^{{{int(e)}}}$"
+
+
+def tex_pct(d):
+    s = f"{d:+.1f}"
+    return ("$-$" + s[1:] if s.startswith("-") else s) + "\\%"
+
+
 def t5_gas_summary(df):
     """One row per function x configuration x state x network, in the raw file's order, the
     networks of one configuration next to each other."""
@@ -305,6 +320,74 @@ def t5_gas_summary(df):
     return out
 
 
+# Main-text rows (W5-27 follow-up); the full table goes to the appendix.
+T5_MAIN = [("submitReport", "first report of a field-season"),
+           ("approveAndMint", "very first mint of the contract"),
+           ("approveAndMint", "later mint, after 100 earlier mints"),
+           ("list", "first listing of the marketplace"),
+           ("buy", "partial fill, new buyer, seller's first sale"),
+           ("retire", "beneficiary of 32 byte(s)")]
+
+
+def cmd_t5_gas_main(a):
+    """T5 main-text table: selected configurations, mean gas on the default hardfork (registered) and
+    on amsterdam (addition) with the difference from the Week 4 estimate, and the Sepolia receipt of
+    the W5-23 flow for the same function. A receipt of another configuration of that function is
+    shown with a note; a configuration whose Sepolia call is already shown gets none."""
+    s = t5_gas_summary(pd.read_csv(a.file))
+    rec = pd.read_csv(a.receipts)
+    rec = rec[rec["status"] == "success"]
+    exact = {(r.function, r.configuration): r for r in rec.itertuples()}
+    rows, notes = [], []
+    for fn, cfg in T5_MAIN:
+        g = s[(s["function"] == fn) & (s["configuration"] == cfg)].set_index("network")
+        r = {"function": fn, "configuration": cfg, "estimate": int(g["estimate"].iloc[0])}
+        for net, col in (("anvil", "default"), ("anvil-amsterdam", "amsterdam")):
+            r[f"{col}_mean"] = g.loc[net, "mean"] if net in g.index else np.nan
+            r[f"{col}_diff_pct"] = g.loc[net, "diff_pct"] if net in g.index else np.nan
+        hit = exact.get((fn, cfg))
+        if hit is None:                     # another configuration of this function, not shown elsewhere
+            shown = {c for f, c in T5_MAIN if f == fn}
+            other = rec[(rec["function"] == fn) & ~rec["configuration"].isin(shown)]
+            hit = next(other.itertuples(), None) if len(other) == 1 else None
+        r["sepolia_gas"] = hit.gas_used if hit is not None else np.nan
+        r["sepolia_configuration"] = "" if hit is None or hit.configuration == cfg else hit.configuration
+        r["sepolia_vs_amsterdam_pct"] = (100 * (hit.gas_used / r["amsterdam_mean"] - 1)
+                                         if hit is not None and hit.configuration == cfg else np.nan)
+        rows.append(r)
+    out = pd.DataFrame(rows)
+    stem = a.stem or "T5"
+    TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    out.round({"default_mean": 1, "amsterdam_mean": 1, "default_diff_pct": 3, "amsterdam_diff_pct": 3,
+               "sepolia_vs_amsterdam_pct": 3}).to_csv(TABLE_DIR / f"Tab_{stem}_gas_main.csv", index=False)
+
+    def sep_cell(r):
+        if pd.isna(r["sepolia_gas"]):
+            return "--"
+        if not r["sepolia_configuration"]:
+            return f"{r['sepolia_gas']:,.0f}"
+        notes.append(r["sepolia_configuration"])
+        return f"{r['sepolia_gas']:,.0f}\\textsuperscript{{{chr(96 + len(notes))}}}"
+
+    tex = pd.DataFrame({
+        "Function": out["function"], "Configuration": out["configuration"],
+        "Estimate": out["estimate"].map("{:,}".format),
+        "Default hardfork": [f"{m:,.0f} ({tex_pct(d)})" for m, d in zip(out["default_mean"], out["default_diff_pct"])],
+        "Amsterdam": [f"{m:,.0f} ({tex_pct(d)})" for m, d in zip(out["amsterdam_mean"], out["amsterdam_diff_pct"])],
+        "Sepolia receipt": [sep_cell(r) for _, r in out.iterrows()],
+    })
+    note_text = "; ".join(f"\\textsuperscript{{{chr(97 + i)}}} {n}" for i, n in enumerate(notes))
+    caption = ("T5, main configurations: mean gas of 10 calls on Anvil 1.10.1 with its default hardfork (Bpo1, "
+               "registered) and with the amsterdam hardfork (addition), with the difference from the Week 4 "
+               "estimate, and the gas of the Sepolia receipt of the same function in the W5-23 flow (25 t). "
+               + (f"Sepolia call of another configuration: {note_text}. " if notes else "")
+               + "All configurations: Table~\\ref{tab:T5_gas}.")
+    with open(TABLE_DIR / f"Tab_{stem}_gas_main.tex", "w", encoding="utf-8") as f:
+        f.write(tex.to_latex(index=False, column_format="llrrrr", caption=caption, label=f"tab:{stem}_gas_main"))
+    print(f"wrote Tab_{stem}_gas_main.csv and Tab_{stem}_gas_main.tex ({len(out)} rows)")
+    print(out.to_string(index=False))
+
+
 def cmd_t5_gas(a):
     """T5 (W5-27): gas per function x configuration x state x network against the Week 4 estimate,
     ETH cost at a fixed price and at the median effective gas price of the Sepolia flow; prints the
@@ -319,15 +402,15 @@ def cmd_t5_gas(a):
     stem = a.stem or "T5"
     TABLE_DIR.mkdir(parents=True, exist_ok=True)
     out.round({"mean": 1, "diff_pct": 3, f"eth_at_{a.gas_price_gwei:g}gwei": 10,
-               "eth_at_sepolia_median": 10}).to_csv(TABLE_DIR / f"Tab_{stem}_gas.csv", index=False)
+               "eth_at_sepolia_median": 16}).to_csv(TABLE_DIR / f"Tab_{stem}_gas.csv", index=False)
     tex = pd.DataFrame({
         "Function": out["function"],
         "Configuration": out["configuration"].str.replace("->", r"$\rightarrow$", regex=False),
         "State": out["state"], "Network": out["network"], "n": out["n"], "Estimate": out["estimate"].map("{:,.0f}".format),
         "Mean": out["mean"].map("{:,.1f}".format), "Min": out["min"].map("{:,.0f}".format),
         "Max": out["max"].map("{:,.0f}".format), "Diff (pct)": out["diff_pct"].map("{:+.1f}".format),
-        f"ETH at {a.gas_price_gwei:g} gwei": out[f"eth_at_{a.gas_price_gwei:g}gwei"].map("{:.6f}".format),
-        "ETH at Sepolia median": out["eth_at_sepolia_median"].map(lambda v: "--" if pd.isna(v) else f"{v:.6f}"),
+        f"ETH at {a.gas_price_gwei:g} gwei": out[f"eth_at_{a.gas_price_gwei:g}gwei"].map(tex_sci),
+        "ETH at Sepolia median": out["eth_at_sepolia_median"].map(tex_sci),
     })
     caption = (f"T5: gas per call (n calls per row) against the Week 4 estimate, by function, configuration, "
                f"state and network; Diff = mean vs estimate. ETH cost at {a.gas_price_gwei:g} gwei; "
@@ -373,13 +456,18 @@ def main():
     t5.add_argument("file")
     t5.add_argument("--gas-price-gwei", type=float, default=3, help="fixed price for the ETH column (Week 4: 3)")
     t5.add_argument("--sepolia-log", default=str(Path(__file__).resolve().parents[1] / "results" / "logs"
-                                                 / "sepolia_flow.csv"),
+                                                 / "sepolia_flow_receipts.csv"),
                     help="Sepolia log whose median effective_gas_price gives the second ETH column")
-    for s in (r, g, lt, at, ru, gs, t5):
+    t5m = sub.add_parser("t5_gas_main", help="T5 main-text table with the Sepolia receipts")
+    t5m.add_argument("file")
+    t5m.add_argument("--receipts", default=str(Path(__file__).resolve().parents[1] / "results" / "logs"
+                                               / "sepolia_flow_receipts.csv"))
+    for s in (r, g, lt, at, ru, gs, t5, t5m):
         s.add_argument("--stem", help="scenario id used in output names (default: from file)")
     a = p.parse_args()
     {"runs": cmd_runs, "gas": cmd_gas, "latency": cmd_latency, "attacks": cmd_attacks,
-     "reuse": cmd_reuse, "gas_size": cmd_gas_size, "t5_gas": cmd_t5_gas}[a.cmd](a)
+     "reuse": cmd_reuse, "gas_size": cmd_gas_size, "t5_gas": cmd_t5_gas,
+     "t5_gas_main": cmd_t5_gas_main}[a.cmd](a)
 
 
 if __name__ == "__main__":
