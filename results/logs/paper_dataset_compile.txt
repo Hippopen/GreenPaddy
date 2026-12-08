@@ -1,0 +1,28 @@
+GreenPaddy dataset assembly check — 9 December 2026, Asia/Ho_Chi_Minh
+
+Dataset source: Nhi PR #34, commit 60eb06e,
+docs/week5/nhi/dataset_section.tex.
+Integrated copy: docs/week5/phu/dataset_section.tex.
+The short Data and Splits subsection is replaced, not duplicated.
+
+Rebuild: python scripts/build_phu_paper.py
+Authoritative compile: existing team Overleaf project, pdfLaTeX / LNCS.
+Observed compiler output: Output written on output.pdf (15 pages, 416789 bytes).
+Errors: 0. Warnings: 2 inherited package warnings (aliascnt obsolete;
+amsmath unable to redefine the vec accent). Overfull/underfull boxes: none.
+
+Checks: one tab:dataset label; equation eq:credits resolves; AR5 citation resolves;
+six per-type fraud rows sum to train 150, validation 50, test 50, overall 250;
+all row totals match. Report split: 3000/1000/1000. Eight sites, named seasons,
+honest registered area, flooded factor 1.00, the rainfall assumption and all six
+fraud-generation mechanisms are retained. Dataset/code cross-check attributed
+to Nhi; no generator, training or contract experiment rerun by this integration.
+
+GWP100 source: IPCC AR5 WGI Chapter 8, Table 8.7 (CH4 value 28 without
+climate-carbon feedback for methane).
+https://www.ipcc.ch/site/assets/uploads/2018/02/WG1AR5_Chapter08_FINAL.pdf
+
+Page budget: condensed repeated prose and grouped the seven T5 gas cards;
+per-ID progress remains in CSV. The R12 scope table is retained in the repo.
+No LNCS class/font/margin/line-spacing changes. H3d median evidence retained.
+R51 is descriptive dataset bookkeeping; R29-R50 remain assigned to Nhi PR #34.
