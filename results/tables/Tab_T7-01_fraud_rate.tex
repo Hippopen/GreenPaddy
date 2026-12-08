@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{T7-01: test-set results at three fraud rates (fraud cases in the test set in brackets), mean $\pm$ SD over $n=5$ model seeds; recall change against 5\% paired by seed with its 95\% t-interval. Registered (change $\leq 0.15$ and combined F1 $>$ rule F1 at every rate): met.}\label{tab:Tab_T7-01_fraud_rate}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Fraud rate & Comb. recall & $\Delta$ vs 5\\% & Comb. precision & Comb. F1 & Rule F1 & Review \\
+\midrule
+2\% (20) & 0.700 $\pm$ 0.000 & -0.012 [-0.034, 0.010] & 0.572 $\pm$ 0.093 & 0.626 $\pm$ 0.055 & 0.167 $\pm$ 0.000 & 2.5\% \\
+5\% (50) & 0.712 $\pm$ 0.018 & ref. & 0.517 $\pm$ 0.044 & 0.598 $\pm$ 0.026 & 0.262 $\pm$ 0.000 & 6.9\% \\
+10\% (100) & 0.854 $\pm$ 0.009 & 0.142 [0.111, 0.173] & 0.546 $\pm$ 0.049 & 0.665 $\pm$ 0.034 & 0.288 $\pm$ 0.000 & 15.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
