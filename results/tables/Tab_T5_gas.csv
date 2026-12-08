@@ -1,83 +1,83 @@
 scenario_id,function,configuration,state,network,n,estimate,mean,min,max,diff_pct,eth_at_3gwei,eth_at_sepolia_median
-T5-01,approveAndMint,very first mint of the contract,new,anvil,10,154244,152495.0,152477,152513,-1.134,0.000457485,
-T5-01,approveAndMint,very first mint of the contract,new,anvil-amsterdam,10,154244,586595.0,586577,586613,280.303,0.001759785,
-T5-01,approveAndMint,cooperative's first mint,new,anvil,10,137144,135390.2,135377,135401,-1.279,0.0004061706,
-T5-01,approveAndMint,cooperative's first mint,new,anvil-amsterdam,10,137144,488670.2,488657,488681,256.319,0.0014660106,
-T5-01,approveAndMint,"later mint, after 1 earlier mints",overwrite,anvil,10,120044,118291.4,118277,118313,-1.46,0.0003548742,
-T5-01,approveAndMint,"later mint, after 1 earlier mints",overwrite,anvil-amsterdam,10,120044,390751.4,390737,390773,225.507,0.0011722542,
-T5-01,approveAndMint,"later mint, after 10 earlier mints",overwrite,anvil,10,120044,118295.0,118289,118313,-1.457,0.000354885,
-T5-01,approveAndMint,"later mint, after 10 earlier mints",overwrite,anvil-amsterdam,10,120044,390755.0,390749,390773,225.51,0.001172265,
-T5-01,approveAndMint,"later mint, after 100 earlier mints",overwrite,anvil,10,120044,118293.8,118265,118313,-1.458,0.0003548814,
-T5-01,approveAndMint,"later mint, after 100 earlier mints",overwrite,anvil-amsterdam,10,120044,390753.8,390725,390773,225.509,0.0011722614,
-T5-02,submitReport,first report of a field-season,new,anvil,10,77300,75745.2,75744,75756,-2.011,0.0002272356,
-T5-02,submitReport,first report of a field-season,new,anvil-amsterdam,10,77300,245585.2,245584,245596,217.704,0.0007367556,
-T5-02,submitReport,"resubmission, new amount and evidence",overwrite,anvil,10,43100,41544.0,41520,41556,-3.61,0.000124632,
-T5-02,submitReport,"resubmission, new amount and evidence",overwrite,anvil-amsterdam,10,43100,49744.0,49720,49756,15.415,0.000149232,
-T5-02,submitReport,"resubmission, same evidence",overwrite,anvil,10,40300,38746.4,38744,38756,-3.855,0.0001162392,
-T5-02,submitReport,"resubmission, same evidence",overwrite,anvil-amsterdam,10,40300,39746.4,39744,39756,-1.374,0.0001192392,
-T5-03,retire,beneficiary of 1 byte(s),overwrite,anvil,10,37645,36373.0,36373,36373,-3.379,0.000109119,
-T5-03,retire,beneficiary of 1 byte(s),overwrite,anvil-amsterdam,10,37645,44773.0,44773,44773,18.935,0.000134319,
-T5-03,retire,beneficiary of 32 byte(s),overwrite,anvil,10,38017,36742.0,36742,36742,-3.354,0.000110226,
-T5-03,retire,beneficiary of 32 byte(s),overwrite,anvil-amsterdam,10,38017,45142.0,45142,45142,18.742,0.000135426,
-T5-03,retire,beneficiary of 64 byte(s),overwrite,anvil,10,38805,37510.0,37510,37510,-3.337,0.00011253,
-T5-03,retire,beneficiary of 64 byte(s),overwrite,anvil-amsterdam,10,38805,45910.0,45910,45910,18.309,0.00013773,
-T5-04,list,first listing of the marketplace,new,anvil,10,151580,130301.0,130301,130301,-14.038,0.000390903,
-T5-04,list,first listing of the marketplace,new,anvil-amsterdam,10,151580,491265.0,491265,491265,224.096,0.001473795,
-T5-04,list,later listing,overwrite,anvil,10,117380,113201.0,113201,113201,-3.56,0.000339603,
-T5-04,list,later listing,overwrite,anvil-amsterdam,10,117380,393345.0,393345,393345,235.104,0.001180035,
-T5-04,list,"later listing, seller lists whole balance",overwrite,anvil,10,112580,108413.0,108413,108413,-3.701,0.000325239,
-T5-04,list,"later listing, seller lists whole balance",overwrite,anvil-amsterdam,10,112580,381741.0,381741,381741,239.084,0.001145223,
-T5-05,buy,"partial fill, new buyer, seller's first sale",new,anvil,10,105296,108094.0,108094,108094,2.657,0.000324282,
-T5-05,buy,"partial fill, new buyer, seller's first sale",new,anvil-amsterdam,10,105296,307734.0,307734,307734,192.256,0.000923202,
-T5-05,buy,"partial fill, repeat buyer and seller",overwrite,anvil,10,71096,73894.0,73894,73894,3.936,0.000221682,
-T5-05,buy,"partial fill, repeat buyer and seller",overwrite,anvil-amsterdam,10,71096,111894.0,111894,111894,57.384,0.000335682,
-T5-05,buy,"full fill, repeat buyer and seller",overwrite,anvil,10,66296,69104.8,69094,69106,4.237,0.0002073144,
-T5-05,buy,"full fill, repeat buyer and seller",overwrite,anvil-amsterdam,10,66296,100288.8,100278,100290,51.274,0.0003008664,
-T5-06,registerField,first field of the registry,new,anvil,10,71672,70654.6,70645,70657,-1.42,0.0002119638,
-T5-06,registerField,first field of the registry,new,anvil-amsterdam,10,71672,240594.6,240585,240597,235.688,0.0007217838,
-T5-06,registerField,10 new fields (each),new,anvil,10,71672,70655.8,70645,70657,-1.418,0.0002119674,
-T5-06,registerField,10 new fields (each),new,anvil-amsterdam,10,71672,240595.8,240585,240597,235.69,0.0007217874,
-T5-06,registerField,after 100 fields,new,anvil,10,71672,70657.0,70657,70657,-1.416,0.000211971,
-T5-06,registerField,after 100 fields,new,anvil-amsterdam,10,71672,240597.0,240597,240597,235.692,0.000721791,
-T5-07,setVerifier,add a new key,new,anvil,10,48153,47467.8,47457,47469,-1.423,0.0001424034,
-T5-07,setVerifier,add a new key,new,anvil-amsterdam,10,48153,129387.8,129377,129389,168.701,0.0003881634,
-T5-07,setVerifier,revoke a key,overwrite,anvil,10,26253,25555.8,25545,25557,-2.656,7.66674e-05,
-T5-07,setVerifier,revoke a key,overwrite,anvil-amsterdam,10,26253,25165.0,25156,25166,-4.144,7.5495e-05,
-T5-07,setVerifier,re-add a revoked key,new,anvil,10,48153,47467.8,47457,47469,-1.423,0.0001424034,
-T5-07,setVerifier,re-add a revoked key,new,anvil-amsterdam,10,48153,129387.8,129377,129389,168.701,0.0003881634,
-T5-07,transferAdmin,to a new address,overwrite,anvil,10,28732,28254.0,28254,28254,-1.664,8.4762e-05,
-T5-07,transferAdmin,to a new address,overwrite,anvil-amsterdam,10,28732,29454.0,29454,29454,2.513,8.8362e-05,
-T5-07,transferAdmin,back to the previous admin,overwrite,anvil,10,28732,28254.0,28254,28254,-1.664,8.4762e-05,
-T5-07,transferAdmin,back to the previous admin,overwrite,anvil-amsterdam,10,28732,29454.0,29454,29454,2.513,8.8362e-05,
-T5-07,transferAdmin,to the current admin (no-op),overwrite,anvil,10,25932,25454.0,25454,25454,-1.843,7.6362e-05,
-T5-07,transferAdmin,to the current admin (no-op),overwrite,anvil-amsterdam,10,25932,19454.0,19454,19454,-24.981,5.8362e-05,
-T5-07,transfer,to a new holder,new,anvil,10,51488,51251.8,51241,51253,-0.459,0.0001537554,
-T5-07,transfer,to a new holder,new,anvil-amsterdam,10,51488,140471.8,140461,140473,172.824,0.0004214154,
-T5-07,transfer,to an existing holder,overwrite,anvil,10,34388,34141.0,34141,34141,-0.718,0.000102423,
-T5-07,transfer,to an existing holder,overwrite,anvil-amsterdam,10,34388,42541.0,42541,42541,23.709,0.000127623,
-T5-07,transfer,whole balance to an existing holder,overwrite,anvil,10,29588,29353.0,29353,29353,-0.794,8.8059e-05,
-T5-07,transfer,whole balance to an existing holder,overwrite,anvil-amsterdam,10,29588,34043.0,34043,34043,15.057,0.000102129,
-T5-07,approve,new allowance,new,anvil,10,46288,45823.4,45815,45827,-1.004,0.0001374702,
-T5-07,approve,new allowance,new,anvil-amsterdam,10,46288,127743.4,127735,127747,175.975,0.0003832302,
-T5-07,approve,change an allowance,overwrite,anvil,10,29188,28723.4,28715,28727,-1.592,8.61702e-05,
-T5-07,approve,change an allowance,overwrite,anvil-amsterdam,10,29188,29823.4,29815,29827,2.177,8.94702e-05,
-T5-07,approve,set allowance to 0,overwrite,anvil,10,24388,23851.4,23843,23855,-2.2,7.15542e-05,
-T5-07,approve,set allowance to 0,overwrite,anvil-amsterdam,10,24388,23801.3,23795,23804,-2.406,7.14039e-05,
-T5-07,transferFrom,to a new holder,new,anvil,10,56856,57082.8,57072,57084,0.399,0.0001712484,
-T5-07,transferFrom,to a new holder,new,anvil-amsterdam,10,56856,153502.8,153492,153504,169.985,0.0004605084,
-T5-07,transferFrom,to an existing holder,overwrite,anvil,10,39756,39972.0,39972,39972,0.543,0.000119916,
-T5-07,transferFrom,to an existing holder,overwrite,anvil-amsterdam,10,39756,55572.0,55572,55572,39.783,0.000166716,
-T5-07,transferFrom,uses the whole allowance,overwrite,anvil,10,34956,35172.0,35172,35172,0.618,0.000105516,
-T5-07,transferFrom,uses the whole allowance,overwrite,anvil-amsterdam,10,34956,44458.0,44458,44458,27.183,0.000133374,
-T5-07,TestUSD.mint,very first mint,new,anvil,10,70488,70090.8,70080,70092,-0.564,0.0002102724,
-T5-07,TestUSD.mint,very first mint,new,anvil-amsterdam,10,70488,240130.8,240120,240132,240.669,0.0007203924,
-T5-07,TestUSD.mint,to a new holder,new,anvil,10,53388,52992.0,52992,52992,-0.742,0.000158976,
-T5-07,TestUSD.mint,to a new holder,new,anvil-amsterdam,10,53388,142212.0,142212,142212,166.374,0.000426636,
-T5-07,TestUSD.mint,to an existing holder,overwrite,anvil,10,36288,35880.0,35880,35880,-1.124,0.00010764,
-T5-07,TestUSD.mint,to an existing holder,overwrite,anvil-amsterdam,10,36288,44280.0,44280,44280,22.024,0.00013284,
-T5-07,cancel,last listing (escrow balance -> 0),overwrite,anvil,10,36885,38062.0,38062,38062,3.191,0.000114186,
-T5-07,cancel,last listing (escrow balance -> 0),overwrite,anvil-amsterdam,10,36885,50862.0,50862,50862,37.893,0.000152586,
-T5-07,cancel,untouched listing,overwrite,anvil,10,41685,42777.0,42777,42777,2.62,0.000128331,
-T5-07,cancel,untouched listing,overwrite,anvil-amsterdam,10,41685,51961.0,51961,51961,24.652,0.000155883,
-T5-07,cancel,partly sold listing,overwrite,anvil,10,41685,42777.0,42777,42777,2.62,0.000128331,
-T5-07,cancel,partly sold listing,overwrite,anvil-amsterdam,10,41685,51961.0,51961,51961,24.652,0.000155883,
+T5-01,approveAndMint,very first mint of the contract,new,anvil,10,154244,152495.0,152477,152513,-1.134,0.000457485,1.545590198e-07
+T5-01,approveAndMint,very first mint of the contract,new,anvil-amsterdam,10,154244,586595.0,586577,586613,280.303,0.001759785,5.945345633e-07
+T5-01,approveAndMint,cooperative's first mint,new,anvil,10,137144,135390.2,135377,135401,-1.279,0.0004061706,1.372227064e-07
+T5-01,approveAndMint,cooperative's first mint,new,anvil-amsterdam,10,137144,488670.2,488657,488681,256.319,0.0014660106,4.952843512e-07
+T5-01,approveAndMint,"later mint, after 1 earlier mints",overwrite,anvil,10,120044,118291.4,118277,118313,-1.46,0.0003548742,1.198924741e-07
+T5-01,approveAndMint,"later mint, after 1 earlier mints",overwrite,anvil-amsterdam,10,120044,390751.4,390737,390773,225.507,0.0011722542,3.960402202e-07
+T5-01,approveAndMint,"later mint, after 10 earlier mints",overwrite,anvil,10,120044,118295.0,118289,118313,-1.457,0.000354885,1.198961228e-07
+T5-01,approveAndMint,"later mint, after 10 earlier mints",overwrite,anvil-amsterdam,10,120044,390755.0,390749,390773,225.51,0.001172265,3.960438689e-07
+T5-01,approveAndMint,"later mint, after 100 earlier mints",overwrite,anvil,10,120044,118293.8,118265,118313,-1.458,0.0003548814,1.198949066e-07
+T5-01,approveAndMint,"later mint, after 100 earlier mints",overwrite,anvil-amsterdam,10,120044,390753.8,390725,390773,225.509,0.0011722614,3.960426527e-07
+T5-02,submitReport,first report of a field-season,new,anvil,10,77300,75745.2,75744,75756,-2.011,0.0002272356,7.67704113e-08
+T5-02,submitReport,first report of a field-season,new,anvil-amsterdam,10,77300,245585.2,245584,245596,217.704,0.0007367556,2.489091957e-07
+T5-02,submitReport,"resubmission, new amount and evidence",overwrite,anvil,10,43100,41544.0,41520,41556,-3.61,0.000124632,4.2106298e-08
+T5-02,submitReport,"resubmission, new amount and evidence",overwrite,anvil-amsterdam,10,43100,49744.0,49720,49756,15.415,0.000149232,5.0417285e-08
+T5-02,submitReport,"resubmission, same evidence",overwrite,anvil,10,40300,38746.4,38744,38756,-3.855,0.0001162392,3.92708325e-08
+T5-02,submitReport,"resubmission, same evidence",overwrite,anvil-amsterdam,10,40300,39746.4,39744,39756,-1.374,0.0001192392,4.02843675e-08
+T5-03,retire,beneficiary of 1 byte(s),overwrite,anvil,10,37645,36373.0,36373,36373,-3.379,0.000109119,3.68653086e-08
+T5-03,retire,beneficiary of 1 byte(s),overwrite,anvil-amsterdam,10,37645,44773.0,44773,44773,18.935,0.000134319,4.53790026e-08
+T5-03,retire,beneficiary of 32 byte(s),overwrite,anvil,10,38017,36742.0,36742,36742,-3.354,0.000110226,3.7239303e-08
+T5-03,retire,beneficiary of 32 byte(s),overwrite,anvil-amsterdam,10,38017,45142.0,45142,45142,18.742,0.000135426,4.5752997e-08
+T5-03,retire,beneficiary of 64 byte(s),overwrite,anvil,10,38805,37510.0,37510,37510,-3.337,0.00011253,3.80176978e-08
+T5-03,retire,beneficiary of 64 byte(s),overwrite,anvil-amsterdam,10,38805,45910.0,45910,45910,18.309,0.00013773,4.65313918e-08
+T5-04,list,first listing of the marketplace,new,anvil,10,151580,130301.0,130301,130301,-14.038,0.000390903,1.32064624e-07
+T5-04,list,first listing of the marketplace,new,anvil-amsterdam,10,151580,491265.0,491265,491265,224.096,0.001473795,4.979142718e-07
+T5-04,list,later listing,overwrite,anvil,10,117380,113201.0,113201,113201,-3.56,0.000339603,1.147331755e-07
+T5-04,list,later listing,overwrite,anvil-amsterdam,10,117380,393345.0,393345,393345,235.104,0.001180035,3.986689246e-07
+T5-04,list,"later listing, seller lists whole balance",overwrite,anvil,10,112580,108413.0,108413,108413,-3.701,0.000325239,1.0988037e-07
+T5-04,list,"later listing, seller lists whole balance",overwrite,anvil-amsterdam,10,112580,381741.0,381741,381741,239.084,0.001145223,3.869078644e-07
+T5-05,buy,"partial fill, new buyer, seller's first sale",new,anvil,10,105296,108094.0,108094,108094,2.657,0.000324282,1.095570523e-07
+T5-05,buy,"partial fill, new buyer, seller's first sale",new,anvil-amsterdam,10,105296,307734.0,307734,307734,192.256,0.000923202,3.118991797e-07
+T5-05,buy,"partial fill, repeat buyer and seller",overwrite,anvil,10,71096,73894.0,73894,73894,3.936,0.000221682,7.48941553e-08
+T5-05,buy,"partial fill, repeat buyer and seller",overwrite,anvil-amsterdam,10,71096,111894.0,111894,111894,57.384,0.000335682,1.134084853e-07
+T5-05,buy,"full fill, repeat buyer and seller",overwrite,anvil,10,66296,69104.8,69094,69106,4.237,0.0002073144,7.00401335e-08
+T5-05,buy,"full fill, repeat buyer and seller",overwrite,anvil-amsterdam,10,66296,100288.8,100278,100290,51.274,0.0003008664,1.016462089e-07
+T5-06,registerField,first field of the registry,new,anvil,10,71672,70654.6,70645,70657,-1.42,0.0002119638,7.161091e-08
+T5-06,registerField,first field of the registry,new,anvil-amsterdam,10,71672,240594.6,240585,240597,235.688,0.0007217838,2.438510479e-07
+T5-06,registerField,10 new fields (each),new,anvil,10,71672,70655.8,70645,70657,-1.418,0.0002119674,7.16121263e-08
+T5-06,registerField,10 new fields (each),new,anvil-amsterdam,10,71672,240595.8,240585,240597,235.69,0.0007217874,2.438522642e-07
+T5-06,registerField,after 100 fields,new,anvil,10,71672,70657.0,70657,70657,-1.416,0.000211971,7.16133425e-08
+T5-06,registerField,after 100 fields,new,anvil-amsterdam,10,71672,240597.0,240597,240597,235.692,0.000721791,2.438534804e-07
+T5-07,setVerifier,add a new key,new,anvil,10,48153,47467.8,47457,47469,-1.423,0.0001424034,4.81102767e-08
+T5-07,setVerifier,add a new key,new,anvil-amsterdam,10,48153,129387.8,129377,129389,168.701,0.0003881634,1.311390639e-07
+T5-07,setVerifier,revoke a key,overwrite,anvil,10,26253,25555.8,25545,25557,-2.656,7.66674e-05,2.59016978e-08
+T5-07,setVerifier,revoke a key,overwrite,anvil-amsterdam,10,26253,25165.0,25156,25166,-4.144,7.5495e-05,2.55056083e-08
+T5-07,setVerifier,re-add a revoked key,new,anvil,10,48153,47467.8,47457,47469,-1.423,0.0001424034,4.81102767e-08
+T5-07,setVerifier,re-add a revoked key,new,anvil-amsterdam,10,48153,129387.8,129377,129389,168.701,0.0003881634,1.311390639e-07
+T5-07,transferAdmin,to a new address,overwrite,anvil,10,28732,28254.0,28254,28254,-1.664,8.4762e-05,2.86364179e-08
+T5-07,transferAdmin,to a new address,overwrite,anvil-amsterdam,10,28732,29454.0,29454,29454,2.513,8.8362e-05,2.98526599e-08
+T5-07,transferAdmin,back to the previous admin,overwrite,anvil,10,28732,28254.0,28254,28254,-1.664,8.4762e-05,2.86364179e-08
+T5-07,transferAdmin,back to the previous admin,overwrite,anvil-amsterdam,10,28732,29454.0,29454,29454,2.513,8.8362e-05,2.98526599e-08
+T5-07,transferAdmin,to the current admin (no-op),overwrite,anvil,10,25932,25454.0,25454,25454,-1.843,7.6362e-05,2.57985199e-08
+T5-07,transferAdmin,to the current admin (no-op),overwrite,anvil-amsterdam,10,25932,19454.0,19454,19454,-24.981,5.8362e-05,1.97173099e-08
+T5-07,transfer,to a new holder,new,anvil,10,51488,51251.8,51241,51253,-0.459,0.0001537554,5.19454931e-08
+T5-07,transfer,to a new holder,new,anvil-amsterdam,10,51488,140471.8,140461,140473,172.824,0.0004214154,1.423730858e-07
+T5-07,transfer,to an existing holder,overwrite,anvil,10,34388,34141.0,34141,34141,-0.718,0.000102423,3.46030984e-08
+T5-07,transfer,to an existing holder,overwrite,anvil-amsterdam,10,34388,42541.0,42541,42541,23.709,0.000127623,4.31167924e-08
+T5-07,transfer,whole balance to an existing holder,overwrite,anvil,10,29588,29353.0,29353,29353,-0.794,8.8059e-05,2.97502929e-08
+T5-07,transfer,whole balance to an existing holder,overwrite,anvil-amsterdam,10,29588,34043.0,34043,34043,15.057,0.000102129,3.4503772e-08
+T5-07,approve,new allowance,new,anvil,10,46288,45823.4,45815,45827,-1.004,0.0001374702,4.64436197e-08
+T5-07,approve,new allowance,new,anvil-amsterdam,10,46288,127743.4,127735,127747,175.975,0.0003832302,1.294724069e-07
+T5-07,approve,change an allowance,overwrite,anvil,10,29188,28723.4,28715,28727,-1.592,8.61702e-05,2.91121712e-08
+T5-07,approve,change an allowance,overwrite,anvil-amsterdam,10,29188,29823.4,29815,29827,2.177,8.94702e-05,3.02270597e-08
+T5-07,approve,set allowance to 0,overwrite,anvil,10,24388,23851.4,23843,23855,-2.2,7.15542e-05,2.41742287e-08
+T5-07,approve,set allowance to 0,overwrite,anvil-amsterdam,10,24388,23801.3,23795,23804,-2.406,7.14039e-05,2.41234506e-08
+T5-07,transferFrom,to a new holder,new,anvil,10,56856,57082.8,57072,57084,0.399,0.0001712484,5.78554157e-08
+T5-07,transferFrom,to a new holder,new,anvil-amsterdam,10,56856,153502.8,153492,153504,169.985,0.0004605084,1.555804604e-07
+T5-07,transferFrom,to an existing holder,overwrite,anvil,10,39756,39972.0,39972,39972,0.543,0.000119916,4.0513021e-08
+T5-07,transferFrom,to an existing holder,overwrite,anvil-amsterdam,10,39756,55572.0,55572,55572,39.783,0.000166716,5.6324167e-08
+T5-07,transferFrom,uses the whole allowance,overwrite,anvil,10,34956,35172.0,35172,35172,0.618,0.000105516,3.5648053e-08
+T5-07,transferFrom,uses the whole allowance,overwrite,anvil-amsterdam,10,34956,44458.0,44458,44458,27.183,0.000133374,4.5059739e-08
+T5-07,TestUSD.mint,very first mint,new,anvil,10,70488,70090.8,70080,70092,-0.564,0.0002102724,7.1039479e-08
+T5-07,TestUSD.mint,very first mint,new,anvil-amsterdam,10,70488,240130.8,240120,240132,240.669,0.0007203924,2.433809704e-07
+T5-07,TestUSD.mint,to a new holder,new,anvil,10,53388,52992.0,52992,52992,-0.742,0.000158976,5.37092467e-08
+T5-07,TestUSD.mint,to a new holder,new,anvil-amsterdam,10,53388,142212.0,142212,142212,166.374,0.000426636,1.441368394e-07
+T5-07,TestUSD.mint,to an existing holder,overwrite,anvil,10,36288,35880.0,35880,35880,-1.124,0.00010764,3.63656358e-08
+T5-07,TestUSD.mint,to an existing holder,overwrite,anvil-amsterdam,10,36288,44280.0,44280,44280,22.024,0.00013284,4.48793298e-08
+T5-07,cancel,last listing (escrow balance -> 0),overwrite,anvil,10,36885,38062.0,38062,38062,3.191,0.000114186,3.85771692e-08
+T5-07,cancel,last listing (escrow balance -> 0),overwrite,anvil-amsterdam,10,36885,50862.0,50862,50862,37.893,0.000152586,5.15504172e-08
+T5-07,cancel,untouched listing,overwrite,anvil,10,41685,42777.0,42777,42777,2.62,0.000128331,4.33559867e-08
+T5-07,cancel,untouched listing,overwrite,anvil-amsterdam,10,41685,51961.0,51961,51961,24.652,0.000155883,5.26642921e-08
+T5-07,cancel,partly sold listing,overwrite,anvil,10,41685,42777.0,42777,42777,2.62,0.000128331,4.33559867e-08
+T5-07,cancel,partly sold listing,overwrite,anvil-amsterdam,10,41685,51961.0,51961,51961,24.652,0.000155883,5.26642921e-08
