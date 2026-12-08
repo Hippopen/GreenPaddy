@@ -7,7 +7,7 @@ Status on Sat 05/12/2026.
 | W5-02 Results Kit into repo | Done 05/12: kit from PR #12 unpacked; `make results` ran on the example data, then every `EXAMPLE_*` file was deleted | `Makefile`, `results/`, `scripts/aggregate.py`, `make_figures.py`, `paper_style.py`, `make_example_data.py`, `requirements-results.txt` |
 | W5-08 Seven configs | Done, needs Lộc's review before Mon 07/12 12:00 | `configs/T1-01.yaml` … `T7-03.yaml` |
 | W5-09 Run script | Done; dry run of T1-01 checked and deleted (pilot) | `scripts/run_ml.py` |
-| W5-18 Dataset section | Draft ready to paste into Overleaf §4 | `docs/week5/dataset_section.tex`, `dataset_refs.bib` |
+| W5-18 Dataset section | Draft ready to paste into Overleaf §4 | `docs/week5/nhi/dataset_section.tex` (refs in `docs/week5/nhi/nhi_refs.bib`) |
 | W5-20 … W5-31 | Wait for tag `m2-freeze` (Mon 07/12, 12:00) | — |
 
 ## How to run (after `m2-freeze`)

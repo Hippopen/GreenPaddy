@@ -1,7 +1,10 @@
-% Nhi (W5-31): the two credit-price sources of the RQ1 income table (Tab_T7-02_income).
-% Same sources as the Week 3 price scenarios (docs/week3/rq1_income_table.csv). The other keys used in
-% docs/week5/nhi/*.tex (nguyen2026, ipcc2019, hersbach2020, openmeteo, vo2024, liu2008) are already in
-% docs/week5/phu/references.bib, so they are not repeated here (duplicate keys break BibTeX).
+% Nhi (W5-18, W5-31): references of docs/week5/nhi/*.tex that need their own entry.
+% worldbank2020, ecosystem2024: the two credit-price sources of the RQ1 income table (Tab_T7-02_income),
+%   same as the Week 3 price scenarios (docs/week3/rq1_income_table.csv).
+% openmeteo, vo2024: dataset section (rainfall API; AWD/variety field study), moved here from the deleted
+%   docs/week5/dataset_refs.bib.
+% nguyen2026, ipcc2019 and hersbach2020 are in docs/week5/phu/references.bib. Copy entries into one .bib
+% for the paper; do not load this file next to one that already holds the same keys (BibTeX duplicate error).
 @misc{worldbank2020,
   author       = {{World Bank}},
   title        = {Vietnam signs agreement with {World Bank} to reduce carbon emissions and receive results-based payments},
@@ -15,4 +18,20 @@
   institution = {Forest Trends' Ecosystem Marketplace},
   year        = {2024},
   note        = {Average 2023 voluntary-market price US\$6.53/t CO$_2$e}
+}
+@misc{openmeteo,
+  author = {{Open-Meteo}},
+  title  = {Historical weather {API}},
+  url    = {https://open-meteo.com/en/docs/historical-weather-api},
+  note   = {Accessed November 2026}
+}
+@article{vo2024,
+  author  = {Vo, T. B. T. and Johnson, K. and Wassmann, R. and Sander, B. O. and Asch, F.},
+  title   = {Varietal effects on greenhouse gas emissions from rice production systems under different water management in the {Vietnamese} {Mekong} {Delta}},
+  journal = {Journal of Agronomy and Crop Science},
+  volume  = {210},
+  number  = {1},
+  pages   = {e12669},
+  year    = {2024},
+  doi     = {10.1111/jac.12669}
 }

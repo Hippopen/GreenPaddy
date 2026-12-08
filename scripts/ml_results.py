@@ -21,7 +21,7 @@ Statistics, as registered in Week 4: mean +- SD over n runs with a t-based 95% C
 differences on the same seed with a t-based 95% CI (df = n - 1) and the paired t-test; per-fraud-type
 counts pooled over datasets with a Wilson 95% interval. Pooling over model seeds counts every test
 case once per seed, so the Wilson interval uses the number of distinct cases (pooled recall x
-distinct cases), not the inflated seed x case count (DEVIATIONS D14).
+distinct cases), not the inflated seed x case count (DEVIATIONS D25).
 """
 import argparse
 import math
@@ -129,12 +129,13 @@ def write(csv_df, stem, caption, tex_df=None, colspec=None, note=None, size=r"\f
     csv_df.to_csv(TABLES / f"{stem}.csv", index=False)
     t = tex_df if tex_df is not None else csv_df
     cols = list(t.columns)
+    keep = lambda c: isinstance(c, str) and ("$" in c or "\\" in c)  # already LaTeX: leave as written
     spec = colspec or ("l" + "r" * (len(cols) - 1))
     lines = [r"\begin{table}[t]", r"\centering", f"\\caption{{{caption}}}\\label{{tab:{stem}}}", size,
              r"\setlength{\tabcolsep}{3.5pt}", f"\\begin{{tabular}}{{{spec}}}", r"\toprule",
-             " & ".join(tex_escape(c) for c in cols) + r" \\", r"\midrule"]
+             " & ".join(c if keep(c) else tex_escape(c) for c in cols) + r" \\", r"\midrule"]
     for _, row in t.iterrows():
-        cells = [c if isinstance(c, str) and ("$" in c or "\\" in c) else tex_escape(c) for c in row.tolist()]
+        cells = [c if keep(c) else tex_escape(c) for c in row.tolist()]
         lines.append(" & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     if note:
@@ -461,7 +462,20 @@ def error_cases():
     data = pd.read_csv(DATA)
     t = data.merge(risk, on="report_id")
     t = t[t["split"] == "test"]
-    honest_logs = t.loc[t.is_fraud == 0, "logs_per_day"].median()
+    thr = float(risk["risk_threshold"].iloc[0])
+    ph = t[t.fraud_type == "phantom_awd"]
+    ph_miss = ph[ph.flag == 0].sort_values("logs_per_day", ascending=False)
+    ph_hit = ph[ph.flag == 1]
+    m0 = ph_miss.iloc[0]                                   # the case shown in the table
+    near = ph_hit[ph_hit.logs_per_day >= m0.logs_per_day]  # caught despite logs at least as dense
+    other_miss = ph_miss.iloc[1:]
+    why_phantom = (
+        f"Claim at the AWD formula (ratio {m0.claim_vs_formula:.2f}), so rule and registry are silent and only the IF "
+        f"can see it; phantom IF scores sit close to the threshold ({ph.risk_score.min():.3f}-{ph.risk_score.max():.3f} "
+        f"vs {thr:.3f}) and log density alone does not separate caught from missed cases"
+        + (f" ({near.iloc[0].report_id} at {near.iloc[0].logs_per_day:.3f} logs/day was caught" if len(near) else "")
+        + (f"; {other_miss.iloc[0].report_id} at {other_miss.iloc[0].logs_per_day:.3f} was also missed)"
+           if len(other_miss) else (")" if len(near) else "")))
     picks = []
 
     def take(mask, order, why, n=1, asc=True):
@@ -480,7 +494,7 @@ def error_cases():
          "Wet season lowers the honest base (rain factor < 1), so even a 1.6-3x inflation ends below the 1.5 ratio; features otherwise normal",
          asc=False)
     take(miss & (t.fraud_type == "phantom_awd"), "logs_per_day",
-         f"Claim at the AWD formula (ratio ~1); logs kept closer to honest (median {honest_logs:.3f}/day) than other phantom cases, so the IF score stays just under its threshold", asc=False)
+         why_phantom, asc=False)
     take(fa & (t.flag_registry == 1) & (t.flag_rule == 0) & (t.flag_ai == 0), "risk_score",
          "Honest original whose evidence hash was reused by a duplicate_evidence report: the registry flags both by design", asc=False)
     take(fa & (t.flag_ai == 1) & (t.flag_registry == 0), "risk_score",
@@ -494,7 +508,7 @@ def error_cases():
     write(out, "Tab_T1-01_error_cases",
           "Error analysis: typical misses and false alarms of the combined detector on the test set (T1-01 "
           "configuration, model seed 1, IF threshold "
-          f"{f(float(risk['risk_threshold'].iloc[0]), 3)}). Flags: rule/IF/registry.",
+          f"{f(thr, 3)}). Flags: rule/IF/registry.",
           pd.DataFrame(tex, columns=["Report", "Type", "Outcome", "Claim/formula", "Logs/day", "Rain (mm)",
                                      "Risk", "Flags"]),
           size=r"\scriptsize")
