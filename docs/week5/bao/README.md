@@ -5,7 +5,7 @@ Paste into Overleaf, Section 5 (Results), in this order:
 | File | Subsection | Label | Words |
 |---|---|---|---|
 | `results_gas_latency.tex` (first part) | Gas Cost (T5) | `sec:res-gas` | ~540 |
-| `results_gas_latency.tex` (second part) | Latency on Sepolia (T5-L) | `sec:res-latency` | ~200, placeholders |
+| `results_gas_latency.tex` (second part) | Latency on Sepolia (T5-L) | `sec:res-latency` | ~380, W2 in, W1 placeholders |
 | `results_tests.tex` | Functional and Security Tests (T3, T4) | `sec:res-sec` | ~615 |
 
 Dat's `docs/week5/dat/results_chain.tex` (`sec:res-chain`, `sec:res-limits`) should come before these:
@@ -15,7 +15,7 @@ the gas text refers to `sec:res-chain` for Glamsterdam, and the T3/T4 text to `s
 
 - `tables/Tab_T5_gas_main.tex` (R25). It already has its own `table` environment: `\input` it as it is, without wrapping it.
 - `figures/Fig_T5_gas.pdf` (R23), full width.
-- After W1: `tables/Tab_T5-L_latency.tex`. Uncomment its `\input` line in `results_gas_latency.tex`.
+- `tables/Tab_T5-L_latency.tex` (R27) and `figures/Fig_T5-L_latency_ecdf.pdf` (R28). Copy them again after W1, when Dat regenerates them.
 
 ## Every number and its source
 
@@ -32,6 +32,8 @@ the gas text refers to `sec:res-chain` for Glamsterdam, and the T3/T4 text to `s
 | Amsterdam (D23) | 19/41 within ±50 %; 2.7–3.9× for calls that write an empty slot, at most 1.5× for the rest; H3c +0.001 % | same, network `anvil-amsterdam` |
 | Sepolia vs amsterdam | 586,613 vs 586,595 (first mint), 245,596 vs 245,585 (first report), < 0.004 % | `Tab_T5_gas_main`, `results/logs/sepolia_flow_receipts.csv` (R24) |
 | Flow cost | 7 transactions, 1,876,239 gas, 1.8×10⁻⁶ SepoliaETH; median price 0.001014 gwei | `sepolia_flow_receipts.csv` |
+| T5-L W2 | 40/40 success and within 3 min; 08/12 20:01–20:20 ICT; medians 12.65 / 11.32 / 12.50 / 11.33 s (submitReport / approveAndMint / buy / retire); max 23.77 s | `results/raw/T5-L_latency.csv` (R26), `Tab_T5-L_latency` (R27) |
+| T5-L W2 groups | 34 values ≤ 13 s, 5 values ≥ 22 s, 1 value at 14.96 s; 0.0123 SepoliaETH for 40 transactions at ~1.5 gwei | same |
 
 The first listing is cheaper than estimated because `Marketplace.__init__` sets `nextListingId = 1`. The first
 `list` therefore updates the counter (2,900 gas) instead of creating it (20,000 gas): 20,000 − 2,900 = 17,100.
@@ -43,13 +45,13 @@ The first listing is cheaper than estimated because `Marketplace.__init__` sets 
 | H3a | each configuration within ±50 % of `gas_budget.py` | 41/41, −14.0 % to +4.2 % (n = 10 each, Anvil default hardfork) | Supported |
 | H3b | 100 % exact message and no state change | 100 %: 29 T3 rejected calls, 9 core T4 cards, 6×200 property cases | Supported |
 | H3c | < 1 % between 1 and 100 earlier mints | +0.002 % (118,291.4 vs 118,293.8) | Supported |
-| H3d | median 12–24 s per function and window | pending: W2 08/12 evening, W1 09/12 morning | pending |
+| H3d | median 12–24 s per function and window | W2: 11.32–12.65 s; approveAndMint and retire below 12 s; 40/40 within 3 min (n = 10 each). W1 pending | Not supported (provisional, W1 pending) |
 
 ## Still open
 
-1. **Latency (H3d):** fill in the `\ph{...}` placeholders once W2 (08/12, 20:00–22:00) and W1 (09/12, 08:00–10:00) are in.
-   `aggregate.py latency` counts every row in `n`, including reverted and timed-out ones. Check the `status`
-   column before using the table.
+1. **Latency (H3d):** W2 is written. Two `\ph{...}` placeholders wait for W1 (09/12, 08:00–10:00): the figure caption and one
+   sentence with the W1 numbers and the final verdict. The template's verdict words are Supported / Rejected / Inconclusive;
+   the text says "not supported", as agreed. Change it to "Rejected" if the team uses the template's words.
 2. **Appendix:** the template says "no appendix in the PDF". The caption of `Tab_T5_gas_main` refers to
    `tab:T5_gas`, the full table, which is a `longtable` and needs `\usepackage{longtable}`. Either include
    it in an appendix after checking the rule with the lecturer, or change that caption reference to the

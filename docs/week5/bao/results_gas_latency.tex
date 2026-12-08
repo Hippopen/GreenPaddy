@@ -4,8 +4,8 @@
 % tables/Tab_T5_gas_main.tex (R25), figures/Fig_T5_gas.pdf (R23), Sepolia receipts
 % results/logs/sepolia_flow_receipts.csv (R24). The generated tables already contain their table
 % environment: \input them directly, do not wrap them.
-% Latency: results/raw/T5-L_latency.csv (W2 08/12 20:00-22:00, W1 09/12 08:00-10:00; D12). Every \ph{...}
-% in the latency subsection is a placeholder until both windows are in.
+% Latency: results/raw/T5-L_latency.csv (R26; W2 08/12 20:01-20:20 done, 40 tx; W1 09/12 08:00-10:00 pending; D12),
+% tables/Tab_T5-L_latency.tex (R27), figures/Fig_T5-L_latency_ecdf.pdf (R28). Every \ph{...} waits for W1.
 \subsection{Gas Cost (T5)}\label{sec:res-gas}
 
 Each of the 41 configurations of T5-01 to T5-07 was called 10 times with different data on a fresh Anvil~1.10.1 with its default hardfork (Bpo1) and the frozen contracts. Table~\ref{tab:T5_gas_main} gives the main configurations, and Fig.~\ref{fig:t5-gas} compares every configuration with its Week~4 estimate, which was calculated from the EVM gas schedule. Calls of the same configuration differed by at most 48 gas.
@@ -24,8 +24,14 @@ Each of the 41 configurations of T5-01 to T5-07 was called 10 times with differe
 
 \subsection{Latency on Sepolia (T5-L)}\label{sec:res-latency}
 
-Latency is the time from sending a signed transaction to the first time its receipt is returned, polled every second, so each value is up to about 1~s late. We sent 10 transactions per function in each of two time windows on weekdays, W2 (Tuesday 20:00--22:00) and W1 (Wednesday 08:00--10:00, Vietnam time), one at a time with a priority fee of 1.5~gwei; the registered plan had 15 per function and window, one window on a Saturday evening. \ph{$k$ of 80} transactions were included within 3~minutes and \ph{none failed}. Table~\ref{tab:Tab_T5-L_latency} gives the median, p95 and maximum per function and window.
+Latency is the time from sending a signed transaction until its receipt is first returned. Receipts were polled every second, so each value can be up to about 1~s late. We sent 10 transactions per function, one at a time with a priority fee of 1.5~gwei, in each of two weekday windows: W2 on Tuesday 8~December, 20:01--20:20, and W1 on Wednesday 9~December, 08:00--10:00 (Vietnam time). The registered plan had 15 transactions per function and window and a window on a Saturday evening (DEVIATIONS D12). The results are in Table~\ref{tab:Tab_T5-L_latency} and Fig.~\ref{fig:t5l}.
 
-% \input{tables/Tab_T5-L_latency}   % generate after W1: python scripts/aggregate.py latency results/raw/T5-L_latency.csv
+\input{tables/Tab_T5-L_latency}
 
-\ph{Median latency ranged from $x$~s (function, window) to $y$~s (function, window). With slots of 12~s, a transaction lands in the next or second block, which gives 12--24~s; the measured medians are \ph{inside / outside} this range in \ph{both windows}. H3d is \ph{supported / rejected}.} With 10 transactions per function and window, the p95 is decided by the two slowest values and is reported only descriptively. \ph{One sentence comparing W1 and W2 (base fee, tips paid, slowest transaction and its cause).}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/Fig_T5-L_latency_ecdf.pdf}
+\caption{T5-L: cumulative distribution of confirmation latency on Sepolia per function ($n=10$ transactions per function and window, 1 confirmation). \ph{W2 only; W1 to be added.}}\label{fig:t5l}
+\end{figure}
+
+In W2 all 40 transactions succeeded and were included within 3~minutes; the slowest took 23.8~s. Median latency was 12.65~s for \texttt{submitReport}, 11.32~s for \texttt{approveAndMint}, 12.50~s for \texttt{buy} and 11.33~s for \texttt{retire}. All but one of the values fall into two groups: 9--13~s (34 transactions, included in the next block) and 22--24~s (5 transactions, included one block later). H3d required a median of 12--24~s for every function and window. The medians of \texttt{approveAndMint} and \texttt{retire} are slightly below the lower bound, so H3d is not supported under its registered criterion; this verdict is provisional until W1 is in. The lower bound was too strict: it assumed that a transaction always waits a full 12~s slot, but a transaction sent part-way through a slot can enter the next block less than 12~s later. The measured range matches the card's own mechanism, inclusion in the first or second block after sending, and in practice no user waited more than 24~s, well inside the 3-minute limit. \ph{W1: medians, maximum and share included within 3~min; comparison with W2 (base fee, slowest transaction and its cause); final H3d verdict over both windows.} With 10 transactions per function and window, the p95 depends on the two slowest values, so it is reported only descriptively. The priority fee made up almost all of the gas price, and the 40 transactions of W2 cost 0.0123~SepoliaETH in total.
