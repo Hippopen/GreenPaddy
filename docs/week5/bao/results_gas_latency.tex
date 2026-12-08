@@ -1,0 +1,31 @@
+% Section 5 (Results): gas T5-01..T5-07 (H3a, H3c) and Sepolia latency T5-L (H3d). Written by Bao for Lab 5.
+% Gas: results/raw/T5_gas.csv (R21; 41 configurations x 10 calls per network, Anvil 1.10.1, contracts
+% 499c8e6; network anvil = registered run on the default hardfork Bpo1, anvil-amsterdam = addition, D23),
+% tables/Tab_T5_gas_main.tex (R25), figures/Fig_T5_gas.pdf (R23), Sepolia receipts
+% results/logs/sepolia_flow_receipts.csv (R24). The generated tables already contain their table
+% environment: \input them directly, do not wrap them.
+% Latency: results/raw/T5-L_latency.csv (W2 08/12 20:00-22:00, W1 09/12 08:00-10:00; D12). Every \ph{...}
+% in the latency subsection is a placeholder until both windows are in.
+\subsection{Gas Cost (T5)}\label{sec:res-gas}
+
+Each of the 41 configurations of T5-01 to T5-07 was called 10 times with different data on a fresh Anvil~1.10.1 with its default hardfork (Bpo1) and the frozen contracts. Table~\ref{tab:T5_gas_main} gives the main configurations, and Fig.~\ref{fig:t5-gas} compares every configuration with its Week~4 estimate, which was calculated from the EVM gas schedule. Calls of the same configuration differed by at most 48 gas.
+
+\input{tables/Tab_T5_gas_main}
+
+\paragraph{Estimate versus measurement (H3a, H3c).} All 41 configurations were within the registered $\pm$50\% of the estimate, from $-$14.0\% (the first listing of the marketplace) to +4.2\% (a full fill by a repeat buyer); H3a is supported. Minting does not become more expensive as minting goes on: \texttt{approveAndMint} cost 118,291.4 gas after 1 earlier mint, 118,295.0 after 10 and 118,293.8 after 100 (+0.002\%), and registering the 100th field cost the same as the first (+0.003\%). H3c is supported, as expected from storage that uses only mappings and no loops. The other checks on the cards also held: a resubmitted report is 34,201 gas cheaper than a first report (two storage slots updated instead of created), a 64-byte beneficiary adds 1,137 gas to \texttt{retire} compared with a 1-byte one, and a full fill is 4,789 gas cheaper than a partial fill because clearing the listing earns a refund. One prediction was wrong. The card expected the first listing to cost about 34,200 gas more than later ones, because both the escrow balance and the listing counter would be created; it costs 17,100 more. The constructor already sets the counter to 1, since listing IDs start at 1, so the first listing only updates it. This does not meet the rejection condition (later listings growing with their number): all ten later listings cost 113,201 gas.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/Fig_T5_gas.pdf}
+\caption{T5: mean gas of each configuration against its Week~4 estimate ($n=10$ calls per marker). Circles: registered run on Anvil's default hardfork, all inside the $\pm$50\% band of H3a. Squares: the same calls with \texttt{--hardfork amsterdam}, the gas schedule Sepolia uses (addition).}\label{fig:t5-gas}
+\end{figure}
+
+\paragraph{Gas on Sepolia's current schedule (addition).} The Sepolia receipts of the deployment flow were 3--4 times the gas measured above, because Sepolia has used the Glamsterdam gas schedule since October~2026 (Sect.~\ref{sec:res-chain}). We therefore repeated all 41 configurations on Anvil started with \texttt{--hardfork amsterdam}. The two Sepolia receipts with exactly the same configuration agree with this run to within 0.004\% (586,613 against 586,595 gas for the first mint of the contract, 245,596 against 245,585 for the first report of a field-season), well inside the 2\% the card requires, so this run represents Sepolia. Under this schedule only 19 of the 41 configurations are within $\pm$50\% of the estimate: calls that write to an empty storage slot cost 2.7--3.9 times as much as on the default hardfork, while the others cost at most 1.5 times as much. The verdicts above do not change, because H3a and H3c were registered for the default hardfork, and H3c holds here as well (+0.001\%). The Week~4 estimates follow the earlier gas schedule and underestimate the gas on current Sepolia by up to a factor of 3.9. In money terms this hardly matters on the testnet: at the median effective gas price of the flow, about 0.001~gwei, its seven transactions (1,876,239 gas) cost $1.8\times10^{-6}$~SepoliaETH in total.
+
+\subsection{Latency on Sepolia (T5-L)}\label{sec:res-latency}
+
+Latency is the time from sending a signed transaction to the first time its receipt is returned, polled every second, so each value is up to about 1~s late. We sent 10 transactions per function in each of two time windows on weekdays, W2 (Tuesday 20:00--22:00) and W1 (Wednesday 08:00--10:00, Vietnam time), one at a time with a priority fee of 1.5~gwei; the registered plan had 15 per function and window, one window on a Saturday evening. \ph{$k$ of 80} transactions were included within 3~minutes and \ph{none failed}. Table~\ref{tab:Tab_T5-L_latency} gives the median, p95 and maximum per function and window.
+
+% \input{tables/Tab_T5-L_latency}   % generate after W1: python scripts/aggregate.py latency results/raw/T5-L_latency.csv
+
+\ph{Median latency ranged from $x$~s (function, window) to $y$~s (function, window). With slots of 12~s, a transaction lands in the next or second block, which gives 12--24~s; the measured medians are \ph{inside / outside} this range in \ph{both windows}. H3d is \ph{supported / rejected}.} With 10 transactions per function and window, the p95 is decided by the two slowest values and is reported only descriptively. \ph{One sentence comparing W1 and W2 (base fee, tips paid, slowest transaction and its cause).}
