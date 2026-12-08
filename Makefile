@@ -6,6 +6,7 @@
 # Chain T1-03/04/05 (W5-21): raw files from scripts/run_t1_baselines.py (fresh Anvil).
 # Gas T5-01..T5-07 (W5-27): raw file from scripts/run_t5_gas.py (fresh Anvil per scenario; default
 # hardfork = registered, --hardfork amsterdam = addition, DEVIATIONS D23).
+# Sepolia receipts of the W5-23 flow: python scripts/fetch_sepolia_receipts.py (read-only; not run by make).
 # On Windows without GNU make: mingw32-make results
 PY ?= python
 
@@ -15,7 +16,8 @@ tables:
 	$(PY) scripts/aggregate.py attacks  results/raw/T1-03_attacks.csv
 	$(PY) scripts/aggregate.py reuse    results/raw/T1-04_sequences.csv
 	$(PY) scripts/aggregate.py gas_size results/raw/T1-05_gas.csv
-	$(PY) scripts/aggregate.py t5_gas   results/raw/T5_gas.csv --gas-price-gwei 3
+	$(PY) scripts/aggregate.py t5_gas   results/raw/T5_gas.csv --gas-price-gwei 3 --sepolia-log results/logs/sepolia_flow_receipts.csv
+	$(PY) scripts/aggregate.py t5_gas_main results/raw/T5_gas.csv --receipts results/logs/sepolia_flow_receipts.csv
 #	$(PY) scripts/aggregate.py runs    results/raw/EXAMPLE_T1-01_runs.csv --baseline baseline
 #	$(PY) scripts/aggregate.py gas     results/raw/EXAMPLE_T5-01_gas.csv --gas-price-gwei 20
 #	$(PY) scripts/aggregate.py latency results/raw/EXAMPLE_T5-02_latency.csv

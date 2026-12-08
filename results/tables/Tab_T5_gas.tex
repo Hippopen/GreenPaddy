@@ -1,10 +1,10 @@
 \begin{longtable}{llllrlllllll}
-\caption{T5: gas per call (n calls per row) against the Week 4 estimate, by function, configuration, state and network; Diff = mean vs estimate. ETH cost at 3 gwei; Sepolia median price not available (sepolia\_flow.csv has no effective gas price).} \label{tab:T5_gas} \\
+\caption{T5: gas per call (n calls per row) against the Week 4 estimate, by function, configuration, state and network; Diff = mean vs estimate. ETH cost at 3 gwei; median effective gas price of sepolia\_flow\_receipts.csv: 0.001014 gwei.} \label{tab:T5_gas} \\
 \toprule
 Function & Configuration & State & Network & n & Estimate & Mean & Min & Max & Diff (pct) & ETH at 3 gwei & ETH at Sepolia median \\
 \midrule
 \endfirsthead
-\caption[]{T5: gas per call (n calls per row) against the Week 4 estimate, by function, configuration, state and network; Diff = mean vs estimate. ETH cost at 3 gwei; Sepolia median price not available (sepolia\_flow.csv has no effective gas price).} \\
+\caption[]{T5: gas per call (n calls per row) against the Week 4 estimate, by function, configuration, state and network; Diff = mean vs estimate. ETH cost at 3 gwei; median effective gas price of sepolia\_flow\_receipts.csv: 0.001014 gwei.} \\
 \toprule
 Function & Configuration & State & Network & n & Estimate & Mean & Min & Max & Diff (pct) & ETH at 3 gwei & ETH at Sepolia median \\
 \midrule
@@ -15,86 +15,86 @@ Function & Configuration & State & Network & n & Estimate & Mean & Min & Max & D
 \endfoot
 \bottomrule
 \endlastfoot
-approveAndMint & very first mint of the contract & new & anvil & 10 & 154,244 & 152,495.0 & 152,477 & 152,513 & -1.1 & 0.000457 & -- \\
-approveAndMint & very first mint of the contract & new & anvil-amsterdam & 10 & 154,244 & 586,595.0 & 586,577 & 586,613 & +280.3 & 0.001760 & -- \\
-approveAndMint & cooperative's first mint & new & anvil & 10 & 137,144 & 135,390.2 & 135,377 & 135,401 & -1.3 & 0.000406 & -- \\
-approveAndMint & cooperative's first mint & new & anvil-amsterdam & 10 & 137,144 & 488,670.2 & 488,657 & 488,681 & +256.3 & 0.001466 & -- \\
-approveAndMint & later mint, after 1 earlier mints & overwrite & anvil & 10 & 120,044 & 118,291.4 & 118,277 & 118,313 & -1.5 & 0.000355 & -- \\
-approveAndMint & later mint, after 1 earlier mints & overwrite & anvil-amsterdam & 10 & 120,044 & 390,751.4 & 390,737 & 390,773 & +225.5 & 0.001172 & -- \\
-approveAndMint & later mint, after 10 earlier mints & overwrite & anvil & 10 & 120,044 & 118,295.0 & 118,289 & 118,313 & -1.5 & 0.000355 & -- \\
-approveAndMint & later mint, after 10 earlier mints & overwrite & anvil-amsterdam & 10 & 120,044 & 390,755.0 & 390,749 & 390,773 & +225.5 & 0.001172 & -- \\
-approveAndMint & later mint, after 100 earlier mints & overwrite & anvil & 10 & 120,044 & 118,293.8 & 118,265 & 118,313 & -1.5 & 0.000355 & -- \\
-approveAndMint & later mint, after 100 earlier mints & overwrite & anvil-amsterdam & 10 & 120,044 & 390,753.8 & 390,725 & 390,773 & +225.5 & 0.001172 & -- \\
-submitReport & first report of a field-season & new & anvil & 10 & 77,300 & 75,745.2 & 75,744 & 75,756 & -2.0 & 0.000227 & -- \\
-submitReport & first report of a field-season & new & anvil-amsterdam & 10 & 77,300 & 245,585.2 & 245,584 & 245,596 & +217.7 & 0.000737 & -- \\
-submitReport & resubmission, new amount and evidence & overwrite & anvil & 10 & 43,100 & 41,544.0 & 41,520 & 41,556 & -3.6 & 0.000125 & -- \\
-submitReport & resubmission, new amount and evidence & overwrite & anvil-amsterdam & 10 & 43,100 & 49,744.0 & 49,720 & 49,756 & +15.4 & 0.000149 & -- \\
-submitReport & resubmission, same evidence & overwrite & anvil & 10 & 40,300 & 38,746.4 & 38,744 & 38,756 & -3.9 & 0.000116 & -- \\
-submitReport & resubmission, same evidence & overwrite & anvil-amsterdam & 10 & 40,300 & 39,746.4 & 39,744 & 39,756 & -1.4 & 0.000119 & -- \\
-retire & beneficiary of 1 byte(s) & overwrite & anvil & 10 & 37,645 & 36,373.0 & 36,373 & 36,373 & -3.4 & 0.000109 & -- \\
-retire & beneficiary of 1 byte(s) & overwrite & anvil-amsterdam & 10 & 37,645 & 44,773.0 & 44,773 & 44,773 & +18.9 & 0.000134 & -- \\
-retire & beneficiary of 32 byte(s) & overwrite & anvil & 10 & 38,017 & 36,742.0 & 36,742 & 36,742 & -3.4 & 0.000110 & -- \\
-retire & beneficiary of 32 byte(s) & overwrite & anvil-amsterdam & 10 & 38,017 & 45,142.0 & 45,142 & 45,142 & +18.7 & 0.000135 & -- \\
-retire & beneficiary of 64 byte(s) & overwrite & anvil & 10 & 38,805 & 37,510.0 & 37,510 & 37,510 & -3.3 & 0.000113 & -- \\
-retire & beneficiary of 64 byte(s) & overwrite & anvil-amsterdam & 10 & 38,805 & 45,910.0 & 45,910 & 45,910 & +18.3 & 0.000138 & -- \\
-list & first listing of the marketplace & new & anvil & 10 & 151,580 & 130,301.0 & 130,301 & 130,301 & -14.0 & 0.000391 & -- \\
-list & first listing of the marketplace & new & anvil-amsterdam & 10 & 151,580 & 491,265.0 & 491,265 & 491,265 & +224.1 & 0.001474 & -- \\
-list & later listing & overwrite & anvil & 10 & 117,380 & 113,201.0 & 113,201 & 113,201 & -3.6 & 0.000340 & -- \\
-list & later listing & overwrite & anvil-amsterdam & 10 & 117,380 & 393,345.0 & 393,345 & 393,345 & +235.1 & 0.001180 & -- \\
-list & later listing, seller lists whole balance & overwrite & anvil & 10 & 112,580 & 108,413.0 & 108,413 & 108,413 & -3.7 & 0.000325 & -- \\
-list & later listing, seller lists whole balance & overwrite & anvil-amsterdam & 10 & 112,580 & 381,741.0 & 381,741 & 381,741 & +239.1 & 0.001145 & -- \\
-buy & partial fill, new buyer, seller's first sale & new & anvil & 10 & 105,296 & 108,094.0 & 108,094 & 108,094 & +2.7 & 0.000324 & -- \\
-buy & partial fill, new buyer, seller's first sale & new & anvil-amsterdam & 10 & 105,296 & 307,734.0 & 307,734 & 307,734 & +192.3 & 0.000923 & -- \\
-buy & partial fill, repeat buyer and seller & overwrite & anvil & 10 & 71,096 & 73,894.0 & 73,894 & 73,894 & +3.9 & 0.000222 & -- \\
-buy & partial fill, repeat buyer and seller & overwrite & anvil-amsterdam & 10 & 71,096 & 111,894.0 & 111,894 & 111,894 & +57.4 & 0.000336 & -- \\
-buy & full fill, repeat buyer and seller & overwrite & anvil & 10 & 66,296 & 69,104.8 & 69,094 & 69,106 & +4.2 & 0.000207 & -- \\
-buy & full fill, repeat buyer and seller & overwrite & anvil-amsterdam & 10 & 66,296 & 100,288.8 & 100,278 & 100,290 & +51.3 & 0.000301 & -- \\
-registerField & first field of the registry & new & anvil & 10 & 71,672 & 70,654.6 & 70,645 & 70,657 & -1.4 & 0.000212 & -- \\
-registerField & first field of the registry & new & anvil-amsterdam & 10 & 71,672 & 240,594.6 & 240,585 & 240,597 & +235.7 & 0.000722 & -- \\
-registerField & 10 new fields (each) & new & anvil & 10 & 71,672 & 70,655.8 & 70,645 & 70,657 & -1.4 & 0.000212 & -- \\
-registerField & 10 new fields (each) & new & anvil-amsterdam & 10 & 71,672 & 240,595.8 & 240,585 & 240,597 & +235.7 & 0.000722 & -- \\
-registerField & after 100 fields & new & anvil & 10 & 71,672 & 70,657.0 & 70,657 & 70,657 & -1.4 & 0.000212 & -- \\
-registerField & after 100 fields & new & anvil-amsterdam & 10 & 71,672 & 240,597.0 & 240,597 & 240,597 & +235.7 & 0.000722 & -- \\
-setVerifier & add a new key & new & anvil & 10 & 48,153 & 47,467.8 & 47,457 & 47,469 & -1.4 & 0.000142 & -- \\
-setVerifier & add a new key & new & anvil-amsterdam & 10 & 48,153 & 129,387.8 & 129,377 & 129,389 & +168.7 & 0.000388 & -- \\
-setVerifier & revoke a key & overwrite & anvil & 10 & 26,253 & 25,555.8 & 25,545 & 25,557 & -2.7 & 0.000077 & -- \\
-setVerifier & revoke a key & overwrite & anvil-amsterdam & 10 & 26,253 & 25,165.0 & 25,156 & 25,166 & -4.1 & 0.000075 & -- \\
-setVerifier & re-add a revoked key & new & anvil & 10 & 48,153 & 47,467.8 & 47,457 & 47,469 & -1.4 & 0.000142 & -- \\
-setVerifier & re-add a revoked key & new & anvil-amsterdam & 10 & 48,153 & 129,387.8 & 129,377 & 129,389 & +168.7 & 0.000388 & -- \\
-transferAdmin & to a new address & overwrite & anvil & 10 & 28,732 & 28,254.0 & 28,254 & 28,254 & -1.7 & 0.000085 & -- \\
-transferAdmin & to a new address & overwrite & anvil-amsterdam & 10 & 28,732 & 29,454.0 & 29,454 & 29,454 & +2.5 & 0.000088 & -- \\
-transferAdmin & back to the previous admin & overwrite & anvil & 10 & 28,732 & 28,254.0 & 28,254 & 28,254 & -1.7 & 0.000085 & -- \\
-transferAdmin & back to the previous admin & overwrite & anvil-amsterdam & 10 & 28,732 & 29,454.0 & 29,454 & 29,454 & +2.5 & 0.000088 & -- \\
-transferAdmin & to the current admin (no-op) & overwrite & anvil & 10 & 25,932 & 25,454.0 & 25,454 & 25,454 & -1.8 & 0.000076 & -- \\
-transferAdmin & to the current admin (no-op) & overwrite & anvil-amsterdam & 10 & 25,932 & 19,454.0 & 19,454 & 19,454 & -25.0 & 0.000058 & -- \\
-transfer & to a new holder & new & anvil & 10 & 51,488 & 51,251.8 & 51,241 & 51,253 & -0.5 & 0.000154 & -- \\
-transfer & to a new holder & new & anvil-amsterdam & 10 & 51,488 & 140,471.8 & 140,461 & 140,473 & +172.8 & 0.000421 & -- \\
-transfer & to an existing holder & overwrite & anvil & 10 & 34,388 & 34,141.0 & 34,141 & 34,141 & -0.7 & 0.000102 & -- \\
-transfer & to an existing holder & overwrite & anvil-amsterdam & 10 & 34,388 & 42,541.0 & 42,541 & 42,541 & +23.7 & 0.000128 & -- \\
-transfer & whole balance to an existing holder & overwrite & anvil & 10 & 29,588 & 29,353.0 & 29,353 & 29,353 & -0.8 & 0.000088 & -- \\
-transfer & whole balance to an existing holder & overwrite & anvil-amsterdam & 10 & 29,588 & 34,043.0 & 34,043 & 34,043 & +15.1 & 0.000102 & -- \\
-approve & new allowance & new & anvil & 10 & 46,288 & 45,823.4 & 45,815 & 45,827 & -1.0 & 0.000137 & -- \\
-approve & new allowance & new & anvil-amsterdam & 10 & 46,288 & 127,743.4 & 127,735 & 127,747 & +176.0 & 0.000383 & -- \\
-approve & change an allowance & overwrite & anvil & 10 & 29,188 & 28,723.4 & 28,715 & 28,727 & -1.6 & 0.000086 & -- \\
-approve & change an allowance & overwrite & anvil-amsterdam & 10 & 29,188 & 29,823.4 & 29,815 & 29,827 & +2.2 & 0.000089 & -- \\
-approve & set allowance to 0 & overwrite & anvil & 10 & 24,388 & 23,851.4 & 23,843 & 23,855 & -2.2 & 0.000072 & -- \\
-approve & set allowance to 0 & overwrite & anvil-amsterdam & 10 & 24,388 & 23,801.3 & 23,795 & 23,804 & -2.4 & 0.000071 & -- \\
-transferFrom & to a new holder & new & anvil & 10 & 56,856 & 57,082.8 & 57,072 & 57,084 & +0.4 & 0.000171 & -- \\
-transferFrom & to a new holder & new & anvil-amsterdam & 10 & 56,856 & 153,502.8 & 153,492 & 153,504 & +170.0 & 0.000461 & -- \\
-transferFrom & to an existing holder & overwrite & anvil & 10 & 39,756 & 39,972.0 & 39,972 & 39,972 & +0.5 & 0.000120 & -- \\
-transferFrom & to an existing holder & overwrite & anvil-amsterdam & 10 & 39,756 & 55,572.0 & 55,572 & 55,572 & +39.8 & 0.000167 & -- \\
-transferFrom & uses the whole allowance & overwrite & anvil & 10 & 34,956 & 35,172.0 & 35,172 & 35,172 & +0.6 & 0.000106 & -- \\
-transferFrom & uses the whole allowance & overwrite & anvil-amsterdam & 10 & 34,956 & 44,458.0 & 44,458 & 44,458 & +27.2 & 0.000133 & -- \\
-TestUSD.mint & very first mint & new & anvil & 10 & 70,488 & 70,090.8 & 70,080 & 70,092 & -0.6 & 0.000210 & -- \\
-TestUSD.mint & very first mint & new & anvil-amsterdam & 10 & 70,488 & 240,130.8 & 240,120 & 240,132 & +240.7 & 0.000720 & -- \\
-TestUSD.mint & to a new holder & new & anvil & 10 & 53,388 & 52,992.0 & 52,992 & 52,992 & -0.7 & 0.000159 & -- \\
-TestUSD.mint & to a new holder & new & anvil-amsterdam & 10 & 53,388 & 142,212.0 & 142,212 & 142,212 & +166.4 & 0.000427 & -- \\
-TestUSD.mint & to an existing holder & overwrite & anvil & 10 & 36,288 & 35,880.0 & 35,880 & 35,880 & -1.1 & 0.000108 & -- \\
-TestUSD.mint & to an existing holder & overwrite & anvil-amsterdam & 10 & 36,288 & 44,280.0 & 44,280 & 44,280 & +22.0 & 0.000133 & -- \\
-cancel & last listing (escrow balance $\rightarrow$ 0) & overwrite & anvil & 10 & 36,885 & 38,062.0 & 38,062 & 38,062 & +3.2 & 0.000114 & -- \\
-cancel & last listing (escrow balance $\rightarrow$ 0) & overwrite & anvil-amsterdam & 10 & 36,885 & 50,862.0 & 50,862 & 50,862 & +37.9 & 0.000153 & -- \\
-cancel & untouched listing & overwrite & anvil & 10 & 41,685 & 42,777.0 & 42,777 & 42,777 & +2.6 & 0.000128 & -- \\
-cancel & untouched listing & overwrite & anvil-amsterdam & 10 & 41,685 & 51,961.0 & 51,961 & 51,961 & +24.7 & 0.000156 & -- \\
-cancel & partly sold listing & overwrite & anvil & 10 & 41,685 & 42,777.0 & 42,777 & 42,777 & +2.6 & 0.000128 & -- \\
-cancel & partly sold listing & overwrite & anvil-amsterdam & 10 & 41,685 & 51,961.0 & 51,961 & 51,961 & +24.7 & 0.000156 & -- \\
+approveAndMint & very first mint of the contract & new & anvil & 10 & 154,244 & 152,495.0 & 152,477 & 152,513 & -1.1 & $4.57\times10^{-4}$ & $1.55\times10^{-7}$ \\
+approveAndMint & very first mint of the contract & new & anvil-amsterdam & 10 & 154,244 & 586,595.0 & 586,577 & 586,613 & +280.3 & $1.76\times10^{-3}$ & $5.95\times10^{-7}$ \\
+approveAndMint & cooperative's first mint & new & anvil & 10 & 137,144 & 135,390.2 & 135,377 & 135,401 & -1.3 & $4.06\times10^{-4}$ & $1.37\times10^{-7}$ \\
+approveAndMint & cooperative's first mint & new & anvil-amsterdam & 10 & 137,144 & 488,670.2 & 488,657 & 488,681 & +256.3 & $1.47\times10^{-3}$ & $4.95\times10^{-7}$ \\
+approveAndMint & later mint, after 1 earlier mints & overwrite & anvil & 10 & 120,044 & 118,291.4 & 118,277 & 118,313 & -1.5 & $3.55\times10^{-4}$ & $1.20\times10^{-7}$ \\
+approveAndMint & later mint, after 1 earlier mints & overwrite & anvil-amsterdam & 10 & 120,044 & 390,751.4 & 390,737 & 390,773 & +225.5 & $1.17\times10^{-3}$ & $3.96\times10^{-7}$ \\
+approveAndMint & later mint, after 10 earlier mints & overwrite & anvil & 10 & 120,044 & 118,295.0 & 118,289 & 118,313 & -1.5 & $3.55\times10^{-4}$ & $1.20\times10^{-7}$ \\
+approveAndMint & later mint, after 10 earlier mints & overwrite & anvil-amsterdam & 10 & 120,044 & 390,755.0 & 390,749 & 390,773 & +225.5 & $1.17\times10^{-3}$ & $3.96\times10^{-7}$ \\
+approveAndMint & later mint, after 100 earlier mints & overwrite & anvil & 10 & 120,044 & 118,293.8 & 118,265 & 118,313 & -1.5 & $3.55\times10^{-4}$ & $1.20\times10^{-7}$ \\
+approveAndMint & later mint, after 100 earlier mints & overwrite & anvil-amsterdam & 10 & 120,044 & 390,753.8 & 390,725 & 390,773 & +225.5 & $1.17\times10^{-3}$ & $3.96\times10^{-7}$ \\
+submitReport & first report of a field-season & new & anvil & 10 & 77,300 & 75,745.2 & 75,744 & 75,756 & -2.0 & $2.27\times10^{-4}$ & $7.68\times10^{-8}$ \\
+submitReport & first report of a field-season & new & anvil-amsterdam & 10 & 77,300 & 245,585.2 & 245,584 & 245,596 & +217.7 & $7.37\times10^{-4}$ & $2.49\times10^{-7}$ \\
+submitReport & resubmission, new amount and evidence & overwrite & anvil & 10 & 43,100 & 41,544.0 & 41,520 & 41,556 & -3.6 & $1.25\times10^{-4}$ & $4.21\times10^{-8}$ \\
+submitReport & resubmission, new amount and evidence & overwrite & anvil-amsterdam & 10 & 43,100 & 49,744.0 & 49,720 & 49,756 & +15.4 & $1.49\times10^{-4}$ & $5.04\times10^{-8}$ \\
+submitReport & resubmission, same evidence & overwrite & anvil & 10 & 40,300 & 38,746.4 & 38,744 & 38,756 & -3.9 & $1.16\times10^{-4}$ & $3.93\times10^{-8}$ \\
+submitReport & resubmission, same evidence & overwrite & anvil-amsterdam & 10 & 40,300 & 39,746.4 & 39,744 & 39,756 & -1.4 & $1.19\times10^{-4}$ & $4.03\times10^{-8}$ \\
+retire & beneficiary of 1 byte(s) & overwrite & anvil & 10 & 37,645 & 36,373.0 & 36,373 & 36,373 & -3.4 & $1.09\times10^{-4}$ & $3.69\times10^{-8}$ \\
+retire & beneficiary of 1 byte(s) & overwrite & anvil-amsterdam & 10 & 37,645 & 44,773.0 & 44,773 & 44,773 & +18.9 & $1.34\times10^{-4}$ & $4.54\times10^{-8}$ \\
+retire & beneficiary of 32 byte(s) & overwrite & anvil & 10 & 38,017 & 36,742.0 & 36,742 & 36,742 & -3.4 & $1.10\times10^{-4}$ & $3.72\times10^{-8}$ \\
+retire & beneficiary of 32 byte(s) & overwrite & anvil-amsterdam & 10 & 38,017 & 45,142.0 & 45,142 & 45,142 & +18.7 & $1.35\times10^{-4}$ & $4.58\times10^{-8}$ \\
+retire & beneficiary of 64 byte(s) & overwrite & anvil & 10 & 38,805 & 37,510.0 & 37,510 & 37,510 & -3.3 & $1.13\times10^{-4}$ & $3.80\times10^{-8}$ \\
+retire & beneficiary of 64 byte(s) & overwrite & anvil-amsterdam & 10 & 38,805 & 45,910.0 & 45,910 & 45,910 & +18.3 & $1.38\times10^{-4}$ & $4.65\times10^{-8}$ \\
+list & first listing of the marketplace & new & anvil & 10 & 151,580 & 130,301.0 & 130,301 & 130,301 & -14.0 & $3.91\times10^{-4}$ & $1.32\times10^{-7}$ \\
+list & first listing of the marketplace & new & anvil-amsterdam & 10 & 151,580 & 491,265.0 & 491,265 & 491,265 & +224.1 & $1.47\times10^{-3}$ & $4.98\times10^{-7}$ \\
+list & later listing & overwrite & anvil & 10 & 117,380 & 113,201.0 & 113,201 & 113,201 & -3.6 & $3.40\times10^{-4}$ & $1.15\times10^{-7}$ \\
+list & later listing & overwrite & anvil-amsterdam & 10 & 117,380 & 393,345.0 & 393,345 & 393,345 & +235.1 & $1.18\times10^{-3}$ & $3.99\times10^{-7}$ \\
+list & later listing, seller lists whole balance & overwrite & anvil & 10 & 112,580 & 108,413.0 & 108,413 & 108,413 & -3.7 & $3.25\times10^{-4}$ & $1.10\times10^{-7}$ \\
+list & later listing, seller lists whole balance & overwrite & anvil-amsterdam & 10 & 112,580 & 381,741.0 & 381,741 & 381,741 & +239.1 & $1.15\times10^{-3}$ & $3.87\times10^{-7}$ \\
+buy & partial fill, new buyer, seller's first sale & new & anvil & 10 & 105,296 & 108,094.0 & 108,094 & 108,094 & +2.7 & $3.24\times10^{-4}$ & $1.10\times10^{-7}$ \\
+buy & partial fill, new buyer, seller's first sale & new & anvil-amsterdam & 10 & 105,296 & 307,734.0 & 307,734 & 307,734 & +192.3 & $9.23\times10^{-4}$ & $3.12\times10^{-7}$ \\
+buy & partial fill, repeat buyer and seller & overwrite & anvil & 10 & 71,096 & 73,894.0 & 73,894 & 73,894 & +3.9 & $2.22\times10^{-4}$ & $7.49\times10^{-8}$ \\
+buy & partial fill, repeat buyer and seller & overwrite & anvil-amsterdam & 10 & 71,096 & 111,894.0 & 111,894 & 111,894 & +57.4 & $3.36\times10^{-4}$ & $1.13\times10^{-7}$ \\
+buy & full fill, repeat buyer and seller & overwrite & anvil & 10 & 66,296 & 69,104.8 & 69,094 & 69,106 & +4.2 & $2.07\times10^{-4}$ & $7.00\times10^{-8}$ \\
+buy & full fill, repeat buyer and seller & overwrite & anvil-amsterdam & 10 & 66,296 & 100,288.8 & 100,278 & 100,290 & +51.3 & $3.01\times10^{-4}$ & $1.02\times10^{-7}$ \\
+registerField & first field of the registry & new & anvil & 10 & 71,672 & 70,654.6 & 70,645 & 70,657 & -1.4 & $2.12\times10^{-4}$ & $7.16\times10^{-8}$ \\
+registerField & first field of the registry & new & anvil-amsterdam & 10 & 71,672 & 240,594.6 & 240,585 & 240,597 & +235.7 & $7.22\times10^{-4}$ & $2.44\times10^{-7}$ \\
+registerField & 10 new fields (each) & new & anvil & 10 & 71,672 & 70,655.8 & 70,645 & 70,657 & -1.4 & $2.12\times10^{-4}$ & $7.16\times10^{-8}$ \\
+registerField & 10 new fields (each) & new & anvil-amsterdam & 10 & 71,672 & 240,595.8 & 240,585 & 240,597 & +235.7 & $7.22\times10^{-4}$ & $2.44\times10^{-7}$ \\
+registerField & after 100 fields & new & anvil & 10 & 71,672 & 70,657.0 & 70,657 & 70,657 & -1.4 & $2.12\times10^{-4}$ & $7.16\times10^{-8}$ \\
+registerField & after 100 fields & new & anvil-amsterdam & 10 & 71,672 & 240,597.0 & 240,597 & 240,597 & +235.7 & $7.22\times10^{-4}$ & $2.44\times10^{-7}$ \\
+setVerifier & add a new key & new & anvil & 10 & 48,153 & 47,467.8 & 47,457 & 47,469 & -1.4 & $1.42\times10^{-4}$ & $4.81\times10^{-8}$ \\
+setVerifier & add a new key & new & anvil-amsterdam & 10 & 48,153 & 129,387.8 & 129,377 & 129,389 & +168.7 & $3.88\times10^{-4}$ & $1.31\times10^{-7}$ \\
+setVerifier & revoke a key & overwrite & anvil & 10 & 26,253 & 25,555.8 & 25,545 & 25,557 & -2.7 & $7.67\times10^{-5}$ & $2.59\times10^{-8}$ \\
+setVerifier & revoke a key & overwrite & anvil-amsterdam & 10 & 26,253 & 25,165.0 & 25,156 & 25,166 & -4.1 & $7.55\times10^{-5}$ & $2.55\times10^{-8}$ \\
+setVerifier & re-add a revoked key & new & anvil & 10 & 48,153 & 47,467.8 & 47,457 & 47,469 & -1.4 & $1.42\times10^{-4}$ & $4.81\times10^{-8}$ \\
+setVerifier & re-add a revoked key & new & anvil-amsterdam & 10 & 48,153 & 129,387.8 & 129,377 & 129,389 & +168.7 & $3.88\times10^{-4}$ & $1.31\times10^{-7}$ \\
+transferAdmin & to a new address & overwrite & anvil & 10 & 28,732 & 28,254.0 & 28,254 & 28,254 & -1.7 & $8.48\times10^{-5}$ & $2.86\times10^{-8}$ \\
+transferAdmin & to a new address & overwrite & anvil-amsterdam & 10 & 28,732 & 29,454.0 & 29,454 & 29,454 & +2.5 & $8.84\times10^{-5}$ & $2.99\times10^{-8}$ \\
+transferAdmin & back to the previous admin & overwrite & anvil & 10 & 28,732 & 28,254.0 & 28,254 & 28,254 & -1.7 & $8.48\times10^{-5}$ & $2.86\times10^{-8}$ \\
+transferAdmin & back to the previous admin & overwrite & anvil-amsterdam & 10 & 28,732 & 29,454.0 & 29,454 & 29,454 & +2.5 & $8.84\times10^{-5}$ & $2.99\times10^{-8}$ \\
+transferAdmin & to the current admin (no-op) & overwrite & anvil & 10 & 25,932 & 25,454.0 & 25,454 & 25,454 & -1.8 & $7.64\times10^{-5}$ & $2.58\times10^{-8}$ \\
+transferAdmin & to the current admin (no-op) & overwrite & anvil-amsterdam & 10 & 25,932 & 19,454.0 & 19,454 & 19,454 & -25.0 & $5.84\times10^{-5}$ & $1.97\times10^{-8}$ \\
+transfer & to a new holder & new & anvil & 10 & 51,488 & 51,251.8 & 51,241 & 51,253 & -0.5 & $1.54\times10^{-4}$ & $5.19\times10^{-8}$ \\
+transfer & to a new holder & new & anvil-amsterdam & 10 & 51,488 & 140,471.8 & 140,461 & 140,473 & +172.8 & $4.21\times10^{-4}$ & $1.42\times10^{-7}$ \\
+transfer & to an existing holder & overwrite & anvil & 10 & 34,388 & 34,141.0 & 34,141 & 34,141 & -0.7 & $1.02\times10^{-4}$ & $3.46\times10^{-8}$ \\
+transfer & to an existing holder & overwrite & anvil-amsterdam & 10 & 34,388 & 42,541.0 & 42,541 & 42,541 & +23.7 & $1.28\times10^{-4}$ & $4.31\times10^{-8}$ \\
+transfer & whole balance to an existing holder & overwrite & anvil & 10 & 29,588 & 29,353.0 & 29,353 & 29,353 & -0.8 & $8.81\times10^{-5}$ & $2.98\times10^{-8}$ \\
+transfer & whole balance to an existing holder & overwrite & anvil-amsterdam & 10 & 29,588 & 34,043.0 & 34,043 & 34,043 & +15.1 & $1.02\times10^{-4}$ & $3.45\times10^{-8}$ \\
+approve & new allowance & new & anvil & 10 & 46,288 & 45,823.4 & 45,815 & 45,827 & -1.0 & $1.37\times10^{-4}$ & $4.64\times10^{-8}$ \\
+approve & new allowance & new & anvil-amsterdam & 10 & 46,288 & 127,743.4 & 127,735 & 127,747 & +176.0 & $3.83\times10^{-4}$ & $1.29\times10^{-7}$ \\
+approve & change an allowance & overwrite & anvil & 10 & 29,188 & 28,723.4 & 28,715 & 28,727 & -1.6 & $8.62\times10^{-5}$ & $2.91\times10^{-8}$ \\
+approve & change an allowance & overwrite & anvil-amsterdam & 10 & 29,188 & 29,823.4 & 29,815 & 29,827 & +2.2 & $8.95\times10^{-5}$ & $3.02\times10^{-8}$ \\
+approve & set allowance to 0 & overwrite & anvil & 10 & 24,388 & 23,851.4 & 23,843 & 23,855 & -2.2 & $7.16\times10^{-5}$ & $2.42\times10^{-8}$ \\
+approve & set allowance to 0 & overwrite & anvil-amsterdam & 10 & 24,388 & 23,801.3 & 23,795 & 23,804 & -2.4 & $7.14\times10^{-5}$ & $2.41\times10^{-8}$ \\
+transferFrom & to a new holder & new & anvil & 10 & 56,856 & 57,082.8 & 57,072 & 57,084 & +0.4 & $1.71\times10^{-4}$ & $5.79\times10^{-8}$ \\
+transferFrom & to a new holder & new & anvil-amsterdam & 10 & 56,856 & 153,502.8 & 153,492 & 153,504 & +170.0 & $4.61\times10^{-4}$ & $1.56\times10^{-7}$ \\
+transferFrom & to an existing holder & overwrite & anvil & 10 & 39,756 & 39,972.0 & 39,972 & 39,972 & +0.5 & $1.20\times10^{-4}$ & $4.05\times10^{-8}$ \\
+transferFrom & to an existing holder & overwrite & anvil-amsterdam & 10 & 39,756 & 55,572.0 & 55,572 & 55,572 & +39.8 & $1.67\times10^{-4}$ & $5.63\times10^{-8}$ \\
+transferFrom & uses the whole allowance & overwrite & anvil & 10 & 34,956 & 35,172.0 & 35,172 & 35,172 & +0.6 & $1.06\times10^{-4}$ & $3.56\times10^{-8}$ \\
+transferFrom & uses the whole allowance & overwrite & anvil-amsterdam & 10 & 34,956 & 44,458.0 & 44,458 & 44,458 & +27.2 & $1.33\times10^{-4}$ & $4.51\times10^{-8}$ \\
+TestUSD.mint & very first mint & new & anvil & 10 & 70,488 & 70,090.8 & 70,080 & 70,092 & -0.6 & $2.10\times10^{-4}$ & $7.10\times10^{-8}$ \\
+TestUSD.mint & very first mint & new & anvil-amsterdam & 10 & 70,488 & 240,130.8 & 240,120 & 240,132 & +240.7 & $7.20\times10^{-4}$ & $2.43\times10^{-7}$ \\
+TestUSD.mint & to a new holder & new & anvil & 10 & 53,388 & 52,992.0 & 52,992 & 52,992 & -0.7 & $1.59\times10^{-4}$ & $5.37\times10^{-8}$ \\
+TestUSD.mint & to a new holder & new & anvil-amsterdam & 10 & 53,388 & 142,212.0 & 142,212 & 142,212 & +166.4 & $4.27\times10^{-4}$ & $1.44\times10^{-7}$ \\
+TestUSD.mint & to an existing holder & overwrite & anvil & 10 & 36,288 & 35,880.0 & 35,880 & 35,880 & -1.1 & $1.08\times10^{-4}$ & $3.64\times10^{-8}$ \\
+TestUSD.mint & to an existing holder & overwrite & anvil-amsterdam & 10 & 36,288 & 44,280.0 & 44,280 & 44,280 & +22.0 & $1.33\times10^{-4}$ & $4.49\times10^{-8}$ \\
+cancel & last listing (escrow balance $\rightarrow$ 0) & overwrite & anvil & 10 & 36,885 & 38,062.0 & 38,062 & 38,062 & +3.2 & $1.14\times10^{-4}$ & $3.86\times10^{-8}$ \\
+cancel & last listing (escrow balance $\rightarrow$ 0) & overwrite & anvil-amsterdam & 10 & 36,885 & 50,862.0 & 50,862 & 50,862 & +37.9 & $1.53\times10^{-4}$ & $5.16\times10^{-8}$ \\
+cancel & untouched listing & overwrite & anvil & 10 & 41,685 & 42,777.0 & 42,777 & 42,777 & +2.6 & $1.28\times10^{-4}$ & $4.34\times10^{-8}$ \\
+cancel & untouched listing & overwrite & anvil-amsterdam & 10 & 41,685 & 51,961.0 & 51,961 & 51,961 & +24.7 & $1.56\times10^{-4}$ & $5.27\times10^{-8}$ \\
+cancel & partly sold listing & overwrite & anvil & 10 & 41,685 & 42,777.0 & 42,777 & 42,777 & +2.6 & $1.28\times10^{-4}$ & $4.34\times10^{-8}$ \\
+cancel & partly sold listing & overwrite & anvil-amsterdam & 10 & 41,685 & 51,961.0 & 51,961 & 51,961 & +24.7 & $1.56\times10^{-4}$ & $5.27\times10^{-8}$ \\
 \end{longtable}
