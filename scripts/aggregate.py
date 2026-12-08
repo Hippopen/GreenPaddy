@@ -26,6 +26,7 @@ python scripts/aggregate.py runs    results/raw/T1-01_runs.csv --baseline baseli
 python scripts/aggregate.py runs    results/raw/T1-01_runs.csv --baseline baseline --nb-ratio 0.25
 python scripts/aggregate.py gas     results/raw/T5-01_gas.csv --gas-price-gwei 20
 python scripts/aggregate.py latency results/raw/T5-02_latency.csv
+python scripts/aggregate.py latency results/raw/T5-L_latency.csv --expect-windows W1,W2   # GreenPaddy T5-L
 python scripts/aggregate.py attacks  results/raw/T1-03_attacks.csv
 python scripts/aggregate.py reuse    results/raw/T1-04_sequences.csv
 python scripts/aggregate.py gas_size results/raw/T1-05_gas.csv
@@ -69,8 +70,8 @@ def write(df, stem, caption):
     csv, tex = TABLE_DIR / f"{stem}.csv", TABLE_DIR / f"{stem}.tex"
     df.to_csv(csv, index=False)
     with open(tex, "w", encoding="utf-8") as f:
-        f.write(df.to_latex(index=False, float_format="%.4g", caption=caption,
-                            label=f"tab:{stem}", na_rep="--"))
+        f.write(df.to_latex(index=False, float_format="%.4g", caption=caption, label=f"tab:{stem}", na_rep="--",
+                            header=[str(c).replace("_", r"\_") for c in df.columns]))
     print(f"wrote {csv.name} and {tex.name}")
 
 
@@ -149,11 +150,23 @@ def cmd_latency(a):
     for k, g in df.groupby(by, sort=False):
         x = g["latency_s"]
         k = k if isinstance(k, tuple) else (k,)
-        rows.append(dict(zip(by, k), n=len(x), median=x.median(),
-                         p95=x.quantile(0.95), max=x.max(), mean=x.mean()))
+        row = dict(zip(by, k), n=len(x), median=x.median(), p95=x.quantile(0.95), min=x.min(), max=x.max(),
+                   mean=x.mean())
+        if "included_within_3min" in g.columns:          # GreenPaddy T5-L columns, if present
+            row["within_3min_share"] = g["included_within_3min"].astype(str).str.lower().eq("true").mean()
+        if "effective_gas_price" in g.columns:
+            row["median_gas_price_gwei"] = g["effective_gas_price"].median() / 1e9
+            if "gas_used" in g.columns:
+                row["total_fee_eth"] = (g["gas_used"] * g["effective_gas_price"]).sum() / 1e18
+        rows.append(row)
     out = pd.DataFrame(rows)
+    pending = [w for w in (a.expect_windows or "").split(",") if w and "window" in df.columns
+               and w not in set(df["window"])]
     write(out, f"Tab_{sid}_latency",
-          f"{sid}: confirmation latency on Sepolia in seconds (median, p95, max)")
+          f"{sid}: confirmation latency on Sepolia in seconds (median, p95, max)"
+          + (f"; {', '.join(pending)} pending" if pending else ""))
+    if pending:
+        print(f"note: {', '.join(pending)} pending (no rows yet)")
     if (out["n"] < 100).any():
         print("note: p95 from fewer than 100 transactions is indicative only")
 
@@ -448,6 +461,7 @@ def main():
                    help="n_test/n_train for the Nadeau-Bengio correction (k-fold CV); 0 = off")
     g = sub.add_parser("gas"); g.add_argument("file"); g.add_argument("--gas-price-gwei", type=float, default=20)
     lt = sub.add_parser("latency"); lt.add_argument("file")
+    lt.add_argument("--expect-windows", default="", help="e.g. W1,W2: windows without rows are marked pending")
     at = sub.add_parser("attacks", help="T1-03 attack table"); at.add_argument("file")
     ru = sub.add_parser("reuse", help="T1-04 reuse table"); ru.add_argument("file")
     gs = sub.add_parser("gas_size", help="T1-05 gas vs evidence size table"); gs.add_argument("file")
