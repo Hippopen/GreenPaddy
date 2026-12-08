@@ -1,22 +1,22 @@
 # Phu — Week 5 completion and handoff
 
-Audit: 7 December 2026, Asia/Ho_Chi_Minh. Source main `e710b80`. Frozen contracts: `m2-freeze` = `499c8e6c1399ccc69fc27c95cd4e20384fa1a176`. No freeze tag is moved by this work.
+Audit: 8 December 2026, Asia/Ho_Chi_Minh. Source main `74f078e` (includes the requested `290c87e` gas/W2 baseline); merged into this branch at `1e3ac27`. Frozen contracts: `m2-freeze` = `499c8e6c1399ccc69fc27c95cd4e20384fa1a176`. No freeze tag is moved by this work.
 
 ## Task status
 
 | Task | Work prepared | Gate still needed |
 |---|---|---|
 | W5-03 | Existing Group 1 Overleaf project, LNCS template and author metadata | Viewer invitations were the user's choice; other members deliver `.tex` for Phu to assemble |
-| W5-11 / W5-12 | Accepted earlier by Dat per Phu; literature/Part 0 preserved; ledger updated with D14–D21 | Dat reviews the new 7 Dec additions |
-| W5-17 | Method + Experimental Setup written from frozen code/configs, with Nhi/Dat source material integrated | Dat's substantive review; verify actual final owner environments |
-| W5-25 | Dashboard implemented, local logic/contract/UI tests, direct Sepolia reconciliation | Team-machine UI smoke test and Dat review; Nhi's final risk export for the official review-share number |
-| W5-32 | Part 0/Part 1 tables in Overleaf, per-ID target/retained counts, deviations, per-table/key-number manifest IDs, available Results `.tex` and compact tables | Nhi/Bao/Loc commit their missing official outputs and `.tex`; refresh the status audit |
-| W5-37 | Evidence-based Abstract, hypothesis-verdict table, Conditional self-rating, Discussion, Threats, Conclusion and contribution draft | Fill final findings after official outputs; all authors confirm credits/interests/licensing |
+| W5-11 / W5-12 | Accepted earlier by Dat per Phu; literature/Part 0 preserved; Phu ledger uses D14–D21; D22 reserved for Loc | Dat reviews the 8 Dec status updates; main D10/D12/D13/D23/D25/D26 retained |
+| W5-17 | Method + Experimental Setup written from frozen code/configs, with Nhi/Dat source material integrated | Dat's substantive review; actual-run updates are in Results and D13/D16/D23 |
+| W5-25 | Dashboard implemented, local logic/contract/UI tests, direct Sepolia reconciliation | Dat rechecks the pilot-path fix; final risk export now retained; 8/8 Sepolia scans correct per Dat |
+| W5-32 | Part 0/Part 1 tables in Overleaf, per-ID target/retained counts, deviations, per-table/key-number manifest IDs, available Results `.tex` and compact tables | W1 and Loc registered repeats/Results remain; Nhi ML, R6 JUnit and T5 gas/W2 are retained |
+| W5-37 | Evidence-based Abstract, hypothesis-verdict table, Conditional self-rating, Discussion, Threats, Conclusion and contribution draft | Reassess H3d after W1; all authors confirm credits/interests/licensing |
 | W5-38 | Reproducible LNCS source and working Overleaf assembly | Complete data, final review, <=15-page PDF, release and submission |
 
 Overleaf: https://www.overleaf.com/project/6b13ba06b0e7561057969190
 
-The working report explicitly identifies missing experiments. It must not be submitted as a completed final evaluation. No pilot ML values or template example results are used as final results.
+The working report explicitly identifies W1 and registered T6 as remaining experiments. It must not be submitted as a completed final evaluation. No pilot ML values or template example results are used as final results.
 
 ## Dashboard: run and acceptance
 
@@ -47,7 +47,7 @@ python scripts/check_dashboard.py --network sepolia --output results/logs/dashbo
 
 Exit 0 = both reconciliations match; 1 = mismatch; 2 = failed read/configuration. Failed scans never become partial zeroes. If RPC range limits require it, use `--chunk-size 100`. The UI also lets the reader change chunk size and refresh. Direct ERC-20 transfers into marketplace escrow can produce a legitimate mismatch against listing stock and are disclosed.
 
-The final risk input defaults to `results/raw/risk_scores.csv`; override with `GREENPADDY_DASHBOARD_RISK`. Nhi can produce it with:
+The final risk input defaults to `config.RISK_SCORES_PATH` (`results/raw/risk_scores.csv`); override with `GREENPADDY_DASHBOARD_RISK`. The Week 4 checkbox always selects `config.RISK_SCORES_PILOT_PATH`, including when the final-path override is set. Nhi can produce it with:
 
 ```bash
 python scripts/run_ml.py --config configs/T1-01.yaml --risk-out results/raw/risk_scores.csv
@@ -142,3 +142,12 @@ D12/D13 belong to the latency and final-ML-environment entries now on main and a
 Manifest merge alignment: R6 is retained unchanged from main for the T3/T4 JUnit artifact. Phu's compact attacks table is now R20; its caption, prose, progress CSV and manifest references are aligned. Both entries are preserved with unique IDs.
 
 The aligned manifest now has 20 unique result IDs. Scenario progress retains the original e710b80 audit cut-off until newer official artifacts are incorporated; importing the main JUnit manifest row does not automatically change Pending hypothesis verdicts.
+
+## Review handoff — 8 December
+
+- Main `74f078e` merged into `phu/week5-completion` at `1e3ac27`; it includes `290c87e`, R21–R28 and Nhi's newly merged R29–R50. This import is complete; do not merge later Loc/W1 changes on Phu's behalf. PR #23 stays open for Dat to review and merge.
+- Canonical main D10/D12/D13/D23/D25/D26 and all main manifest rows are preserved. Phu owns D14–D21; D22 has no row and is reserved for Loc. D16 now closes the old pending JUnit/gas note, D18 marks the old window proposal superseded.
+- H3b is Supported from R6 (44/44, no failures/errors/skips). H3a and H3c are Supported on the registered default-hardfork run (41/41 configurations within 50%; later-mint change +0.002%). H3d is provisionally Not supported: W2 has 40/40 success, W1 is due 9 Dec 08:00–10:00 Saigon.
+- Nhi's merged Results support H1/H1b and H2a–d. T7-01 at 10% fraud remains borderline (D26); Wilson CIs use distinct cases (D25). SCENARIO_STATUS now records completed ML/T3/T4/T5 runs, per-scenario gas counts, and the partial W2-only latency state.
+- Dashboard regression includes a final override and a different pilot CSV: checking the pilot box changes both the count and the warning, and unchecking restores the final override. Proof is `results/logs/dashboard_pilot_path_validation.txt`.
+- Method/Setup source is unchanged. Actual environment/current-window corrections are explicit in Results. The assembled paper preserves the live Credits and includes the existing ML, income, JUnit, gas and W2 findings; W1/T6 and author sign-off remain open.
