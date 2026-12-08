@@ -1,16 +1,16 @@
 # Phu — Week 5 completion and handoff
 
-Audit: 8 December 2026, Asia/Ho_Chi_Minh. Source main `74f078e` (includes the requested `290c87e` gas/W2 baseline); merged into this branch at `1e3ac27`. Frozen contracts: `m2-freeze` = `499c8e6c1399ccc69fc27c95cd4e20384fa1a176`. No freeze tag is moved by this work.
+Audit: 8 December 2026, Asia/Ho_Chi_Minh. PR #23 is merged on main `72017a5`. Nhi's ML tables/figures and manifest R29–R50 are pending PR #34; the manuscript already contains the prepared draft passages. Frozen contracts: `m2-freeze` = `499c8e6c1399ccc69fc27c95cd4e20384fa1a176`. No freeze tag is moved by this work.
 
 ## Task status
 
 | Task | Work prepared | Gate still needed |
 |---|---|---|
 | W5-03 | Existing Group 1 Overleaf project, LNCS template and author metadata | Viewer invitations were the user's choice; other members deliver `.tex` for Phu to assemble |
-| W5-11 / W5-12 | Accepted earlier by Dat per Phu; literature/Part 0 preserved; Phu ledger uses D14–D21; D22 reserved for Loc | Dat reviews the 8 Dec status updates; main D10/D12/D13/D23/D25/D26 retained |
+| W5-11 / W5-12 | Accepted earlier by Dat per Phu; literature/Part 0 preserved; Phu ledger uses D14–D21; D22 reserved for Loc | Dat reviews the 8 Dec status updates; main D10/D12/D13/D23 retained; Nhi integration pending PR #34 |
 | W5-17 | Method + Experimental Setup written from frozen code/configs, with Nhi/Dat source material integrated | Dat's substantive review; actual-run updates are in Results and D13/D16/D23 |
 | W5-25 | Dashboard implemented, local logic/contract/UI tests, direct Sepolia reconciliation | Dat rechecks the pilot-path fix; final risk export now retained; 8/8 Sepolia scans correct per Dat |
-| W5-32 | Part 0/Part 1 tables in Overleaf, per-ID target/retained counts, deviations, per-table/key-number manifest IDs, available Results `.tex` and compact tables | W1 and Loc registered repeats/Results remain; Nhi ML, R6 JUnit and T5 gas/W2 are retained |
+| W5-32 | Part 0/Part 1 tables in Overleaf, per-ID target/retained counts, deviations, per-table/key-number manifest IDs, available Results `.tex` and compact tables | W1 and Loc registered repeats/Results remain; Nhi table/figure/manifest integration awaits PR #34 |
 | W5-37 | Evidence-based Abstract, hypothesis-verdict table, Conditional self-rating, Discussion, Threats, Conclusion and contribution draft | Reassess H3d after W1; all authors confirm credits/interests/licensing |
 | W5-38 | Reproducible LNCS source and working Overleaf assembly | Complete data, final review, <=15-page PDF, release and submission |
 
@@ -141,13 +141,12 @@ D12/D13 belong to the latency and final-ML-environment entries now on main and a
 
 Manifest merge alignment: R6 is retained unchanged from main for the T3/T4 JUnit artifact. Phu's compact attacks table is now R20; its caption, prose, progress CSV and manifest references are aligned. Both entries are preserved with unique IDs.
 
-The aligned manifest now has 20 unique result IDs. Scenario progress retains the original e710b80 audit cut-off until newer official artifacts are incorporated; importing the main JUnit manifest row does not automatically change Pending hypothesis verdicts.
+The main manifest now has 28 unique result IDs. Nhi owns R29–R50 in PR #34; no duplicate rows are added by this follow-up. The manuscript labels that prepared ML material as awaiting integration.
 
-## Review handoff — 8 December
+## Post-merge handoff — 8 December
 
-- Main `74f078e` merged into `phu/week5-completion` at `1e3ac27`; it includes `290c87e`, R21–R28 and Nhi's newly merged R29–R50. This import is complete; do not merge later Loc/W1 changes on Phu's behalf. PR #23 stays open for Dat to review and merge.
-- Canonical main D10/D12/D13/D23/D25/D26 and all main manifest rows are preserved. Phu owns D14–D21; D22 has no row and is reserved for Loc. D16 now closes the old pending JUnit/gas note, D18 marks the old window proposal superseded.
-- H3b is Supported from R6 (44/44, no failures/errors/skips). H3a and H3c are Supported on the registered default-hardfork run (41/41 configurations within 50%; later-mint change +0.002%). H3d is provisionally Not supported: W2 has 40/40 success, W1 is due 9 Dec 08:00–10:00 Saigon.
-- Nhi's merged Results support H1/H1b and H2a–d. T7-01 at 10% fraud remains borderline (D26); Wilson CIs use distinct cases (D25). SCENARIO_STATUS now records completed ML/T3/T4/T5 runs, per-scenario gas counts, and the partial W2-only latency state.
-- Dashboard regression includes a final override and a different pilot CSV: checking the pilot box changes both the count and the warning, and unchecking restores the final override. Proof is `results/logs/dashboard_pilot_path_validation.txt`.
-- Method/Setup source is unchanged. Actual environment/current-window corrections are explicit in Results. The assembled paper preserves the live Credits and includes the existing ML, income, JUnit, gas and W2 findings; W1/T6 and author sign-off remain open.
+- PR #23 merged on main `72017a5`. This follow-up only clarifies H3d evidence and the working paper's integration status; Dashboard code and Method/Setup are unchanged.
+- The H3d evidence cell states both W2 medians below 12 s: approveAndMint 11.32 s and retire 11.33 s. It also retains 40/40 within 180 s and W1 pending. The verdict remains provisionally Not supported.
+- Main manifest R1–R28 is preserved. Nhi's R29–R50 are supplied by open PR #34 (`nhi/w5-ml-results`); this follow-up does not add those rows. Prepared ML prose/verdicts in the Overleaf working draft are attributed to that PR, rather than described as already merged.
+- The Overleaf framework contains Introduction, Related Work, Method/Setup, scenario progress, available chain/gas/W2 results, the prepared ML/RQ1 passages, Discussion, Threats, Conclusion, Credits and references. W1, Loc's registered T6 and final author sign-off remain open.
+- Rebuild with `python scripts/build_phu_paper.py`; use `docs/week5/phu/main_overleaf.tex` as Overleaf main.tex. The source is assembled from the repo's sections and tables without changing LNCS class options, fonts, margins or spacing.
