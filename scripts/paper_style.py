@@ -30,7 +30,7 @@ MARKERS = ["o", "s", "^", "D", "v", "P"]
 LINES = ["-", "--", "-.", ":", (0, (5, 1)), (0, (3, 1, 1, 1))]
 GREY = "#6B7280"
 
-WIDTHS_IN = {"single": 3.5, "double": 7.16, "slide": 6.5}
+WIDTHS_IN = {"single": 3.5, "double": 7.16, "slide": 6.5, "lncs": 4.8}   # lncs: 12.2 cm text width
 
 FIG_DIR = Path(__file__).resolve().parents[1] / "results" / "figures"
 

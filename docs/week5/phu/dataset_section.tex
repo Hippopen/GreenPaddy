@@ -1,7 +1,12 @@
+% Integrated from Nhi PR #34, commit 60eb06e; original owner source unchanged.
 % W5-18 Dataset subsection (Nhi). Paste into Overleaf, Section 4 (Setup).
+% Parameters follow the Week 3 data-settings table (docs/week3/data_settings.csv): generation, 50 coops x 20
+% fields x 5 seasons, six fraud types, 60/20/20 split.
 % Every number below was checked on 05/12/2026 against Data/generate_reports.py and
 % Data/data/field_reports.csv (SHA-256 0edf399b...); Week 4 values: W4_Nhi Sections B and E.
-% Citation keys are in docs/week5/dataset_refs.bib; rename them if the Overleaf .bib uses others.
+% Citation keys: nguyen2026, ipcc2019, hersbach2020 in docs/week5/phu/references.bib; openmeteo, vo2024 in docs/week5/nhi/nhi_refs.bib.
+% For Phu: the lecturer asked for a fuller dataset explanation than the short "Data and Splits" paragraph;
+% this subsection (with Table tab:dataset) can replace or follow it.
 % \eqref{eq:credits} must point to Eq. (1) in Section 3; change the label if it differs.
 
 \subsection{Dataset}\label{sec:dataset}
@@ -11,9 +16,11 @@ Real field-level MRV reports and confirmed fraud cases from Mekong Delta coopera
 public, so \textbf{all field reports and all fraud labels in this study are simulated}. They come
 from our generator v2 (\texttt{Data/generate\_reports.py}, seed 42), which builds 50 cooperatives
 with 20 registered fields each (1,000 fields, registered area
-$\mathrm{clip}(\mathrm{LogNormal}(\ln 5, 0.6), 0.5, 25)$\,ha, median 5.0\,ha), places each
-cooperative at one of eight Mekong Delta sites, and draws five distinct season--year slots per field
-from 2019--2025 (early, mid or late season). This gives 5,000 reports, one per field per season.
+lognormal with log-mean $\ln 5$ and log-SD .6, clipped to .5--25\,ha; median 5.0\,ha), places each
+cooperative at one of eight Mekong Delta sites (Long Xuyen, Rach Gia, Cao Lanh, Can Tho, Soc Trang,
+Vi Thanh, Tra Vinh, Tan An), and draws five distinct season--year slots per field from 2019--2025
+(early, mid or late season, i.e.\ Winter--Spring, Summer--Autumn and Autumn--Winter). This gives
+5,000 reports, one per field per season, with no honest duplicate of a field and season.
 
 \paragraph{What is real.}
 Two inputs are real. (i) Daily precipitation from the ERA5 reanalysis~\cite{hersbach2020}, taken
@@ -23,7 +30,8 @@ from the Open-Meteo historical archive~\cite{openmeteo} for the eight site coord
 seasonal rain is 150\,mm (early), 823\,mm (mid) and 1,093\,mm (late season).
 (ii) The emission factors of Eq.~\eqref{eq:credits}: Vietnam's Tier~2 factors for the South
 (1.95/1.83/2.20\,kg\,CH$_4$\,ha$^{-1}$\,day$^{-1}$ by season)~\cite{nguyen2026}, the IPCC
-water-regime scaling factors (0.71 single, 0.55 multiple drainage) and GWP 28~\cite{ipcc2019}. The
+water-regime scaling factors (1.00 continuously flooded, 0.71 single, 0.55 multiple
+drainage)~\cite{ipcc2019}, and the 100-year GWP of 28 for CH$_4$ (IPCC AR5, Table~8.7, without climate--carbon feedback for methane)~\cite{ipccAR5}. The
 IPCC Tier~1 default and the field-study values of Vo et al.~\cite{vo2024} are used only for the
 factor comparison (T7-03).
 
@@ -33,7 +41,8 @@ drainage with probability 0.75, 2--5 drain events; otherwise single drainage), s
 over the season, and computes the expected credits $\Delta E$ by Eq.~\eqref{eq:credits}. The true
 reduction is $\Delta E \cdot f(R) \cdot \mathrm{LogNormal}(0, 0.15)$, where
 $f(R) = \mathrm{clip}(1 - (R - 400)/1500, 0.6, 1)$ lowers the reduction in wet seasons; $f$ is a
-modelling assumption, not a measured relation. The claim adds 5\% reporting noise, and the number of
+modelling assumption, not a measured relation. An honest report states the registered area, so area inflation can be checked against the
+register. The claim adds 5\% reporting noise, and the number of
 water-log entries is about one every 4--8 days. The honest median is 1.75\,t\,CO$_2$e/ha
 (IQR 1.41--2.17).
 
@@ -49,23 +58,21 @@ and season already reported by another.
 \paragraph{Split and leakage.}
 The data are split 60/20/20 (3,000/1,000/1,000), stratified on \texttt{is\_fraud} with split seed
 42, so each part holds exactly 5\% fraud; per-type counts are not stratified. The Isolation Forest
-is fitted on the training features without labels; the contamination and the rule threshold are
-chosen on the validation set only; the test set is used once for the final scores. The detectors see
+is fitted on the training features without labels; IF contamination and the secondary tuned-rule threshold are selected on validation only; the primary rule stays at 1.5. Test labels are used for final scoring only. The detectors see
 the 12 features in Table~\ref{tab:dataset}; identifiers, hashes, site, year, labels and the formula
 value itself are excluded. For the robustness scenarios (T7-01, T7-02) the same generator produces
 datasets at fraud rates of 2\% and 10\% and with data seeds 101--105.
 
 \paragraph{Limits.}
 The reports are synthetic, so the detection results show how the screening behaves on fraud patterns
-we designed, not on observed fraud. \emph{slight\_inflation} (10--20\%) lies inside the natural
+we designed, not on observed fraud. \emph{slight inflation} (10--20\%) lies inside the natural
 field noise ($\sigma = 0.15$) and is expected to stay undetected. The field-study factors come from a
 single two-season trial~\cite{vo2024}, and the rain factor $f(R)$ is assumed. Reports of the same
-field can fall into different splits; this does not leak identity because no ID is a feature, but a
-group split by field would be stricter.
+field can fall into different splits; excluding IDs does not ensure independence of related reports; a field-grouped split would be stricter.
 
 \begin{table}[t]
 \centering
-\caption{Simulated dataset (generator v2, seed 42). Fraud counts per split; the split is
+\caption{Dataset (R51): simulated reports (generator v2, seed 42). Fraud counts per split; the split is
 stratified on \texttt{is\_fraud} only.}\label{tab:dataset}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrr}
@@ -82,7 +89,7 @@ Fraud (5\%) & 150 & 50 & 50 & 250 \\
 \quad slight\_inflation & 26 & 6 & 9 & 41 \\
 \quad duplicate\_field & 24 & 8 & 9 & 41 \\
 \hline
-\multicolumn{5}{p{0.92\linewidth}}{\footnotesize\textbf{Features (12).}
+\multicolumn{5}{p{0.92\linewidth}}{\raggedright\footnotesize\textbf{Features (12).}
 \texttt{reported\_area\_ha}, \texttt{area\_ratio} (reported/registered), \texttt{days},
 \texttt{drain\_events}, \texttt{season\_rain\_mm} (ERA5), \texttt{log\_entries},
 \texttt{logs\_per\_day}, \texttt{claim\_per\_ha}, \texttt{claim\_vs\_formula} (claim / Eq.~(1)),

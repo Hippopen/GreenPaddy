@@ -1,14 +1,18 @@
 \begin{table}
-\caption{T5-L: confirmation latency on Sepolia in seconds (median, p95, max); W1 pending}
+\caption{T5-L: confirmation latency on Sepolia in seconds (median, p95, mean and sample std, min, max; n per row)}
 \label{tab:Tab_T5-L_latency}
-\begin{tabular}{llrrrrrrrrr}
+\begin{tabular}{llrrrrrrrrrr}
 \toprule
-function & window & n & median & p95 & min & max & mean & within\_3min\_share & median\_gas\_price\_gwei & total\_fee\_eth \\
+function & window & n & median & p95 & mean & std & min & max & within\_3min\_share & median\_gas\_price\_gwei & total\_fee\_eth \\
 \midrule
-submitReport & W2 & 10 & 12.65 & 23.71 & 10.36 & 23.77 & 15.56 & 1 & 1.5 & 0.003684 \\
-approveAndMint & W2 & 10 & 11.32 & 17.37 & 8.904 & 22.26 & 11.86 & 1 & 1.5 & 0.006156 \\
-buy & W2 & 10 & 12.5 & 18.57 & 10.1 & 23.38 & 12.93 & 1 & 1.5 & 0.001792 \\
-retire & W2 & 10 & 11.33 & 12.51 & 9.2 & 12.53 & 11.17 & 1 & 1.5 & 0.0006588 \\
+submitReport & W2 & 10 & 12.65 & 23.71 & 15.56 & 5.419 & 10.36 & 23.77 & 1 & 1.5 & 0.003684 \\
+approveAndMint & W2 & 10 & 11.32 & 17.37 & 11.86 & 3.745 & 8.904 & 22.26 & 1 & 1.5 & 0.006156 \\
+buy & W2 & 10 & 12.5 & 18.57 & 12.93 & 3.806 & 10.1 & 23.38 & 1 & 1.5 & 0.001792 \\
+retire & W2 & 10 & 11.33 & 12.51 & 11.17 & 1.004 & 9.2 & 12.53 & 1 & 1.5 & 0.0006588 \\
+submitReport & W1 & 10 & 11.49 & 17.99 & 12.13 & 4.159 & 5.318 & 22.25 & 1 & 1.502 & 0.003689 \\
+approveAndMint & W1 & 10 & 11.29 & 12.08 & 10.86 & 1.039 & 8.89 & 12.56 & 1 & 1.501 & 0.006161 \\
+buy & W1 & 10 & 11.28 & 12.07 & 11.07 & 0.7841 & 10.04 & 12.48 & 1 & 1.501 & 0.001793 \\
+retire & W1 & 10 & 12.47 & 35.47 & 17.42 & 10.96 & 10.07 & 45.33 & 1 & 1.501 & 0.000659 \\
 \bottomrule
 \end{tabular}
 \end{table}

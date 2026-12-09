@@ -64,72 +64,36 @@ Vietnam National University Ho Chi Minh City, Vietnam\\
 \maketitle
 
 \begin{abstract}
-Credible rice carbon credits require both trustworthy field reports and a ledger that prevents repeated issuance and reuse after retirement. GreenPaddy combines formula plausibility, registry checks and Isolation Forest screening with verifier-signed issuance, hash-only evidence, escrow trading and token burning. The evaluation plan uses 5,000 simulated seasonal reports, externally sourced rainfall and emission factors, registered detector comparisons, permissive contract controls, and Anvil/Sepolia runs. Available frozen-contract experiments blocked eight of eight issuance attacks versus one of eight for a signature-only control, and prevented retired-tonne reuse in 200 generated sequences. Hash-only reporting reduced gas by 80.5--97.6\% across 256--4,096-byte evidence inputs (ten calls per method and size), while adding issuance checks increased mint gas from 74,878 to 152,493 on average. A deployed 25-tonne lifecycle reconciled with event-derived supply and marketplace balances. Colluding verifiers and compromised registry salts remain demonstrated limits. The combined detector reached 71.2\% recall at 6.9\% review. Final Anvil checks passed 44/44; registered gas criteria were met. Sepolia W2 latency is retained, with W1 and repeated end-to-end runs pending. The evidence supports the tested ledger mechanisms, while field verification and verifier governance remain necessary.\footnote{\url{\repourl}; frozen contracts \texttt{m2-freeze}, \texttt{499c8e6}; final release pending.}
+GreenPaddy combines report screening, signed issuance, evidence hashes, escrow and burning. We evaluate 5,000 simulated seasonal reports using real rainfall and sourced emission factors, registered detector comparisons and permissive contract controls. Combined screening reached 71.2\% recall at 6.9\% review. Frozen contracts passed 44/44 checks, blocked 8/8 issuance attacks versus 1/8 for the signed-mint control, and prevented retired-tonne reuse in 200 generated sequences. Hash-only reporting saved 80.5--97.6\% gas across tested evidence sizes. A deployed 25-tonne lifecycle reconciled with event-derived supply and escrow. Registered gas criteria were met. H3d is Not supported: 5/8 medians fell below 12 s, despite 80/80 within 3 min across both windows. Registered T6 remains open. Simulated Tier~2 estimates imply US\$8.6--11.4 gross per hectare per season at two sourced prices. Authorised verifier collusion and compromised salts remain demonstrated limits; field truth and production certification require independent evidence.\footnote{\url{\repourl}; frozen contracts \texttt{m2-freeze}, \texttt{499c8e6}; final release pending.}
 \keywords{Blockchain \and Carbon credits \and Alternate wetting and drying \and Fraud screening}
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
-% Writer: Phu. Page budget: approximately 1 page.
-Rice methane emissions depend on water management, duration and local conditions~\cite{ipcc2019,nguyen2026}. Alternate wetting and drying (AWD) effects depend on drying severity~\cite{carrijo2017}. Carbon finance needs credible links between reported practice, estimated reductions and credit lifecycle. VM0051 requires baseline, monitoring and verification evidence~\cite{verraVM0051}; formula estimates alone do not certify reductions.
-
-Before issuance, claims may exaggerate reductions or duplicate fields or evidence. After issuance, authorisation, uniqueness and irreversible retirement must be enforced. Carbon ledgers support tracking~\cite{sipthorpe2022}, while irrigation truth remains external. GreenPaddy studies report screening linked to contract-enforced lifecycle rules.
-
-GreenPaddy combines a cooperative report, layered screening, a verifier's signed approval,
-credit issuance, a fixed-price marketplace and retirement by burning. We ask:
+Rice methane depends on water management, duration and local conditions~\cite{ipcc2019,nguyen2026}; AWD effects depend on drying severity~\cite{carrijo2017}. Carbon finance must link reported practice, estimated reductions and credit lifecycle. VM0051 requires independent monitoring and verification~\cite{verraVM0051}; formula estimates alone do not certify reductions. GreenPaddy studies screening of suspicious reports followed by contract-enforced issuance, trading and retirement. We ask:
 \begin{description}
-  \item[RQ1] What range of estimated credits and gross income per hectare-season follows
-  from national and field-study emission factors and at least two sourced credit prices?
-  \item[RQ2] How do Isolation Forest, a formula-based rule, registry checks and their
-  combination differ in precision, recall and F1 by fraud type, and in manual-review share?
-  \item[RQ3] Do the contracts enforce authorised, single issuance and retirement under the
-  registered tests, and what gas costs and Sepolia confirmation latencies do they incur?
+  \item[RQ1] What credit and gross-income ranges follow from national/field-study factors and two sourced prices?
+  \item[RQ2] How do IF, rule, registry and combined screening differ by fraud type and review workload?
+  \item[RQ3] Do contracts enforce authorised, single issuance and retirement, and at what gas and Sepolia latency?
 \end{description}
-The evaluation isolates three contributions:
+The three contributions are:
 \begin{enumerate}
-  \item \textbf{I1: layered screening.} Measure per-type detection and review workload;
-  ablate the rule, Isolation Forest and registry checks to identify their separate effects.
-  \item \textbf{I2: report-first issuance and burn-on-retirement.} Compare signed minting
-  and retirement with the registered permissive-mint and record-only-retirement baselines.
-  \item \textbf{I3: hash-only evidence.} Compare evidence-hash storage with raw on-chain
-  evidence across input sizes, measuring gas and identifying residual disclosure risks.
+  \item \textbf{I1: layered screening.} Compare per-type detection, review share and layer ablations.
+  \item \textbf{I2: issuance and retirement.} Compare report-first issuance and burning with permissive-mint and record-only-retirement controls.
+  \item \textbf{I3: hash-only evidence.} Compare gas and disclosure with raw on-chain evidence across input sizes.
 \end{enumerate}
-All field reports and fraud labels are simulated; rainfall and emission factors provide
-external inputs. Conclusions are limited to these scenarios and a testnet prototype.
-Final effects will be assessed from frozen runs; no improvement is assumed in advance.
+Field reports and labels are simulated; rainfall and factors are external inputs. Claims are limited to these scenarios and a testnet prototype.
 
 \section{Related Work}\label{sec:related}
-% Writer: Phu. Page budget: approximately 1 page, including the comparison table.
-\paragraph{Rice accounting and digital MRV.}
-The IPCC rice method combines emission factors, cultivation periods and areas, with
-adjustments for management conditions~\cite{ipcc2019}. Nguyen et al.~\cite{nguyen2026}
-compare IPCC Tiers against Vietnamese site measurements and show why the available
-management data matter. Lovell~\cite{lovell2019} uses Sentinel-1 radar and in-situ moisture
-readings to investigate AWD adoption. This supplies evidence about field conditions;
-GreenPaddy instead evaluates suspicious reports generated in simulation. ERA5 provides
-weather context~\cite{hersbach2020}, but rainfall at reanalysis resolution does not verify
-an individual field's irrigation. VM0051's monitoring requirements~\cite{verraVM0051}
-remain outside the certification claims of our prototype.
+\paragraph{Accounting and field evidence.}
+IPCC rice accounting combines factors, duration, area and management~\cite{ipcc2019}; Nguyen et al.~\cite{nguyen2026} evaluate Tiers against Vietnamese measurements. Lovell~\cite{lovell2019} studies AWD adoption with Sentinel-1 and in-situ moisture. GreenPaddy instead evaluates simulated reports: ERA5 supplies weather context~\cite{hersbach2020}, not field irrigation verification. VM0051's monitoring requirements~\cite{verraVM0051} remain outside our certification claims.
 
-\paragraph{Carbon ledgers and lifecycle controls.}
-Sipthorpe et al.~\cite{sipthorpe2022} survey projects from 39 organisations and distinguish
-technical readiness from wider adoption barriers. Verra's 2022 notice prohibits creating
-tokens based on already retired credits~\cite{verra2022tokens}. We use this as a lifecycle
-design lesson: GreenPaddy issues demonstration credits natively and burns them when
-retired; it does not bridge registry credits. ERC-20 specifies token balances and transfers,
-while ERC-191 specifies signed-data framing~\cite{erc20,erc191}. Field-season uniqueness,
-nonce use and the binding of approvals to chain and contract are application-level rules.
-The implementation uses Vyper~\cite{vyper043}; choosing a language does not establish
-correctness, which must be assessed by the registered tests.
+\paragraph{Ledgers and lifecycle.}
+Projects face technical and adoption barriers~\cite{sipthorpe2022}. Verra prohibits tokens based on already retired credits~\cite{verra2022tokens}; GreenPaddy issues demonstration credits natively and burns them, without bridging registry credits. ERC-20 defines balances~\cite{erc20}; ERC-191 frames signed data~\cite{erc191}. Uniqueness, nonces and domain binding are application rules tested in Vyper~\cite{vyper043}.
 
-\paragraph{Anomaly detection and complementary checks.}
-Isolation Forest isolates observations through random partitions; short isolation paths
-indicate anomalies~\cite{liu2008}. It supplies a risk signal, not evidence of fraud.
-GreenPaddy combines it with formula plausibility and registry checks because each layer
-tests a different property. Per-type metrics, review share and ablations will establish
-whether combining layers helps under the simulated conditions. Scores from these reports
-are not directly comparable with field-adoption accuracy in remote-sensing studies.
+\paragraph{Complementary screening.}
+Anomaly is not proof of fraud. Isolation Forest uses isolation depth~\cite{liu2008}. Formula and registry checks test different properties. Ablations and per-type metrics assess review costs; synthetic scores are not field accuracy.
 
-\input{results/tables/Tab_related_scope.tex}
+The tabular scope mapping remains in the repository (R12).
 
 
 \input{docs/week5/phu/method_setup.tex}

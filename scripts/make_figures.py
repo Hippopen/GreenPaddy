@@ -9,6 +9,8 @@ python scripts/make_figures.py latency results/raw/T5-02_latency.csv
 python scripts/make_figures.py latency results/raw/T5-L_latency.csv --expect-windows W1,W2  # GreenPaddy T5-L
 python scripts/make_figures.py gas_vs_size results/raw/T1-05_gas.csv     # GreenPaddy T1-05
 python scripts/make_figures.py t5_gas results/raw/T5_gas.csv              # GreenPaddy T5 (W5-27)
+python scripts/make_figures.py paper_chain results/raw/T1-05_gas.csv results/raw/T5-L_latency.csv  # paper
+python scripts/make_figures.py paper_ml results/tables/Tab_T1-01_summary.csv                          # paper
 """
 import argparse
 
@@ -77,6 +79,8 @@ def fig_latency(a):
     title = None
     if pending:                                       # GreenPaddy T5-L: say which windows are missing
         title = f"Window {', '.join(dict.fromkeys(df['window']))}; {', '.join(pending)} pending"
+    elif a.expect_windows and "window" in df.columns:   # all windows present: say they are pooled
+        title = f"Windows {', '.join(sorted(set(df['window'])))} pooled"
     ax.axhline(0.95, color=GREY, linewidth=0.6, linestyle=":")
     ax.text(ax.get_xlim()[1], 0.95, " p95", va="center", fontsize=6, color=GREY)
     ax.set_xlabel("Confirmation latency on Sepolia (s)")
@@ -165,6 +169,107 @@ def fig_t5_gas(a):
     save(fig, f"Fig_{a.stem}_gas")
 
 
+# ---------------------------------------------------------------- compact paper figures (LNCS width)
+# One style for both: paper_style at the LNCS text width (12.2 cm), two panels side by side,
+# Okabe-Ito colours (checked for colour-vision deficiency) always paired with a marker or line style.
+
+def _panel_label(ax, text):
+    ax.text(-0.02, 1.02, text, transform=ax.transAxes, ha="right", va="bottom", fontsize=8, fontweight="bold")
+
+
+def fig_paper_chain(a):
+    """Fig_paper_chain: (a) T1-05 submitReport gas vs evidence size, ours vs BaselineReport, log y,
+    registered network only; (b) T5-L latency ECDF per window (all functions pooled per window)
+    with the H3d 12 s and 24 s median bounds."""
+    gas = pd.read_csv(a.gas_file)
+    lat = pd.read_csv(a.latency_file)
+    fig, (ax1, ax2) = setup("lncs", height_ratio=0.40, ncols=2, gridspec_kw={"wspace": 0.38})
+
+    d = gas[(gas["metric"] == "gas_used") & (gas["function"] == "submitReport") & (gas["network"] == a.network)]
+    labels = {"baseline": "BaselineReport", "ours": "Ours (hashes)"}
+    means, n_gas = {}, set()
+    for i, m in enumerate(["baseline", "ours"]):      # baseline COLORS[0], ours COLORS[1] as in Fig_T1-05
+        g = d[d["method"] == m].groupby("input_size")["value"].agg(["mean", "min", "max", "size"]).sort_index()
+        g.index = g.index.astype(int)
+        means[m] = g
+        n_gas |= set(g["size"])
+        ax1.errorbar(g.index, g["mean"], yerr=[g["mean"] - g["min"], g["max"] - g["mean"]], color=COLORS[i],
+                     marker=MARKERS[i], linestyle=LINES[i], capsize=2, markersize=4, label=labels[m])
+    for x in means["ours"].index:                     # saving at each size, between the two lines
+        o, b = means["ours"].loc[x, "mean"], means["baseline"].loc[x, "mean"]
+        ax1.text(x, (o * b) ** 0.5, f"−{100 * (1 - o / b):.1f}%", ha="center", va="center", fontsize=7, color=GREY)
+    sizes = sorted(means["ours"].index)
+    ax1.set_xscale("log", base=2)
+    ax1.set_yscale("log")
+    ax1.set_ylim(3e4, 1e7)
+    ax1.set_xticks(sizes, [f"{s} B" if s < 1024 else f"{s // 1024} KB" for s in sizes])
+    ax1.minorticks_off()
+    ax1.set_xlim(sizes[0] / 1.6, sizes[-1] * 1.6)
+    ax1.set_xlabel("Evidence file size")
+    ax1.set_ylabel("Gas per submitReport")
+    ax1.legend(loc="upper left", handlelength=2.2)
+    _panel_label(ax1, "(a)")
+
+    lo, hi = a.bounds
+    ax2.axvspan(lo, hi, color="#F3F4F6", zorder=0, linewidth=0)
+    for b in (lo, hi):
+        ax2.axvline(b, color=GREY, linewidth=0.7, linestyle=":", zorder=1)
+    ax2.text((lo + hi) / 2, 1.03, f"H3d median {lo:g}–{hi:g} s", ha="center", va="bottom", fontsize=6,
+             color=GREY, transform=ax2.get_xaxis_transform())
+    xmax = float(np.ceil(lat["latency_s"].max() / 5) * 5)
+    for j, w in enumerate(sorted(set(lat["window"]))):  # W1 COLORS[2], W2 COLORS[3]: not the method colours
+        x = np.sort(lat.loc[lat["window"] == w, "latency_s"].to_numpy())
+        y = np.arange(1, len(x) + 1) / len(x)
+        c = COLORS[2 + j]
+        ax2.step(np.r_[0, x, xmax], np.r_[0, y, 1], where="post", color=c, linestyle=LINES[j],
+                 label=f"{w} (n={len(x)})\nmedian {np.median(x):.1f} s")
+    ax2.set_xlim(0, xmax)
+    ax2.set_ylim(0, 1.02)
+    ax2.set_xlabel("Confirmation latency on Sepolia (s)")
+    ax2.set_ylabel("Fraction of transactions")
+    ax2.legend(loc="center left", bbox_to_anchor=(0.5, 0.5), handlelength=2.2, fontsize=6.5)  # empty area, x 25-50 s
+    _panel_label(ax2, "(b)")
+    save(fig, "Fig_paper_chain")
+
+
+def fig_paper_ml(a):
+    """Fig_paper_ml: recall and review share at 5% fraud for the 1.5 rule, Isolation Forest, registry
+    and combined detector: mean over the model seeds with the 95% t interval from the T1-01
+    aggregates (Tab_T1-01_summary), and the H2a thresholds (recall >= .65, review <= 10%)."""
+    t = pd.read_csv(a.file).set_index(["method", "metric"])
+    methods = [("rule", "Rule 1.5"), ("isolation_forest", "IF"), ("registry", "Registry"), ("combined", "Combined")]
+    panels = [("recall", "Recall", a.recall_min, "≥"), ("review_share", "Review share", a.review_max, "≤")]
+    fig, axes = setup("lncs", height_ratio=0.40, ncols=2, gridspec_kw={"wspace": 0.32})
+    ns = set()
+    for k, (ax, (metric, ylabel, thr, op)) in enumerate(zip(axes, panels)):
+        x = np.arange(len(methods))
+        for i, (m, _) in enumerate(methods):
+            r = t.loc[(m, metric)]
+            ns.add(int(r["n"]))
+            ax.errorbar(i, r["mean"], yerr=[[r["mean"] - r["ci95_low"]], [r["ci95_high"] - r["mean"]]],
+                        fmt=MARKERS[i], color=COLORS[i], capsize=2.5, markersize=4.5, elinewidth=1)
+            ax.annotate(f"{r['mean']:.2f}".lstrip("0") if metric == "recall" else f"{100 * r['mean']:.1f}%",
+                        (i, r["ci95_high"]), textcoords="offset points", xytext=(0, 3), ha="center",
+                        va="bottom", fontsize=6.5)
+        ax.axhline(thr, color=GREY, linewidth=0.8, linestyle="--", zorder=1)
+        top = 1.0 if metric == "recall" else 0.12
+        ax.set_ylim(0, top)
+        label = f"H2a {op} {thr:.2f}".replace("0.", ".") if metric == "recall" else f"H2a {op} {100 * thr:.0f}%"
+        ax.text(-0.45, thr, label, ha="left", va="bottom",
+                fontsize=6.5, color=GREY)
+        if metric == "review_share":
+            ax.yaxis.set_major_formatter(lambda v, _: f"{100 * v:.0f}%")
+        ax.set_xticks(x, [lab for _, lab in methods])
+        ax.set_xlim(-0.5, len(methods) - 0.5)
+        ax.grid(axis="x", visible=False)
+        ax.set_ylabel(ylabel)
+        _panel_label(ax, f"({'ab'[k]})")
+    n = next(iter(ns)) if len(ns) == 1 else f"{min(ns)}–{max(ns)}"
+    fig.text(0.99, -0.02, f"5% fraud; n = {n} model seeds; bars: 95% CI (rule and registry are deterministic)",
+             ha="right", va="top", fontsize=6, color=GREY)
+    save(fig, "Fig_paper_ml")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -176,9 +281,14 @@ def main():
     gs = sub.add_parser("gas_vs_size"); gs.add_argument("file")
     gs.add_argument("--network", default="anvil", help="network column to plot (default: anvil)")
     t5 = sub.add_parser("t5_gas"); t5.add_argument("file"); t5.add_argument("--stem", default="T5")
+    pc = sub.add_parser("paper_chain"); pc.add_argument("gas_file"); pc.add_argument("latency_file")
+    pc.add_argument("--network", default="anvil", help="T1-05 network to plot (default: anvil, registered)")
+    pc.add_argument("--bounds", type=float, nargs=2, default=(12.0, 24.0), help="H3d median bounds in s")
+    pm = sub.add_parser("paper_ml"); pm.add_argument("file", help="results/tables/Tab_T1-01_summary.csv")
+    pm.add_argument("--recall-min", type=float, default=0.65); pm.add_argument("--review-max", type=float, default=0.10)
     a = p.parse_args()
     {"runs": fig_runs, "gas": fig_gas, "latency": fig_latency, "gas_vs_size": fig_gas_vs_size,
-     "t5_gas": fig_t5_gas}[a.cmd](a)
+     "t5_gas": fig_t5_gas, "paper_chain": fig_paper_chain, "paper_ml": fig_paper_ml}[a.cmd](a)
 
 
 if __name__ == "__main__":

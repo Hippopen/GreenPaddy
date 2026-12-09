@@ -432,6 +432,56 @@ streamlit run dapp/app.py    # choose "sepolia" under Network in the sidebar
 - runs the deploy, register and mint scripts, then report → approval → mint → list → buy → retire;
 - runs `sepolia_flow.py` on Anvil, including its refusals, a re-run after a stop, and the retry of a failed gas estimate.
 
+### Reproduce the results
+
+**Setup:** three Python environments, each from the repo root:
+
+| Environment | Install | Used for |
+|---|---|---|
+| 1. Data and ML | `python -m venv .venv` then `.venv/Scripts/python -m pip install -r requirements.txt` (pinned) | dataset generation and the ML runs (`scripts/run_ml.py`) |
+| 2. Chain | `requirements-chain.txt` (Ape, Vyper, web3, Streamlit; see its header) + Foundry's `anvil` | contracts, tests, gas and Sepolia scripts, the DApp |
+| Tables and figures | `pip install -r requirements-results.txt` (or environment 1) | `make results` |
+
+**Frozen code:** every final run uses the contracts and shared code of the annotated tag **`m2-freeze`** (commit `499c8e6`, 07/12/2026). `git checkout m2-freeze` gives that state. Scripts added after the freeze change no contract or `greenpaddy/` file (DEVIATIONS D10, D12, D23).
+
+**Rebuild every table and figure** from `results/raw/`:
+
+```bash
+make results                     # Windows without GNU make: mingw32-make results
+make results PY=.venv/Scripts/python   # pick the Python to use
+```
+
+- Tables go to `results/tables/` (`.csv` and `.tex`), figures to `results/figures/` (`.pdf` for the paper, `.png` at 300 dpi). The `Makefile` lists one line per output.
+- The raw files come from the run scripts named in the `Makefile` header and in `results/RESULTS_MANIFEST.csv`. `make` does not re-run experiments or send transactions.
+- On another machine, the ML `.csv` tables can differ in the last floating-point digit (about 1e-16). The `.tex` tables are identical.
+
+**Where the results are described:**
+
+- `results/RESULTS_MANIFEST.csv`: one row per table, figure or raw file (`R1`, `R2`, ...), with its source data, command, commit and date.
+- `results/DEVIATIONS.md`: every change from the registered plan (`D01`, `D02`, ...), with the reason and the effect on the results.
+- `docs/week5/RESULTS_SUMMARY.md`: verdict and key numbers for each hypothesis, and each deviation in one line.
+
+**Deployed on Sepolia** (chain ID 11155111; contracts from `499c8e6`; first deployment block 12,287,401; source: the `sepolia` entry of `deployments.json`):
+
+| Contract | Address |
+|---|---|
+| GreenPaddyCredit | [`0xfD9F61229843Cc6684477a3B020beeBd239A5d4B`](https://sepolia.etherscan.io/address/0xfD9F61229843Cc6684477a3B020beeBd239A5d4B) |
+| Marketplace | [`0xc6d2fEb425cF306E4da814BFf917A0528d5F5327`](https://sepolia.etherscan.io/address/0xc6d2fEb425cF306E4da814BFf917A0528d5F5327) |
+| TestUSD | [`0x23CdB46bEd299df4580A6CDd5e4ad60213064cBb`](https://sepolia.etherscan.io/address/0x23CdB46bEd299df4580A6CDd5e4ad60213064cBb) |
+
+The trusted verifier is `0xd30157b96BB5C3D5a13574E1a267af5e1B80B78B`. These contracts hold test tokens only.
+
+**Run the DApp** (environment 2):
+
+```bash
+streamlit run dapp/app.py        # pages: Cooperative, Verifier, Buyer, Dashboard
+```
+
+- Choose `local` or `sepolia` under Network in the sidebar. The DApp reads the contract addresses from `deployments.json` and loads `.env` itself.
+- Reading on Sepolia needs only `SEPOLIA_RPC_URL`. Sending from a page needs that role's `*_PRIVATE_KEY` in `.env` (names in `.env.example`); the DApp never shows a key.
+- If the RPC has pruned old event logs, the DApp and Dashboard show events from the last `DAPP_LOG_LOOKBACK_BLOCKS` blocks (default 9000) and say so on the page.
+- For a local run, start `anvil` and run the deploy, register and mint scripts first (Anvil block above).
+
 **Project documents:**
 
 | File | What it is |

@@ -6,10 +6,12 @@ never overrides a variable that is already set:
 
     python scripts/latency_sepolia.py --window W1              # Sepolia: shows the plan, asks once
     python scripts/latency_sepolia.py --window W1 --dry-run    # rehearsal on the Anvil at 127.0.0.1:8545
+    python scripts/latency_sepolia.py --window W1 --check      # Sepolia, read-only: fields and seasons, sends nothing
 
 Per window, measured one at a time, on the contracts in deployments.json:
-    10 x GreenPaddyCredit.submitReport    1 t each, on the coop's registered demo fields (from the
-                                          FieldRegistered events), each with a new season code and
+    10 x GreenPaddyCredit.submitReport    1 t each, on the coop's registered demo fields (the fields
+                                          of configs/demo_fields.yaml whose fieldCooperative is the coop),
+                                          each with a new season code (no report, not credited) and
                                           new evidence (SHA-256 of a text naming the window and season)
     10 x GreenPaddyCredit.approveAndMint  1 t each, the verifier's approval signed with
                                           greenpaddy/onchain.py sign_approval, sent by the coop
@@ -23,8 +25,11 @@ the time from sending the signed transaction (eth_sendRawTransaction) to the mom
 seen; the receipt is polled every 1 s (so the resolution is about 1 s), for at most 10 min. The
 receipt is the one confirmation; then the script waits for one more block before the next transaction.
 
-RPC lag (load-balanced public RPC): event reads stop at head - 3, and a failed gas estimate (nothing
-sent) is retried twice, 15 s apart. The script keeps each account's nonce itself after the first read.
+No event logs are read (public RPCs prune old logs: "pruned history unavailable"). Fields and free
+seasons come from view calls: fieldCooperative, registeredArea, reportedAmount and credited; the
+listing ID comes from the list transaction's own receipt.
+RPC lag (load-balanced public RPC): a failed gas estimate (nothing sent) is retried twice, 15 s apart.
+The script keeps each account's nonce itself after the first read.
 
 Output: one row per measured transaction, appended to results/raw/T5-L_latency.csv (Sepolia) or
 results/logs/T5-L_latency_anvil.csv (--dry-run; git-ignored, never a result):
@@ -43,6 +48,7 @@ Environment (.env):
                              the rehearsal, as for deploy/register/mint on Anvil)
     VERIFIER_KEY             the verifier's private key, only to sign the approvals in memory;
                              never printed, logged or written
+    GREENPADDY_SALT          to compute the demo fields' hashes (as register_fields.py); never printed
     SEPOLIA_RPC_URL          used as WEB3_PROVIDER_URI unless that is set (Ape picks a public RPC otherwise)
 Nothing is sent unless: no tracked file is modified; deployments.json matches the chain; the
 verifier is trusted; the coop has a registered demo field; the buyer holds the TestUSD for 10 buys;
@@ -71,7 +77,9 @@ from eth_utils import keccak  # noqa: E402
 from web3.exceptions import TransactionNotFound  # noqa: E402
 
 from greenpaddy.deployments import entry, git_commit, network_key, required_address  # noqa: E402
-from greenpaddy.onchain import evidence_hash, field_season_key, season_code, sign_approval  # noqa: E402
+from greenpaddy.onchain import (  # noqa: E402
+    evidence_hash, field_hash, field_season_key, registry_salt, season_code, sign_approval,
+)
 
 
 def _load(name: str, path: Path):
@@ -82,6 +90,7 @@ def _load(name: str, path: Path):
 
 
 flow = _load("gp_sepolia_flow", ROOT / "scripts" / "sepolia_flow.py")   # accounts, verifier key, price rule
+register = _load("gp_register_fields_t5l", ROOT / "scripts" / "register_fields.py")   # demo field list
 
 SCENARIO = "T5-L"
 WINDOWS = ("W1", "W2")
@@ -95,7 +104,6 @@ PRIORITY_FEE = 1_500_000_000                      # 1.5 gwei
 POLL_S = 1.0
 RECEIPT_TIMEOUT_S = 600
 INCLUDED_LIMIT_S = 180
-HEAD_LAG = 3                                      # event reads stop at head - 3
 RETRIES = 2
 RETRY_DELAY_S = 15
 # Upper bounds per call for the ETH check (Sepolia receipts of W5-23 were 245,596 / 586,613 /
@@ -136,16 +144,21 @@ def append_csv(path: Path, columns: tuple, row: dict):
         writer.writerow({k: row.get(k, "") for k in columns})
 
 
-def registered_fields(credit, coop: str, start_block: int, last_block: int) -> list[tuple[bytes, int]]:
-    """(fieldHash, area) of the coop's fields, from FieldRegistered events up to last_block (head - 3)."""
-    if last_block < start_block:
-        return []
+def registered_fields(credit, coop: str) -> list[tuple[str, bytes, int]]:
+    """(field ID, fieldHash, on-chain area) of the demo fields of configs/demo_fields.yaml that are
+    registered to the coop, in the file's order. View calls only (fieldCooperative, registeredArea):
+    no event logs, so it works on an RPC that has pruned the deployment's history."""
+    try:
+        salt = registry_salt()
+    except RuntimeError as error:                 # GREENPADDY_SALT missing; the message has no salt
+        raise SystemExit(str(error)) from None
     out = []
-    for log in credit.FieldRegistered.range(start_block, last_block + 1, search_topics={"cooperative": coop}):
-        a = log.event_arguments
-        fh = bytes(a["fieldHash"])
-        if fh not in {f for f, _ in out}:
-            out.append((fh, int(a["registeredArea"])))
+    for fid, _ in register.read_fields():
+        fh = field_hash(fid, salt)
+        if credit.fieldCooperative(fh) == coop:
+            area = int(credit.registeredArea(fh))
+            if area > 0:
+                out.append((fid, fh, area))
     return out
 
 
@@ -286,8 +299,9 @@ class Sender:
                          f"the rows before it are kept. Run the window again for a new set.")
 
 
-def run(window: str, dry_run: bool, count: int = N_PER_FUNCTION, ask: bool = True):
-    """One window of T5-L on the connected network (Anvil only with dry_run, Sepolia only without)."""
+def run(window: str, dry_run: bool, count: int = N_PER_FUNCTION, ask: bool = True, check: bool = False):
+    """One window of T5-L on the connected network (Anvil only with dry_run, Sepolia only without).
+    check: run every check, show the plan (fields, areas, seasons) and stop; nothing is signed or sent."""
     if window not in WINDOWS:
         raise SystemExit(f"--window must be one of {', '.join(WINDOWS)}")
     commit = git_commit()
@@ -308,15 +322,13 @@ def run(window: str, dry_run: bool, count: int = N_PER_FUNCTION, ask: bool = Tru
     market = project.Marketplace.at(dep["Marketplace"])
     usd = project.TestUSD.at(dep["TestUSD"])
 
-    if dry_run:
-        chain.mine(HEAD_LAG)                      # Anvil mines on demand: let the setup sink below head - 3
     coop = pick_account("COOP_ALIAS", "COOPERATIVE_ADDRESS", dry_run)
     buyer = pick_account("BUYER_ALIAS", "BUYER_ADDRESS", dry_run)
     verifier = flow.verifier_account()
 
-    last = w3.eth.block_number - HEAD_LAG
-    fields = [fh for fh, area in registered_fields(credit, coop.address, int(dep["start_block"]), last)
-              if area * credit.MAX_PER_HA() // 100 >= AMOUNT]
+    registered = [(fid, fh, area) for fid, fh, area in registered_fields(credit, coop.address)
+                  if area * credit.MAX_PER_HA() // 100 >= AMOUNT]
+    fields = [fh for _, fh, _ in registered]
     pay_each = flow.cost(AMOUNT)
     base = int(w3.eth.get_block("latest")["baseFeePerGas"])
     max_fee = 2 * base + PRIORITY_FEE
@@ -327,8 +339,8 @@ def run(window: str, dry_run: bool, count: int = N_PER_FUNCTION, ask: bool = Tru
     if not credit.isVerifier(verifier.address):
         problems.append(f"VERIFIER_KEY's address {verifier.address} is not a verifier on GreenPaddyCredit")
     if not fields:
-        problems.append(f"no demo field is registered to the coop {coop.address} (FieldRegistered up to "
-                        f"block {last}): run scripts/register_fields.py first")
+        problems.append(f"no demo field is registered to the coop {coop.address} (fieldCooperative of "
+                        f"the fields in configs/demo_fields.yaml): run scripts/register_fields.py first")
     if usd.balanceOf(buyer) < count * pay_each:
         problems.append(f"the buyer holds less than {count * pay_each / 10**18:,.2f} TestUSD: run scripts/mint_testusd.py")
     for who, acct, gas in (("coop", coop, coop_gas), ("buyer", buyer, buyer_gas)):
@@ -358,6 +370,15 @@ def run(window: str, dry_run: bool, count: int = N_PER_FUNCTION, ask: bool = Tru
     print(f"  max cost  coop {coop_gas * max_fee / 10**18:.5f} ETH, buyer {buyer_gas * max_fee / 10**18:.5f} ETH "
           f"(base fee {base / 1e9:.6f} gwei)")
     print(f"  log       {latency_path}" + (f"  (already {earlier} rows for {window})" if earlier else ""))
+    if check:
+        names = {fh: fid for fid, fh, _ in registered}
+        for fid, _, area in registered:
+            print(f"  field     {fid:<14} area {area / 100:.2f} ha (cap {area * credit.MAX_PER_HA() // 100 / CREDIT:g} t)")
+        for i, (fh, season, key) in enumerate(plan, 1):
+            print(f"  season {i:>2}  {names[fh]:<14} {season}  reported {credit.reportedAmount(key)}  "
+                  f"credited {credit.credited(key)}")
+        print("Check only: nothing was signed or sent.")
+        return []
 
     autosigned = []
     if not dry_run:
@@ -419,6 +440,7 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--window", required=True, choices=WINDOWS)
     ap.add_argument("--dry-run", action="store_true", help="rehearse on the Anvil at 127.0.0.1:8545")
+    ap.add_argument("--check", action="store_true", help="read-only: show the fields and seasons, send nothing")
     a = ap.parse_args(argv)
     os.chdir(ROOT)
     try:
@@ -433,7 +455,7 @@ def main(argv=None):
     logger.set_level("WARNING")                   # no "Confirmed <tx>" line per transaction
     choice = "ethereum:local:foundry" if a.dry_run else "ethereum:sepolia:node"
     with ape.networks.parse_network_choice(choice):
-        run(a.window, a.dry_run)
+        run(a.window, a.dry_run, check=a.check)
 
 
 if __name__ == "__main__":

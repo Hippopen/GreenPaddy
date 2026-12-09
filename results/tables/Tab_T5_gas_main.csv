@@ -1,7 +1,7 @@
-function,configuration,estimate,default_mean,default_diff_pct,amsterdam_mean,amsterdam_diff_pct,sepolia_gas,sepolia_configuration,sepolia_vs_amsterdam_pct
-submitReport,first report of a field-season,77300,75745.2,-2.011,245585.2,217.704,245596.0,,0.004
-approveAndMint,very first mint of the contract,154244,152495.0,-1.134,586595.0,280.303,586613.0,,0.003
-approveAndMint,"later mint, after 100 earlier mints",120044,118293.8,-1.458,390753.8,225.509,,,
-list,first listing of the marketplace,151580,130301.0,-14.038,491265.0,224.096,479661.0,"first listing of the marketplace, seller lists whole balance",
-buy,"partial fill, new buyer, seller's first sale",105296,108094.0,2.657,307734.0,192.256,272898.0,"full fill, new buyer, seller's first sale",
-retire,beneficiary of 32 byte(s),38017,36742.0,-3.354,45142.0,18.742,35953.0,"beneficiary of 14 byte(s), whole balance",
+function,configuration,estimate,default_n,default_mean,default_std,default_diff_pct,amsterdam_n,amsterdam_mean,amsterdam_std,amsterdam_diff_pct,sepolia_gas,sepolia_configuration,sepolia_vs_amsterdam_pct
+submitReport,first report of a field-season,77300,10,75745.2,3.8,-2.011,10,245585.2,3.8,217.704,245596.0,,0.004
+approveAndMint,very first mint of the contract,154244,10,152495.0,11.7,-1.134,10,586595.0,11.7,280.303,586613.0,,0.003
+approveAndMint,"later mint, after 100 earlier mints",120044,10,118293.8,12.9,-1.458,10,390753.8,12.9,225.509,,,
+list,first listing of the marketplace,151580,10,130301.0,0.0,-14.038,10,491265.0,0.0,224.096,479661.0,"first listing of the marketplace, seller lists whole balance",
+buy,"partial fill, new buyer, seller's first sale",105296,10,108094.0,0.0,2.657,10,307734.0,0.0,192.256,272898.0,"full fill, new buyer, seller's first sale",
+retire,beneficiary of 32 byte(s),38017,10,36742.0,0.0,-3.354,10,45142.0,0.0,18.742,35953.0,"beneficiary of 14 byte(s), whole balance",
