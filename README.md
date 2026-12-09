@@ -4,7 +4,28 @@
 
 IS355 Blockchain Technology, final project. Group A2 (Carbon Credit), Level 3, Track A (with AI/ML).
 
-> Status (19/11/2026): Week 3 deliverables in review. Next deadline: **Friday 20/11/2026**, Week 3 progress report.
+> Status: Week 5 report submitted 09/12/2026, release `v1.0-report`; contracts `m2-freeze` (`499c8e6`), results `m3-tests` (`042ae6b`).
+
+### Week 5 results
+
+One line per registered hypothesis (details, sources and manifest rows: [RESULTS_SUMMARY.md](docs/week5/RESULTS_SUMMARY.md)). 12 supported, H3d not supported; T6 partial.
+
+- **H1** Supported: honest median 1.724–1.751 t/ha in all 5 datasets (target 1.54–4.82).
+- **H1b** Supported: Tier 2 closer than Tier 1 in 5/5 datasets.
+- **H2a** Supported: recall .712, review share .069 at 5% fraud (targets ≥ .65, ≤ 10%).
+- **H2b** Supported: paired F1 difference +.335, 95% CI [.303, .368].
+- **H2c** Supported: phantom-AWD Isolation Forest recall .80, Wilson [.66, .89]; rule 0.
+- **H2d** Supported: slight-inflation recall .08 (IF/combined), 0 (rule/registry), below .20.
+- **H3a** Supported: gas estimate within 50% in 41/41 configurations.
+- **H3b** Supported: 44/44 registered T3/T4 checks pass.
+- **H3c** Supported: later-mint gas change +0.002% (1 vs 100 earlier mints).
+- **H3d** Not supported: 5/8 Sepolia latency medians just below 12 s (11.28–11.49 s); none above 24 s; 80/80 included within 180 s.
+- **H3e** Supported: 8/8 issuance attacks blocked; 200/200 replay/domain property cases rejected.
+- **H3f** Supported: 0/200 sequences reuse retired credits (baseline 141/200).
+- **H3g** Supported: 0.005% gas spread across evidence sizes, 91.9% saving at 1 KB, 0 personal fields on-chain.
+- **T6** (DApp end-to-end, no hypothesis) Partial: Anvil 3+3 runs, Sepolia 1 (T6-01); Sepolia repeats open.
+
+Paper: [1_GreenPaddy_IS355_Week5_Report.pdf](docs/week5/1_GreenPaddy_IS355_Week5_Report.pdf) · Deviations from the plan: [results/DEVIATIONS.md](results/DEVIATIONS.md) · Every table and figure: [results/RESULTS_MANIFEST.csv](results/RESULTS_MANIFEST.csv)
 
 ---
 
@@ -222,32 +243,32 @@ Week 3 results per fraud type are in `docs/week3/` (Nhi's Week 3 report). One ho
 
 ## 10. Plan and timeline
 
-Dates after 20/11 are **estimates** (one deadline every Friday) until the course schedule is confirmed.
+Dates up to 09/12/2026 are actual; later dates are the course deadlines.
 
 | Phase | When | Goal | Main deliverables | Targets |
 |---|---|---|---|---|
 | **0. Proposal** | Weeks 1–2 | Topic and proposal | Proposal, registration, dataset v1 | Done |
-| **1. Week 3 sprint** | 16–20/11/2026 | Answer the lecturer's feedback | Week 3 report, generator v2, AI results per fraud type, on-chain table, test plan, mock-ups | T1–T5 |
-| **2. Build** | Weeks 4–6, to ~11/12 | Every part works on a local chain | Contracts + tests, final model, DApp v1, dashboard v1 | T6, T7 |
-| **3. Integrate and test** | Weeks 7–8, to ~25/12 | Full flow on Sepolia; final RQ results | Deployed contracts, demo flow, RQ1–RQ3 results | T8–T11 |
-| **4. Report and demo** | Weeks 9–10, to ~08/01/2027 | Submit and defend | Code, report PDF, slides, demo video, README | T12 |
+| **1. Week 3 sprint** | 16–20/11/2026 | Answer the lecturer's feedback | Week 3 report, generator v2, AI results per fraud type, on-chain table, test plan, mock-ups | T1–T5, done |
+| **2. Build** | Week 4 – 07/12/2026 | Every part works on a local chain | Contracts + tests, final model, DApp v1, dashboard v1; tags `m1-impl` and `m2-freeze` (07/12) | T6, T7, done |
+| **3. Integrate and test** | 07–09/12/2026 | Full flow on Sepolia; registered tests | Sepolia deployment and flow, T1–T7 results, tag `m3-tests` (09/12) | T8–T11 |
+| **4. Report and defense** | Week 5 – Week 7 | Submit, revise and defend | Lab 5 report 09/12/2026 (submitted, `v1.0-report`); revision 14/12/2026; final report 18/12/2026; defense in Week 7 | T12 |
 
 **Targets:**
 
-| ID | Target | Deadline |
-|---|---|---|
-| T1 | Week 3 progress report submitted | 20/11/2026 |
-| T2 | Harder, realistic dataset (6 fraud types, settings table) | 18/11/2026 |
-| T3 | Honest AI evaluation (split, per-type results) | 18/11/2026 |
-| T4 | On-chain design fixed | 18/11/2026 |
-| T5 | Fair, agreed roles | 16/11/2026 |
-| T6 | Contracts work on a local chain | ~11/12/2026 |
-| T7 | DApp v1 works locally | ~11/12/2026 |
-| T8 | Full flow on Sepolia | ~25/12/2026 |
-| T9 | RQ1 answered | ~25/12/2026 |
-| T10 | RQ2 answered | ~25/12/2026 |
-| T11 | RQ3 answered | ~25/12/2026 |
-| T12 | Final deliverables submitted | ~08/01/2027 |
+| ID | Target | Deadline | Status |
+|---|---|---|---|
+| T1 | Week 3 progress report submitted | 20/11/2026 | Done 20/11/2026 |
+| T2 | Harder, realistic dataset (6 fraud types, settings table) | 18/11/2026 | Done 18/11/2026 (generator v2) |
+| T3 | Honest AI evaluation (split, per-type results) | 18/11/2026 | Done 18/11/2026 (60/20/20 split, per-type results) |
+| T4 | On-chain design fixed | 18/11/2026 | Done 19/11/2026 (interfaces v0.5); contracts frozen at `m2-freeze` 07/12/2026 |
+| T5 | Fair, agreed roles | 16/11/2026 | Done by 19/11/2026 (roles in Section 11) |
+| T6 | Contracts work on a local chain | 07/12/2026 | Done 07/12/2026 (`m1-impl`; 44/44 registered checks on Anvil) |
+| T7 | DApp v1 works locally | 08/12/2026 | Done 08/12/2026 (T6 runs on Anvil, 3+3) |
+| T8 | Full flow on Sepolia | 18/12/2026 | |
+| T9 | RQ1 answered | 18/12/2026 | |
+| T10 | RQ2 answered | 18/12/2026 | |
+| T11 | RQ3 answered | 18/12/2026 | |
+| T12 | Final deliverables submitted and defended | 18/12/2026; defense Week 7 | |
 
 The full task list (49 tasks with IDs, deadlines, hours and owners) is in `GreenPaddy_Project_Plan.xlsx`.
 
@@ -285,6 +306,7 @@ The lecturer praised the Vietnamese context, the clear formula and calibration c
 | Add a peer-reviewed dMRV or fraud paper | Week 3 | Lovell (2019), ISPRS IJGI | W3-14 |
 | AI vs rule per fraud type + manual-review share | Week 3 | Results table | W3-07, I-05 |
 | On-chain data table | Week 3 | Table with all 6 items | W3-08 |
+| Explain the dataset in more detail | Week 5 | Paper §4.1 Dataset | Nhi's dataset section (R51) |
 
 ---
 
