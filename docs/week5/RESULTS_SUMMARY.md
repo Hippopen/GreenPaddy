@@ -1,0 +1,59 @@
+# Results summary (M3, 9 December 2026)
+
+One row per registered hypothesis, as in the verdict table `results/tables/Tab_W5_verdicts.tex` (manifest R15).
+All final runs use contracts `499c8e6` (tag `m2-freeze`). "Rows" are `result_id`s in `results/RESULTS_MANIFEST.csv`.
+
+## Hypotheses
+
+| ID | Verdict | Key numbers | Source file | Manifest row |
+|---|---|---|---|---|
+| H1 | Supported | Honest median 1.724–1.751 t/ha in all 5 datasets (target 1.54–4.82) | `results/tables/Tab_T7-02_datasets.csv` | R43 |
+| H1b | Supported | Tier 2 closer than Tier 1 in 5/5 datasets | `results/tables/Tab_T7-03_factors.csv` | R45 |
+| H2a | Supported | Recall .712, review share .069 at 5% fraud, n = 5 (targets ≥ .65, ≤ 10%) | `results/tables/Tab_T1-01_summary.csv` | R37 |
+| H2b | Supported | Paired F1 difference +.335, 95% CI [.303, .368] | `results/tables/Tab_T1-01_paired.csv` | R38 |
+| H2c | Supported | Phantom-AWD IF recall .80, Wilson [.66, .89], 46 distinct cases (D25); rule 0 | `results/tables/Tab_T1-02_phantom.csv` | R39 |
+| H2d | Supported | Slight-inflation recall .08 IF/combined, 0 rule/registry (target < .20) | `results/tables/Tab_T7-02_per_type.csv` | R44 |
+| H3a | Supported | Gas estimate error ≤ 50% in 41/41 configurations, 10 calls each | `results/raw/T5_gas.csv`, `results/tables/Tab_T5_gas.csv` | R21–R22 |
+| H3b | Supported | 44/44 registered T3/T4 checks pass, 0 failures/errors/skips | `results/raw/T3_T4_tests.xml` | R6 |
+| H3c | Supported | Later-mint gas change +0.002% (1 vs 100 prior mints), n = 10 per state | `results/tables/Tab_T5_gas.csv` | R22 |
+| H3d | **Not supported** | 5/8 window medians below 12 s (11.28–11.49 s); none above 24 s; 80/80 included within 180 s; both windows (W2 08/12, W1 09/12 late, D27) | `results/raw/T5-L_latency.csv`, `results/tables/Tab_T5-L_latency.csv`, `results/figures/Fig_T5-L_latency_ecdf.pdf` | R26–R28 |
+| H3e | Supported | 8/8 attacks blocked; 200/200 replay/domain property cases rejected | `results/tables/Tab_T1-03_attacks.csv`, `results/tables/Tab_W5_chain_paper.tex` | R1, R20 |
+| H3f | Supported | 0/200 sequences with reuse (ours) vs 141/200 (baseline) | `results/tables/Tab_W5_chain_paper.tex` (from `Tab_T1-04_reuse.csv`, R2) | R10 |
+| H3g | Supported | 0.005% gas spread, 91.9% saving at 1 KB, 0 personal fields, n = 10 per size/design | `results/tables/Tab_W5_chain_paper.tex` | R11 |
+
+Notes: T7-01 at 10% fraud is borderline (+0.142, CI [0.111, 0.173], D26), not a clean robustness pass.
+T6-01/T6-02 (Sepolia end-to-end) have no final raw rows yet; see "Open" below.
+
+## Deviations (one line each, `results/DEVIATIONS.md`)
+
+- **D01** Milestone dates moved (M1 06/12, M2 07/12, M3 09/12, M4 10/12) with tags `m1-impl`, `m2-freeze`, `m3-tests`, `v1.0-report`.
+- **D02** All pre-`m2-freeze` runs are pilots, kept separate from final runs; failed final runs are kept with a failure status.
+- **D03** Proposed second T5-L window (Mon 07/12); superseded by D12.
+- **D04** Sepolia budget for T5-L/T6: any faucet-driven reduction must record registered vs attempted/successful/failed counts; no guessed n.
+- **D05** Additional analyses (W5-42) listed separately from registered comparisons; not claimed as run.
+- **D06** T7-03 field-study factor set: EF 2.96, SFw 0.40 (multiple drainage, Vo et al. 2024) and IPCC 0.71 for single drainage.
+- **D07** Combined PR-AUC ranking rule (any-layer flag first, then mean of scaled scores); descriptive, not a calibrated probability.
+- **D08** Pilot ML environment differed from the pinned one; closed by D13.
+- **D09** Contract interface v0.9 (zero-address checks) and shared signing helpers in `greenpaddy/onchain.py`; history of the proposal.
+- **D10** T1-03/04/05 and T4-08/09 configs and run scripts added after the freeze; contracts and `greenpaddy/` unchanged.
+- **D11** Addition: T1-05 also run on Anvil `--hardfork amsterdam` (label `anvil-glamsterdam`).
+- **D12** T5-L script written after the freeze; both Sepolia windows ran (W2 08/12 20:01–20:20, W1 09/12 10:36–10:54 ICT, late), 40 measured tx each.
+- **D13** Final ML runs used the pinned `.venv` (scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1, scipy 1.18.1) on Python 3.13.7; closes D08.
+- **D14** M2 freeze was 2 h 14 min late (tag 07/12 14:13:39 ICT at `499c8e6`); tag not moved.
+- **D15** T7-01 keeps the 1.5 threshold at every fraud rate; IF contamination re-tuned per dataset.
+- **D16** EthTester pilots stay pilot-only; final Anvil JUnit (R6) and T5 gas (R21–R25) retained.
+- **D17** T4-02 property callers are the ten Ape test accounts (admin, two coops, buyer, six without roles).
+- **D18** Historical T5-L window/budget proposal (4 functions x 10 tx x 2 windows); superseded by D12. Its status line still reads "W1 pending"; D12/D27 are current.
+- **D19** Actual machine and Anvil environment recorded (Windows 11, Anvil 1.10.1 Bpo1); `chain.isolate()` issue in Ape 0.8.5 noted.
+- **D20** Results `.tex` delivery moved one day earlier to 08/12 evening.
+- **D21** W5-25 dashboard added after the freeze (read-only); UI checks are not registered evidence.
+- **D22** Reserved for T6-01 (Sepolia run moved from season 20262 to 20263); **not yet written**.
+- **D23** T5 gas runner added after the freeze; extra `amsterdam` hardfork run; 820 final rows.
+- **D24** Registered T3/T4 suite ran on Anvil only, not on Sepolia; T4-06 needs Anvil.
+- **D25** Wilson intervals of pooled per-type recall use distinct test cases, not seed x case counts.
+- **D26** T7-01 at 10% fraud reported as borderline (CI crosses 0.15).
+- **D27** T5-L W1 ran 09/12 10:36–10:54 ICT, 36 min after its window, before the `m3-tests` tag.
+
+## Open
+
+- **T6-01 / T6-02**: no final raw rows in `results/raw/`, no manifest rows, no D22. On-chain (read-only check, 09/12): season 20262 has a report of 25 t that was never credited (its evidence hash was already used, so the mint was refused in the DApp dry-run; no failed transaction on chain); season 20263 has the full flow, all successful (blocks 12300673–12300752).
