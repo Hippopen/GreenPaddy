@@ -1,6 +1,6 @@
 \begin{table}[htbp]
 \centering\small
-\caption{Part 1 (R13): plan and retained official evidence on 8 December (main \texttt{72017a5}). Functional/security cases and T5 gas cards are grouped; the CSV retains one row per individual ID.}\label{tab:progress}
+\caption{Part 1 (R13): plan and retained official evidence on 9 December (main \texttt{e80939c}). Functional/security cases and T5 gas cards are grouped; the CSV retains one row per individual ID.}\label{tab:progress}
 \begin{tabular}{@{}L{0.15\linewidth}L{0.30\linewidth}cL{0.07\linewidth}L{0.17\linewidth}@{}}
 \toprule
 Scenario & Plan / retained & State & Raw & Result \\
@@ -17,19 +17,19 @@ T4-01--06 & 6 cards / 6 & C & J & R6 \\
 T4-07--11 & 5 cards / 5 & C & D, J & R6, R5, R17 \\
 T4-12--13 & 2 cards / 2 & C & J & R6 \\
 T5-01--07 & 410 calls / 410 & C & G & R21--25 \\
-T5-L & 80 tx / 40 (W2) & P & L & R26--28 \\
+T5-L & 80 tx / 80 & C & L & R26--28 \\
 T6 & card n ? / 0 & P & F & R14 (demo only) \\
 T7-01 & 15 pairs / 15 & C & M & R33, R42 \\
 T7-02 & 25 pairs / 25 & C & M & R34, R43--44 \\
 T7-03 & 5 datasets / 5 & C & M & R35, R45 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize C = Complete for the stated output; P = Partial; N = Not run (no retained official output). N does not establish that an owner has never executed a local run. R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork calls (41 configurations, ten each); the amsterdam addition is separate (D23). T6 still awaits registered repeats. T5-L has 40 W2 transactions; W1 is due 9 December (D12/D18). ML table/manifest integration (R29--50) awaits PR 34.}
+\par\smallskip{\footnotesize C = Complete for the stated output; P = Partial; N = Not run (no retained official output). N does not establish that an owner has never executed a local run. R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork calls; the amsterdam addition is separate (D23). T6 still awaits registered repeats. T5-L has 80 transactions: W2 on 8 December and W1 on 9 December, late (D12/D27).}
 \end{table}
 \noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
 M: \path{raw/<scenario>_runs.csv}; A: \path{raw/T1-03_attacks.csv};
 B: \path{raw/T1-04_sequences.csv}; C: \path{raw/T1-05_gas.csv};
 D: \path{raw/T4-08_09_design_limits.csv}; J: \path{raw/T3_T4_tests.xml};
 G: \path{raw/T5_gas.csv}; L: \path{raw/T5-L_latency.csv}; F: \path{logs/sepolia_flow.csv}.
-Raw runs and prepared ML summaries have separate provenance; R29--50 await PR 34. W1 is pending.
+M/J/G and W1/W2 latency are retained outputs.
 The full per-ID ledger records target units, source, retained counts and missing evidence.

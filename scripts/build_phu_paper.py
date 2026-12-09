@@ -68,7 +68,7 @@ def status_tables():
             plan, state, raw, result = (row[k] for k in
                                        ('paper_count', 'paper_state', 'raw_key', 'paper_result_ids'))
         data.append((identifier, plan, state, raw, result or '--'))
-    text = table('Part 1 (R13): plan and retained official evidence on 8 December (main \\texttt{72017a5}). '
+    text = table('Part 1 (R13): plan and retained official evidence on 9 December (main \\texttt{e80939c}). '
                  'Functional/security cases and T5 gas cards are grouped; '
                  'the CSV retains one row per individual ID.', 'tab:progress',
                  'p{0.15\\linewidth}p{0.30\\linewidth}cp{0.07\\linewidth}p{0.17\\linewidth}',
@@ -76,16 +76,15 @@ def status_tables():
                  'C = Complete for the stated output; P = Partial; N = Not run (no retained '
                  'official output). N does not establish that an owner has never executed a local run. '
                  'R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork '
-                 'calls (41 configurations, ten each); the amsterdam addition is separate (D23). T6 still awaits registered repeats. '
-                 'T5-L has 40 W2 transactions; W1 is due 9 December (D12/D18). '
-                 'ML table/manifest integration (R29--50) awaits PR 34.')
+                 'calls; the amsterdam addition is separate (D23). T6 still awaits registered repeats. '
+                 'T5-L has 80 transactions: W2 on 8 December and W1 on 9 December, late (D12/D27).')
     text = text.replace('\\centering\n', '\\centering\\small\n', 1)
     text += r'''\noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
 M: \path{raw/<scenario>_runs.csv}; A: \path{raw/T1-03_attacks.csv};
 B: \path{raw/T1-04_sequences.csv}; C: \path{raw/T1-05_gas.csv};
 D: \path{raw/T4-08_09_design_limits.csv}; J: \path{raw/T3_T4_tests.xml};
 G: \path{raw/T5_gas.csv}; L: \path{raw/T5-L_latency.csv}; F: \path{logs/sepolia_flow.csv}.
-Raw runs and prepared ML summaries have separate provenance; R29--50 await PR 34. W1 is pending.
+M/J/G and W1/W2 latency are retained outputs.
 The full per-ID ledger records target units, source, retained counts and missing evidence.
 '''
     (ROOT/'results/tables/Tab_W5_progress.tex').write_text(text, encoding='utf-8')
@@ -111,7 +110,7 @@ def verdict_table(attacks, reuse, gas):
     kb = next(r for r in gas if r['Network'] == 'anvil' and r['Method'] == 'ours'
               and r['Evidence size (B)'] == '1024')
     # ML verdicts: Nhi's merged results_ml.tex (R37--46, D25/D26).
-    # Chain verdicts: R6 and registered default-hardfork R21/R22; W2 is incomplete for H3d.
+    # Chain verdicts: R6 and registered default-hardfork R21/R22; H3d from both windows (R26--28).
     data = [
         ('H1', r'Honest median 1.54--4.82 t/ha', '1.724--1.751; 5 datasets (R43)', 'Supported'),
         ('H1b', 'Tier 2 closer than Tier 1 in all five datasets', '5/5 datasets (R45)', 'Supported'),
@@ -122,7 +121,7 @@ def verdict_table(attacks, reuse, gas):
         ('H3a', r'Mean gas estimate error $\leq50\%$ per configuration', '41/41; 10 calls/configuration (R21--22)', 'Supported'),
         ('H3b', 'All specified state/event/revert checks pass', '44/44; 0 failures/errors/skips (R6)', 'Supported'),
         ('H3c', r'Later-mint gas change $<1\%$ (1 vs 100 prior)', r'+.002\%; $n=10$/state (R22)', 'Supported'),
-        ('H3d', r'Registered latency limits in both windows$^{*}$', r'Medians $<12$ s: \texttt{approveAndMint} 11.32 s; retire 11.33 s; W2 40/40 within 180 s; W1 pending (R26--28)', 'Not supported'),
+        ('H3d', r'Registered latency limits in both windows$^{*}$', '5/8 medians below 12 s (11.28--11.49); 80/80 within 180 s (R26--28)', 'Not supported'),
         ('H3e', '8/8 blocked; all replay/domain property cases rejected',
          '8/8; 200/200 each (R1, R20)', 'Supported'),
         ('H3f', 'Ours 0 reuse; baseline at least one',
@@ -132,12 +131,13 @@ def verdict_table(attacks, reuse, gas):
          f"{float(kb['Saving vs baseline (pct)']):.1f}\\% saving; "
          r'0 fields; $n=10$/size/design (R11)', 'Supported'),
     ]
-    text = table('R15: hypothesis audit on 8 December. ML verdicts follow Nhi\'s prepared Results (PR 34, merge pending); '
-                 'H3a/H3c use the registered default hardfork. H3d is provisional until W1.',
+    text = table('R15: hypothesis audit on 9 December. ML verdicts follow Nhi\'s merged Results; '
+                 'H3a/H3c use the registered default hardfork. H3d is final (both windows; 9 December).',
                  'tab:verdict', 'lp{0.31\\linewidth}p{0.31\\linewidth}l',
                  ['ID', 'Expected / acceptance criterion', 'Observed ($n$, uncertainty)', 'Verdict'], data,
-                 r'$^{*}$ H3d is provisionally Not supported: two W2 medians are below 12 s; '
-                 'W1 remains pending. T7-01 at 10\\% fraud is borderline (D26), not a clean '
+                 r'$^{*}$ H3d is rejected if any median in either window is outside 12--24 s: W1 report '
+                 '11.49, mint 11.29, buy 11.28 and W2 mint 11.32, retire 11.33 s are below 12 s; none is above '
+                 '24 s. T7-01 at 10\\% fraud is borderline (D26), not a clean '
                  'robustness pass. Wilson intervals use distinct cases (D25). '
                  'No CI is inferred for deterministic attack/sequence counts; gas ranges appear '
                  r'in Table~\ref{tab:paper-gas}.')

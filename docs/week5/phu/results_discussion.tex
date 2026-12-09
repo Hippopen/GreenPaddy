@@ -1,6 +1,6 @@
 \section{Results}\label{sec:results}
 \subsection{Evidence at the 8 December Cut-off}
-Main \texttt{72017a5} retains R6 JUnit, R21--25 gas and R26--28 W2 latency. Prepared ML passages and R29--50 await Nhi's PR~34. W1 is due 9 December, 08:00--10:00 Saigon; registered T6 awaits Loc (Table~\ref{tab:progress}). D13 records Python 3.13.7 with pinned libraries; EthTester pilots remain separate (D16).
+Main \texttt{e80939c} includes Nhi's merged ML outputs (R29--50), R6 JUnit, R21--25 gas and both latency windows (R26--28). W1 ran late on 9 December (D27); registered T6 awaits Loc (Table~\ref{tab:progress}). D13 records Python 3.13.7 with pinned libraries; EthTester pilots remain separate (D16).
 
 \subsection{Screening, Robustness and Income}\label{sec:res-ml}
 At 5\% fraud, the combined detector achieved F1 $0.598\pm0.026$, versus $0.262$ for the fixed-1.5 rule (R37). The paired difference was $0.335$ (95\% CI $[0.303,0.368]$, five seeds; R38), supporting H2b. Recall was 71.2\% ($[69.0,73.4]$\%) at 6.9\% review, meeting H2a; PR-AUC was .565 versus .259 for the rule. Precision fell from .727 to .517 as recall increased.
@@ -23,7 +23,7 @@ The final Anvil suite passed 44/44 cases, with zero failures, errors or skips (R
 
 T5 retained 410 default-hardfork calls (41 configurations, ten calls each) plus 410 separate \texttt{amsterdam} calls (R21/D23). All 41 registered mean-gas errors were within 50\% of the Week~4 estimates (H3a Supported). Later-mint gas changed by +.002\% between one and 100 prior mints (H3c Supported; R22). In the exploratory fork, 22/41 errors exceeded 50\%, reaching +280.3\%; the original budget underestimates that schedule. R25 compares selected configurations with Sepolia receipts; unmatched configurations are labelled. The median effective price of seven flow receipts was 1,013,535 wei (R24), distinct from the W2 priority-fee setting.
 
-W2 ran on 8 December, 20:01:48--20:20:12 ICT: all 40 measured transactions succeeded within 180 s (R26). Per function, $n=10$; median/p95 seconds were 12.65/23.71 (report), 11.32/17.37 (mint), 12.50/18.57 (buy), and 11.33/12.51 (retire); maximum was 23.77 s (R27). W1 remains pending. Two W2 medians are below 12 s: approveAndMint 11.32 s and retire 11.33 s. H3d remains provisionally Not supported; W1 and the full two-window assessment are pending.
+Both windows retain ten transactions per function (R26--28). W2 ran on 8 December, 20:01:48--20:20:12 ICT. W1 ran on 9 December, 10:36:36--10:54:36, after its 08:00--10:00 slot because the RPC stopped serving old logs (D27). In report, mint, buy, retire order, median/p95 seconds were 11.49/17.99, 11.29/12.08, 11.28/12.07, 12.47/35.47 for W1 and 12.65/23.71, 11.32/17.37, 12.50/18.57, 11.33/12.51 for W2. Maxima were 45.33 and 23.77 s. H3d is Not supported: five of eight medians are below the registered 12--24 s range (none above 24 s), although all 80 transactions were included within 3 min.
 
 \subsection{Deployment, Dashboard and Design Limits}\label{sec:res-e2e}
 The seven-transaction deployment demonstration minted, listed, sold and retired 25 t (R14), separate from registered T6 repeats. Its saved Dashboard snapshot reconciled supply/escrow at block 12288329 and 163.25 TestUSD proceeds (R8). The Dashboard defaults to the final risk export; its explicit pilot checkbox reads the separate Week~4 file.
@@ -32,14 +32,14 @@ An authorised colluding verifier still minted 64.866 t for a flagged report belo
 
 \section{Discussion}\label{sec:discussion}
 \subsection{Hypotheses and Practical Effects}
-The retained cards support H1/H1b, H2a--d and H3a--c/e--g (Table~\ref{tab:verdict}). H3d is provisionally Not supported with W1 pending. T7-01 at 10\% remains borderline.
+The retained cards support H1/H1b, H2a--d and H3a--c/e--g (Table~\ref{tab:verdict}). H3d is Not supported: 5/8 medians below 12 s, with 80/80 within 3 min. T7-01 at 10\% remains borderline.
 
 \input{results/tables/Tab_W5_verdicts.tex}
 
 Screening buys recall at a review cost. Nhi's error cases (R47) include inflation remaining below 1.5, phantom AWD resembling honest logs, an honest reused-hash partner flagged by the registry, and a large honest field flagged by IF. Human evidence review remains necessary. Issuance checks and burning add gas; hashing saves storage.
 
 \paragraph{Self-rating: Conditional.}
-W1, registered T6 and final review remain open. The controls isolate mechanisms, not superiority over registries. Verifier collusion, leaked salts, semantic duplicates and limited field corroboration remain trust boundaries.
+Registered T6 and final review remain open. The controls isolate mechanisms, not superiority over registries. Verifier collusion, leaked salts, semantic duplicates and limited field corroboration remain trust boundaries.
 
 \section{Threats to Validity}\label{sec:threats}
 \textbf{Internal:} report-level splits correlate fields across partitions; registry checks use the full registry. Validation-only tuning does not remove those dependencies. Post-freeze runners/environments are disclosed (D10--13/D23); contracts remain frozen. Bao's isolation workaround avoids swallowed assertions.
@@ -49,7 +49,7 @@ W1, registered T6 and final review remain open. The controls isolate mechanisms,
 \textbf{Conclusion:} gas ranges are not CIs and $n=10$ gives unstable latency tails. Wilson intervals use distinct cases (D25); high-fraud robustness is borderline (D26). Exploratory hardfork rows are not pooled.
 
 \section{Conclusion and Future Work}\label{sec:conclusion}
-GreenPaddy links report screening, controlled issuance, evidence hashes, escrow and burning. On synthetic reports, recall reached 71.2\% at 6.9\% review; Tier~2 estimates gave US\$8.6--11.4 gross per hectare and season. Frozen tests passed 44/44, blocked 8/8 issuance attacks and prevented retired-tonne reuse in 200 sequences; hash-only reporting saved 80.5--97.6\% gas. Registered T5 gas criteria were met; W2 latency is retained, with W1 and repeated T6 outstanding. Future work should prioritise independent field evidence, grouped/temporal evaluation and verifier/salt governance.
+GreenPaddy links report screening, controlled issuance, evidence hashes, escrow and burning. On synthetic reports, recall reached 71.2\% at 6.9\% review; Tier~2 estimates gave US\$8.6--11.4 gross per hectare and season. Frozen tests passed 44/44, blocked 8/8 issuance attacks and prevented retired-tonne reuse in 200 sequences; hash-only reporting saved 80.5--97.6\% gas. Registered gas criteria were met. Both latency windows are retained: 80/80 within 3 min, but H3d Not supported (5/8 medians below 12 s). Registered T6 remains open. Future work should prioritise independent field evidence, grouped/temporal evaluation and verifier/salt governance.
 
 \begin{credits}
 \subsubsection{Code and Data Availability.}

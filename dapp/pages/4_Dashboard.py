@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 import config
+import log_window
 from dashboard_data import read_snapshot, risk_summary, units
 from ui import sidebar
 
@@ -54,16 +55,22 @@ if not ctx["connected"]:
     st.stop()
 st.caption("Each refresh scans from deployment through head − 3, allowing public RPC nodes to catch up.")
 chunk = st.select_slider("Blocks per RPC log request", options=[100, 500, 1000, 2000], value=500)
+try:
+    lookback = log_window.lookback_blocks()
+except ValueError as e:
+    st.error(f"{e}; using {log_window.DEFAULT_LOOKBACK}.")
+    lookback = log_window.DEFAULT_LOOKBACK
 if st.button("Refresh activity", type="primary"):
     st.session_state.pop("gp_dashboard_snapshot", None)
-key = ("head-minus-3-with-reports-v1", ctx["network"], ctx["net"]["chain_id"], ctx["net"]["start_block"],
-       tuple(sorted(ctx["net"]["addresses"].items())), ctx["net"]["rpc"], chunk)
+key = ("head-minus-3-with-reports-v2", ctx["network"], ctx["net"]["chain_id"], ctx["net"]["start_block"],
+       tuple(sorted(ctx["net"]["addresses"].items())), ctx["net"]["rpc"], chunk, lookback)
 saved = st.session_state.get("gp_dashboard_snapshot")
 if not saved or saved["key"] != key:
     try:
         with st.spinner("Reading credit and marketplace events..."):
             snapshot = read_snapshot(ctx["w3"], ctx["contracts"], chain_id=ctx["net"]["chain_id"],
-                                     start_block=ctx["net"]["start_block"], chunk_size=chunk)
+                                     start_block=ctx["net"]["start_block"], chunk_size=chunk,
+                                     lookback_blocks=lookback)
         saved = {"key": key, "data": snapshot}
         st.session_state["gp_dashboard_snapshot"] = saved
     except Exception as exc:
@@ -73,6 +80,8 @@ if not saved or saved["key"] != key:
         st.stop()
 snapshot = saved["data"]
 totals = snapshot["totals"]
+if snapshot.get("history") == "partial":
+    st.warning(snapshot["note"])
 cols = st.columns(4)
 for col, name, label in zip(cols, ["minted", "listed", "sold", "retired"],
                             ["Minted (t CO2e)", "Listed, cumulative (t CO2e)",
@@ -100,7 +109,14 @@ if latest:
     st.dataframe(pd.DataFrame(latest), hide_index=True, column_config=columns)
 else:
     st.info("No activity events in this confirmed block range.")
-if snapshot["supply_matches"] and snapshot["escrow_matches"]:
+if snapshot.get("history") == "partial":
+    if snapshot["escrow_matches"]:
+        st.info("Open listings (listings view) match the marketplace escrow at the snapshot block. The supply "
+                "cannot be reconciled with events: the RPC has pruned the older history.")
+    else:
+        st.warning("Open listings (listings view) differ from the marketplace escrow at the snapshot block. "
+                   "Direct token transfers to the marketplace can increase escrow without creating a listing.")
+elif snapshot["supply_matches"] and snapshot["escrow_matches"]:
     st.success("Event totals match the credit supply and marketplace escrow at the snapshot block.")
 else:
     st.warning("Reconciliation needs review: check supply, escrow and the complete event range. "

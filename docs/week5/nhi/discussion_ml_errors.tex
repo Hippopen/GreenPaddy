@@ -1,0 +1,23 @@
+% Section 6 (Discussion): ML error analysis, 3-5 typical cases (W5-29). Written by Nhi.
+% Cases from results/tables/Tab_T1-01_error_cases.csv (scripts/ml_results.py table errors): test set, T1-01
+% configuration, model seed 1 (the same model as results/raw/risk_scores.csv). Fits Phu's
+% "Failure Analysis and Trust Boundaries" subsection, which says the per-type error analysis was pending.
+
+\paragraph{Where the screening fails.}
+Table~\ref{tab:Tab_T1-01_error_cases} lists five typical errors of the combined detector. Two misses share
+one cause: the rule compares a claim with the formula, but honest claims already vary around it. A slightly
+inflated report from a dry early season (R02168, 152~mm of rain) started above the formula, and 10--20\% more
+gave a ratio of 1.33, still inside the honest range (95th percentile 1.19, maximum 1.65). An inflated claim
+from a wet late season (R01155, 1,142~mm) started low because of the rain penalty, so even a large inflation
+ended at 1.33, below the 1.5 threshold. A phantom AWD report (R00568) claims exactly what the AWD formula
+allows (ratio 0.99), so the rule and the registry are silent and only the Isolation Forest can catch it. Phantom
+cases score close to its threshold (0.540--0.647 against 0.555), and log density alone does not decide which
+side they fall on: R00568 (0.097 logs per day) was missed while R03360 (0.100) was caught, and R01256, with the
+sparsest logs of all (0.037), was also missed. These are margin cases of an unsupervised score, not a blind spot
+for one feature. Two false alarms show the cost of the other layers: an honest report (R04306) was
+flagged because a fraudulent report reused its evidence hash, and the registry flags both members of a pair
+by design; and a large honest field with sparse logs (R01541, 13.2~ha, 0.100 logs per day) looked like phantom
+AWD to the Isolation Forest. The verifier resolves both kinds of alarm by opening the evidence, which is why
+the screen only recommends and never blocks.
+
+\input{results/tables/Tab_T1-01_error_cases.tex}
