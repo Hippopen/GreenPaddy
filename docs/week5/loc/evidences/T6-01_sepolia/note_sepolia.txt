@@ -1,0 +1,35 @@
+SHA256 (chữ HOA, không 0x): 91E45963E0361DFACAA7465720E54A7BA8D331C7D44C68584E6A2439CF7156CA
+
+Tx 1 (submitReport - Coop 0xF):
+  hash: 0x6afa9d9772116a92a4bfa44a32ec4aaf8a0ab89a126111e57b246e43ab3dba3d
+  gasUsed (Etherscan): 245,596
+
+Tx 2 (approveAndMint - Coop 0xF):
+  hash: 0xa43f4c2de8c865d80c2652f218d0b86228546ae5bd0c30db2ed4398be5b9d0d7
+  gasUsed (Etherscan): 586,613 
+
+Tx 3 (GreenPaddyCredit.approve - Coop 0xF):
+  hash: 0x738bd22a08964b30bc6aeafad970ce7f053df8348dcbe1950216360ac2797378
+  gasUsed (Etherscan): 127,759
+
+Tx 4 (Marketplace.list - Coop 0xF):
+  hash: 0x41ddae2ef87dddde7311e3dc16de6e65a41ff8c1bb0e4f6d728c4a92b3e01f23
+  gasUsed (Etherscan): 479,661
+  Listing ID: Listing #4
+
+Tx 5 (TestUSD.approve - Buyer 0xb):
+  hash: 0x695d26d0ad611698b398b25e5c13e7687f3d69786be82175dfac403009b24ab7
+  gasUsed (Etherscan): 127,759
+
+Tx 6 (Marketplace.buy - Buyer 0xb):
+  hash: 0xceb8b4a24e381eba8489bc4f3da2923452b0983b1c0f8387d36e13937e5e6ce8
+  gasUsed (Etherscan): 174,978 
+
+Tx 7 (GreenPaddyCredit.retire - Buyer 0xb):
+  hash: 0x4f0c3a29f93b1520b4c2e3eadafa1ecc655fb3cc253b0f7d255dd4e127acc894
+  gasUsed (Etherscan): 35,953 
+
+Số dư cuối (balanceOf):
+  Coop (0xF028cd0B41a971B1df3A6cb01A685d66615D7387): 0.0000 t CO2e (TestUSD: 457.1000)
+  Buyer (0xb181492803199B0f26bE9Bf764A2becEaB9086A9): 0.0000 t CO2e (TestUSD: 542.9000, Retired: 25.0000 t CO2e)
+
