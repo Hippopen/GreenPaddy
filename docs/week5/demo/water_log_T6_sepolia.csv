@@ -1,0 +1,15 @@
+date,field_id,days_after_sowing,water_level_cm,event,recorded_by
+2025-12-08,99999/12/457,0,2,sowing,demo cooperative (fictional)
+2025-12-18,99999/12/457,10,5,flooded,demo cooperative (fictional)
+2025-12-29,99999/12/457,21,-3,drying,demo cooperative (fictional)
+2026-01-05,99999/12/457,28,-15,drained (AWD 1),demo cooperative (fictional)
+2026-01-06,99999/12/457,29,5,reflooded,demo cooperative (fictional)
+2026-01-16,99999/12/457,39,-6,drying,demo cooperative (fictional)
+2026-01-22,99999/12/457,45,-15,drained (AWD 2),demo cooperative (fictional)
+2026-01-23,99999/12/457,46,5,reflooded,demo cooperative (fictional)
+2026-02-02,99999/12/457,56,3,flowering (kept flooded),demo cooperative (fictional)
+2026-02-16,99999/12/457,70,-8,drying,demo cooperative (fictional)
+2026-02-23,99999/12/457,77,-15,drained (AWD 3),demo cooperative (fictional)
+2026-03-02,99999/12/457,84,-20,final drainage,demo cooperative (fictional)
+2026-03-16,99999/12/457,98,-25,harvest,demo cooperative (fictional)
+2026-09-20,99999/12/457,4.9,ok_run2 
