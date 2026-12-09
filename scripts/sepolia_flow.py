@@ -19,7 +19,9 @@ Seven transactions, 25 t on the first field of configs/demo_fields.yaml, 2026 ea
 The flow runs once per deployment: a field and season is credited once, and an evidence hash is
 used once. If a run stops part-way, run the same command again. The script reads from the chain
 which steps are already done (report, credit, allowances, Listed/Sold/CreditRetired events) and
-sends only the remaining ones.
+sends only the remaining ones. The events are read from the deployment's start_block; an RPC that
+has pruned those logs ("pruned history unavailable") stops the script before anything is sent,
+because the sale and retirement cannot be told from view calls alone (use an RPC that serves them).
 
 Each transaction appends one row to results/logs/<network>_flow.csv (sepolia_flow.csv on Sepolia):
     tx_hash, function, block, gas_used, status, timestamp (block time, UTC), contract, network, git_commit
@@ -144,18 +146,24 @@ def flow_state(credit, market, usd, key: bytes, evidence: bytes, coop, buyer, st
     credited = bool(credit.credited(key))
     reported = credited or (credit.reportedAmount(key) == AMOUNT and credit.reportedEvidence(key) == evidence)
 
-    listing_id = 0
-    for log in market.Listed.range(start_block, stop, search_topics={"seller": coop.address}):
-        a = log.event_arguments
-        if a["amount"] == AMOUNT and a["price"] == PRICE:
-            listing_id = a["listingId"]           # the latest listing of the flow's size and price
-    bought = bool(listing_id) and any(
-        log.event_arguments["amount"] == AMOUNT
-        for log in market.Sold.range(start_block, stop, search_topics={"listingId": listing_id,
-                                                                       "buyer": buyer.address}))
-    retired = bought and any(
-        log.event_arguments["amount"] == AMOUNT and log.event_arguments["beneficiary"] == BENEFICIARY
-        for log in credit.CreditRetired.range(start_block, stop, search_topics={"buyer": buyer.address}))
+    try:
+        listing_id = 0
+        for log in market.Listed.range(start_block, stop, search_topics={"seller": coop.address}):
+            a = log.event_arguments
+            if a["amount"] == AMOUNT and a["price"] == PRICE:
+                listing_id = a["listingId"]       # the latest listing of the flow's size and price
+        bought = bool(listing_id) and any(
+            log.event_arguments["amount"] == AMOUNT
+            for log in market.Sold.range(start_block, stop, search_topics={"listingId": listing_id,
+                                                                           "buyer": buyer.address}))
+        retired = bought and any(
+            log.event_arguments["amount"] == AMOUNT and log.event_arguments["beneficiary"] == BENEFICIARY
+            for log in credit.CreditRetired.range(start_block, stop, search_topics={"buyer": buyer.address}))
+    except Exception as error:
+        # The RPC's own message is not repeated: an error from a keyed RPC can contain its URL.
+        why = "it has pruned that history" if "pruned history" in str(error).lower() else type(error).__name__
+        raise SystemExit(f"Nothing sent: the RPC does not serve the event logs from block {start_block} "
+                         f"({why}), so the flow's state cannot be read. Use an RPC that serves them.") from None
 
     done = [
         reported,

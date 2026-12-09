@@ -15,6 +15,10 @@ Columns: step (1-7 as in scripts/sepolia_flow.py), contract, function, tx_hash, 
 gas_used, effective_gas_price (wei), fee_wei, fee_eth, base_fee_per_gas (wei, of the block),
 input_size (calldata bytes), configuration (the call in the words of scripts/measure_gas.py, from
 the contracts' events since deployment), detail, rpc (host only), fetched_at (UTC).
+
+The configuration needs eth_getLogs from the deployment block. Since 09/12/2026 the default public
+RPC refuses that range ("pruned history unavailable"); the script then stops without writing, and the
+committed CSV (fetched 08/12/2026) stays as it is. Pass --rpc with an endpoint that serves old logs.
 """
 import argparse
 import csv
@@ -64,7 +68,14 @@ class Chain:
         flt = {"address": self.d[contract], "fromBlock": self.start, "toBlock": receipt["blockNumber"],
                "topics": [SIG[event].to_0x_hex(), *topics]}
         here = (receipt["blockNumber"], receipt["transactionIndex"])
-        return [lg for lg in self.w3.eth.get_logs(flt) if (lg["blockNumber"], lg["transactionIndex"]) < here]
+        try:
+            logs = self.w3.eth.get_logs(flt)
+        except Exception as error:
+            if "pruned history" not in str(error).lower():
+                raise
+            raise SystemExit(f"the RPC no longer serves event logs from block {self.start} (pruned history); "
+                             f"nothing written. Use --rpc with an endpoint that serves them.") from None
+        return [lg for lg in logs if (lg["blockNumber"], lg["transactionIndex"]) < here]
 
     def balance_before(self, contract, holder, receipt):
         t = topic_addr(holder)
