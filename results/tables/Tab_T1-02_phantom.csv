@@ -1,0 +1,3 @@
+method,fraud_type,detected_runs,total_runs,seeds,distinct_cases,recall,wilson_low,wilson_high,min_dataset_recall,max_dataset_recall,datasets
+isolation_forest,phantom_awd,184,230,5,46,0.8,0.663447775625713,0.8903080865229388,0.6666666666666666,0.925,5
+rule,phantom_awd,0,230,5,46,0.0,0.0,0.07707356308558039,0.0,0.0,5

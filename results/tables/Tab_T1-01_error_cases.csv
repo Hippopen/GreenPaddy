@@ -1,0 +1,6 @@
+report_id,fraud_type,season,season_rain_mm,claim_vs_formula,area_ratio,logs_per_day,risk_score,flag_rule,flag_ai,flag_registry,flag,outcome,why
+R02168,slight_inflation,early,152.5,1.334,1.0,0.1753,0.4824,0,0,0,0,missed,Dry season (rain factor 1) puts the honest base above the formula; +10-20% keeps the ratio below 1.5 and inside the honest range; no registry signal
+R01155,inflated_claim,late,1142.1,1.333,1.0,0.1481,0.5347,0,0,0,0,missed,"Wet season lowers the honest base (rain factor < 1), so even a 1.6-3x inflation ends below the 1.5 ratio; features otherwise normal"
+R00568,phantom_awd,mid,958.6,0.988,1.0,0.0968,0.5402,0,0,0,0,missed,"Claim at the AWD formula (ratio 0.99), so rule and registry are silent and only the IF can see it; phantom IF scores sit close to the threshold (0.540-0.647 vs 0.555) and log density alone does not separate caught from missed cases (R03360 at 0.100 logs/day was caught; R01256 at 0.037 was also missed)"
+R04306,none,mid,448.7,1.008,1.0,0.2198,0.5396,0,0,1,1,false alarm,Honest original whose evidence hash was reused by a duplicate_evidence report: the registry flags both by design
+R01541,none,mid,628.4,1.214,1.0,0.1,0.5979,0,1,0,1,false alarm,"Honest but unusual: large field and sparse water logs, which the IF reads like phantom_awd"

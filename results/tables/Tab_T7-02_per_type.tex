@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{T7-02: recall per fraud type pooled over 5 datasets $\times$ 5 model seeds, with Wilson 95\% intervals on the distinct test cases (in brackets). Each type is scored against the honest reports.}\label{tab:Tab_T7-02_per_type}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Fraud type (cases) & Rule & Isolation Forest & Registry & Combined \\
+\midrule
+inflated\_claim (44) & 0.68 [0.53, 0.80] & 0.65 [0.51, 0.78] & 0.00 [0.00, 0.08] & 0.75 [0.60, 0.85] \\
+phantom\_awd (46) & 0.00 [0.00, 0.08] & 0.80 [0.66, 0.89] & 0.00 [0.00, 0.08] & 0.80 [0.66, 0.89] \\
+duplicate\_evidence (43) & 0.00 [0.00, 0.08] & 0.04 [0.01, 0.15] & 1.00 [0.92, 1.00] & 1.00 [0.92, 1.00] \\
+inflated\_area (48) & 0.00 [0.00, 0.07] & 0.38 [0.25, 0.52] & 1.00 [0.93, 1.00] & 1.00 [0.93, 1.00] \\
+slight\_inflation (33) & 0.00 [0.00, 0.10] & 0.08 [0.03, 0.22] & 0.00 [0.00, 0.10] & 0.08 [0.03, 0.22] \\
+duplicate\_field (36) & 0.00 [0.00, 0.10] & 0.06 [0.02, 0.18] & 1.00 [0.90, 1.00] & 1.00 [0.90, 1.00] \\
+\bottomrule
+\end{tabular}
+\end{table}
