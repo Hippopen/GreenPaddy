@@ -42,6 +42,8 @@ figures:
 	$(PY) scripts/ml_results.py figure T1-01
 	$(PY) scripts/ml_results.py figure T2-02
 	$(PY) scripts/ml_results.py figure T7-02
+	$(PY) scripts/make_figures.py paper_chain results/raw/T1-05_gas.csv results/raw/T5-L_latency.csv
+	$(PY) scripts/make_figures.py paper_ml results/tables/Tab_T1-01_summary.csv
 #	$(PY) scripts/make_figures.py runs    results/raw/EXAMPLE_T1-01_runs.csv --metric pr_auc --baseline baseline
 #	$(PY) scripts/make_figures.py gas     results/raw/EXAMPLE_T5-01_gas.csv
 #	$(PY) scripts/make_figures.py latency results/raw/EXAMPLE_T5-02_latency.csv
