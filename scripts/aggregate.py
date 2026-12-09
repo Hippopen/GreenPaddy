@@ -394,7 +394,7 @@ def cmd_t5_gas_main(a):
                "registered) and with the amsterdam hardfork (addition), with the difference from the Week 4 "
                "estimate, and the gas of the Sepolia receipt of the same function in the W5-23 flow (25 t). "
                + (f"Sepolia call of another configuration: {note_text}. " if notes else "")
-               + "All configurations: Table~\\ref{tab:T5_gas}.")
+               + "All 41 configurations: \\texttt{results/tables/Tab\\_T5\\_gas.csv} in the repository.")
     with open(TABLE_DIR / f"Tab_{stem}_gas_main.tex", "w", encoding="utf-8") as f:
         f.write(tex.to_latex(index=False, column_format="llrrrr", caption=caption, label=f"tab:{stem}_gas_main"))
     print(f"wrote Tab_{stem}_gas_main.csv and Tab_{stem}_gas_main.tex ({len(out)} rows)")
