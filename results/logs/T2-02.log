@@ -1,0 +1,16 @@
+T2-02: Contamination sensitivity | seeds [1, 2, 3, 4, 5, 6, 7, 8] | commit 499c8e6 | final
+1057 rows -> D:\ARGGGG\Semester 7\Block chain\Final report\gp-freeze\results\raw\T2-02_runs.csv (0 failed runs) in 44.7 s
+metric                                       f1  pr_auc  recall  review_share
+dataset   method           contamination                                     
+v2-seed42 combined         0.01           0.633   0.620   0.650         0.053
+                           0.02           0.641   0.605   0.700         0.059
+                           0.03           0.607   0.572   0.705         0.066
+                           0.05           0.552   0.528   0.760         0.088
+                           0.08           0.494   0.500   0.802         0.112
+                           0.10           0.460   0.488   0.822         0.129
+          isolation_forest 0.01           0.247   0.389   0.148         0.010
+                           0.02           0.384   0.389   0.268         0.020
+                           0.03           0.415   0.389   0.330         0.030
+                           0.05           0.407   0.389   0.425         0.054
+                           0.08           0.366   0.389   0.482         0.082
+                           0.10           0.341   0.389   0.510         0.100
