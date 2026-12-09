@@ -203,6 +203,23 @@ def test_flow_checks_before_sending(flow_env, monkeypatch):
     assert not flow_env.exists()                  # nothing was sent, so nothing was logged
 
 
+def test_flow_stops_when_rpc_prunes_old_logs(flow_env, monkeypatch, chain):
+    """09/12: PublicNode no longer serves eth_getLogs from start_block. The flow's sale and retirement
+    are only in events, so the script stops before sending, without the RPC's own message."""
+    deploy_script.main()
+    register_script.main()
+    mint_script.main()
+
+    def pruned(*a, **kw):
+        raise RuntimeError("{'code': 4444, 'message': 'pruned history unavailable'} https://rpc.example/KEY")
+
+    monkeypatch.setattr(type(chain.provider), "get_contract_logs", pruned)
+    with pytest.raises(SystemExit, match=r"Nothing sent: .*event logs from block \d+ \(it has pruned") as error:
+        flow_script.main()
+    assert "KEY" not in str(error.value)
+    assert not flow_env.exists()                  # nothing was sent, so nothing was logged
+
+
 def test_sepolia_flow_on_anvil(demo_env, flow_env, capsys, project, chain, coop, buyer):
     deploy_script.main()
     register_script.main()

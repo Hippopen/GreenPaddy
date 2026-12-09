@@ -92,18 +92,62 @@ def test_checks_before_sending(lat_env, monkeypatch):
     assert not (lat_env / "logs").exists() and not (lat_env / "raw").exists()     # nothing sent
 
 
-def test_field_events_stop_at_head_minus_3(lat_env, project, chain, coop):
+def test_fields_from_view_calls(lat_env, project, chain, coop, buyer, monkeypatch):
+    """The demo fields of configs/demo_fields.yaml, checked with fieldCooperative and registeredArea."""
     deploy_script.main()
-    register_script.main()                       # one block per field, the last ones at the head
     entry = json.loads((lat_env / "deployments.json").read_text(encoding="utf-8"))["local"]
     credit = project.GreenPaddyCredit.at(entry["GreenPaddyCredit"])
-    n = len(register_script.read_fields())
-    head = chain.blocks.head.number
-    assert len(lat.registered_fields(credit, coop.address, entry["start_block"], head)) == n
-    assert len(lat.registered_fields(credit, coop.address, entry["start_block"], head - lat.HEAD_LAG)) < n
-    chain.mine(lat.HEAD_LAG)
-    head = chain.blocks.head.number
-    assert len(lat.registered_fields(credit, coop.address, entry["start_block"], head - lat.HEAD_LAG)) == n
+    assert lat.registered_fields(credit, coop.address) == []              # not registered yet
+    register_script.main()
+    demo = register_script.read_fields()
+    assert lat.registered_fields(credit, coop.address) == [
+        (fid, field_hash(fid, DEMO_SALT), area) for fid, area in demo]
+    assert lat.registered_fields(credit, buyer.address) == []             # registered to the coop only
+    monkeypatch.setenv("GREENPADDY_SALT", "another-salt")                 # other hashes: none registered
+    assert lat.registered_fields(credit, coop.address) == []
+    monkeypatch.delenv("GREENPADDY_SALT")
+    with pytest.raises(SystemExit, match="GREENPADDY_SALT is not set") as error:
+        lat.registered_fields(credit, coop.address)
+    assert DEMO_SALT not in str(error.value)
+
+
+def test_runs_when_rpc_prunes_old_logs(lat_env, project, chain, coop, monkeypatch, capsys):
+    """09/12: PublicNode answered eth_getLogs from start_block with "pruned history unavailable" and W1
+    stopped before sending. The window must not read any event log: every log read raises here."""
+    deploy_script.main()
+    register_script.main()
+    mint_script.main()
+    entry = json.loads((lat_env / "deployments.json").read_text(encoding="utf-8"))["local"]
+    credit = project.GreenPaddyCredit.at(entry["GreenPaddyCredit"])
+    fh = [field_hash(f[0], DEMO_SALT) for f in register_script.read_fields()]
+
+    class Pruned(Exception):
+        pass
+
+    def pruned(*a, **kw):
+        raise Pruned("{'code': 4444, 'message': 'pruned history unavailable'}")
+
+    w3 = chain.provider.web3
+    with monkeypatch.context() as m:
+        m.setattr(w3.eth, "get_logs", pruned)
+        m.setattr(w3.eth, "filter", pruned)
+        m.setattr(type(chain.provider), "get_contract_logs", pruned)
+        with pytest.raises(Pruned):                                       # the patch does reach log reads
+            list(credit.FieldRegistered.range(0, chain.blocks.head.number + 1))
+        assert lat.run("W1", dry_run=True, count=2, check=True) == []     # read-only plan
+        assert "Check only: nothing was signed or sent." in capsys.readouterr().out
+        assert not (lat_env / "logs").exists()
+        rows = lat.run("W1", dry_run=True, count=2)
+    assert [r["status"] for r in rows] == ["success"] * 8
+    # Seasons that already hold a report or a credit are skipped: 2027 early on fields 1 and 2 are used.
+    assert all(credit.credited(field_season_key(h, 20271)) for h in fh[:2])
+    with monkeypatch.context() as m:
+        m.setattr(w3.eth, "get_logs", pruned)
+        m.setattr(type(chain.provider), "get_contract_logs", pruned)
+        lat.run("W1", dry_run=True, count=1, check=True)
+    out = capsys.readouterr().out
+    assert re.search(r"season  1  \S+ +20271  reported 0  credited False", out)   # field 3, 2027 early
+    assert out.count("  field     ") == len(fh)
 
 
 def test_failed_gas_estimate_is_retried_twice(lat_env, monkeypatch, chain, coop):
