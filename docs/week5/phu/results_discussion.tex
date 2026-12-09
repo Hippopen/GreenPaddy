@@ -1,5 +1,5 @@
 \section{Results}\label{sec:results}
-\subsection{Evidence at the 8 December Cut-off}
+\subsection{Evidence at the 9 December Cut-off}
 Main \texttt{e80939c} includes Nhi's merged ML outputs (R29--50), R6 JUnit, R21--25 gas and both latency windows (R26--28). W1 ran late on 9 December (D27); registered T6 awaits Loc (Table~\ref{tab:progress}). D13 records Python 3.13.7 with pinned libraries; EthTester pilots remain separate (D16).
 
 \subsection{Screening, Robustness and Income}\label{sec:res-ml}
@@ -23,7 +23,7 @@ The final Anvil suite passed 44/44 cases, with zero failures, errors or skips (R
 
 T5 retained 410 default-hardfork calls (41 configurations, ten calls each) plus 410 separate \texttt{amsterdam} calls (R21/D23). All 41 registered mean-gas errors were within 50\% of the Week~4 estimates (H3a Supported). Later-mint gas changed by +.002\% between one and 100 prior mints (H3c Supported; R22). In the exploratory fork, 22/41 errors exceeded 50\%, reaching +280.3\%; the original budget underestimates that schedule. R25 compares selected configurations with Sepolia receipts; unmatched configurations are labelled. The median effective price of seven flow receipts was 1,013,535 wei (R24), distinct from the W2 priority-fee setting.
 
-Both windows retain ten transactions per function (R26--28). W2 ran on 8 December, 20:01:48--20:20:12 ICT. W1 ran on 9 December, 10:36:36--10:54:36, after its 08:00--10:00 slot because the RPC stopped serving old logs (D27). In report, mint, buy, retire order, median/p95 seconds were 11.49/17.99, 11.29/12.08, 11.28/12.07, 12.47/35.47 for W1 and 12.65/23.71, 11.32/17.37, 12.50/18.57, 11.33/12.51 for W2. Maxima were 45.33 and 23.77 s. H3d is Not supported: five of eight medians are below the registered 12--24 s range (none above 24 s), although all 80 transactions were included within 3 min.
+Both windows retain ten transactions per function (R26--28). W2 ran on 8 December, 20:01:48--20:20:12 ICT. W1 ran on 9 December, 10:36:36--10:54:36, after its 08:00--10:00 slot because the RPC stopped serving old logs (D27). Median seconds for report, mint, buy and retire were 11.49, 11.29, 11.28 and 12.47 in W1, and 12.65, 11.32, 12.50 and 11.33 in W2. The largest p95 and maximum were 35.47 and 45.33 s in W1, and 23.71 and 23.77 s in W2. H3d is Not supported: five of eight medians are below the registered 12--24 s range (none above 24 s), although all 80 transactions were included within 3 min.
 
 \subsection{Deployment, Dashboard and Design Limits}\label{sec:res-e2e}
 The seven-transaction deployment demonstration minted, listed, sold and retired 25 t (R14), separate from registered T6 repeats. Its saved Dashboard snapshot reconciled supply/escrow at block 12288329 and 163.25 TestUSD proceeds (R8). The Dashboard defaults to the final risk export; its explicit pilot checkbox reads the separate Week~4 file.
