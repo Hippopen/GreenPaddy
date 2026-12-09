@@ -1,6 +1,7 @@
 % DApp evaluation (T6-01, T6-02) for the Week 5 report. Written by Loc.
 % Source of every number: docs/week5/loc/evidences/T6-01_run{1,2,3}/hashes_run*.txt,
-% docs/week5/loc/evidences/T6-02/hashes.txt and the screenshots next to them.
+% docs/week5/loc/evidences/T6-02/hashes.txt, docs/week5/loc/evidences/T6-01_sepolia/note_sepolia.txt
+% and the screenshots next to them.
 % Screenshot paths below are relative to \dappev; change it to match where the main .tex is compiled.
 \providecommand{\dappev}{loc/evidences}
 
@@ -8,8 +9,10 @@
 
 \paragraph{Setup.} The Streamlit DApp has three working screens: Cooperative (report
 submission with an evidence upload), Verifier (pending reports joined with the AI risk scores,
-then approve and mint, or reject) and Buyer (list, buy and retire). A Dashboard screen exists but
-is still empty. All runs used a local Anvil chain (chain id 31337) and the three contracts
+then approve and mint, or reject) and Buyer (list, buy and retire). The Dashboard screen (on-chain
+totals, latest events and an event audit trail) was finished after the Anvil runs, so it was used
+only in the Sepolia run (\cref{sec:res-dapp-sepolia}). The three Anvil runs used a local Anvil chain
+(chain id 31337) and the three contracts
 (\texttt{TestUSD}, \texttt{GreenPaddyCredit}, \texttt{Marketplace}) at tag \texttt{m2-freeze}
 (commit \texttt{499c8e6}), deployed with \texttt{ape run deploy --network ethereum:local:foundry},
 followed by \texttt{register\_fields} (three fictional demo plots) and \texttt{mint\_testusd}
@@ -60,8 +63,9 @@ for the report amount and evidence hash, the signing verifier (\texttt{isVerifie
 cost (163.25 TestUSD), the buyer's remaining balance (836.75 TestUSD) and the retirement record.
 These checks are read from the DApp screens, which query the contracts; we did not cross-check
 them with a separate tool. The three checks that need the Dashboard (seller income, totals of
-issued, sold and retired credits, and circulating supply equal to \texttt{totalSupply()}) are
-pending until the Dashboard screen is built.
+issued, sold and retired credits, and circulating supply equal to \texttt{totalSupply()}) were not
+made on Anvil, because the Dashboard was finished after these runs; they were made in the Sepolia
+run below.
 
 \paragraph{T6-02: flagged report rejected.} We submitted report R00486 of the simulated dataset
 (cooperative C005, field F00098, fraud type \texttt{phantom\_awd}, test split). Because F00098 is
@@ -81,8 +85,9 @@ off-chain in \texttt{results/rejections.csv}, and the report stays public on-cha
 credits. In all three runs no approval was signed and no \texttt{approveAndMint} was sent, so no credit
 could be minted for the report. As for T6-01, the
 on-chain values (no \texttt{CreditsMinted} event, \texttt{credited} false, zero balance and
-supply) were read through the DApp only, and the Dashboard check (1 report, 0 issued) is
-pending.
+supply) were read through the DApp only. The Dashboard check of this card (1 report, 0 issued)
+was not made: the Dashboard was finished after the Anvil runs, and T6-02 has not been run on
+Sepolia.
 
 \begin{figure}[t]
 \centering
@@ -96,4 +101,68 @@ The full transaction hashes of every run are in the supplementary material
 (\url{dapp_hashes_supp.tex}) and, for each run, in the \url{hashes*.txt} files next to the
 screenshots in \url{docs/week5/loc/evidences/}.
 
-\paragraph{Sepolia.} TODO: T6-01 and T6-02 on Sepolia (3 runs each) are not run yet.
+\subsubsection{Sepolia run (T6-01).}\label{sec:res-dapp-sepolia}
+T6-01 was run once on Sepolia (chain id 11155111) against the deployed contracts listed in the
+tracked \texttt{deployments.json}, with the same plot \texttt{99999/12/457}, amount (25~t\,CO$_2$e),
+price (6.53 TestUSD per credit) and beneficiary (``Company X 2026'') as on Anvil. The cooperative
+and the buyer were two funded Sepolia accounts; the approval was signed in the Verifier screen with
+the verifier key (\texttt{isVerifier} true) and sent from the cooperative's account. A first report
+for the 2026 mid season (season code 20262) reused an evidence file that had already earned
+credits for another field-season, so \texttt{approveAndMint} was refused with the revert reason
+\texttt{evidence used}; that report stays pending on-chain without credits. The run was therefore
+done for the 2026 late season (season code 20263) with a new evidence file, whose SHA-256 is
+\texttt{0x91e45963\ldots 2439cf7156ca}. Two steps failed in the DApp and were retried: the first
+\texttt{list} was rejected by the node with ``nonce too low'', and the first \texttt{buy} was refused
+with ``insufficient allowance'' just after the \texttt{TestUSD.approve} was confirmed. In all three
+cases the DApp stopped before a transaction reached the chain, so no gas was spent on them.
+\Cref{tab:dapp-sepolia} gives the seven confirmed transactions (1,778,319 gas in total). At the end
+the cooperative held 457.10 TestUSD and no credits, the buyer 542.90 TestUSD and no credits, and the
+buyer's 25~t were retired for ``Company X 2026''.
+
+\begin{table}[t]
+\centering
+\caption{T6-01 transactions on Sepolia ($n=1$ run). Gas used as shown by the DApp and on
+Etherscan.}\label{tab:dapp-sepolia}
+\begin{tabular}{clrr}
+\toprule
+\# & Function (sender) & Block & Gas used \\
+\midrule
+1 & \texttt{submitReport} (Cooperative) & 12,300,673 & 245,596 \\
+2 & \texttt{approveAndMint} (Cooperative, verifier-signed) & 12,300,684 & 586,613 \\
+3 & \texttt{GreenPaddyCredit.approve} (Cooperative) & 12,300,697 & 127,759 \\
+4 & \texttt{Marketplace.list} (Cooperative; listing \#4) & 12,300,710 & 479,661 \\
+5 & \texttt{TestUSD.approve} (Buyer) & 12,300,728 & 127,759 \\
+6 & \texttt{Marketplace.buy} (Buyer) & 12,300,739 & 174,978 \\
+7 & \texttt{GreenPaddyCredit.retire} (Buyer) & 12,300,752 & 35,953 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Dashboard check (Sepolia).} The public RPC serves only the last 9,000 blocks of events,
+so the Dashboard reads events from that window. Its event audit trail lists the five events of
+this run, each for 25~t: \texttt{ReportSubmitted} (block 12,300,673), \texttt{CreditsMinted}
+(12,300,684), \texttt{Listed} (12,300,710, listing~4), \texttt{Sold} (12,300,739) and
+\texttt{CreditRetired} (12,300,752), with \texttt{Sold.paid} equal to 163.25 TestUSD
+(\cref{fig:dapp-sepolia-audit}; card row~f). The issued, sold and retired totals (row~j) hold per
+event (25, 25 and 25~t); the cumulative tiles show 45~t because the 9,000-block window also holds
+20~t from earlier Sepolia runs. Total supply and currently listed credits are both 0 (row~k). The
+seller income (row~g) holds on the cooperative's balance, which went from 293.85 to 457.10 TestUSD
+(+163.25); the Dashboard's cooperative proceeds tile (293.85 TestUSD) is cumulative over the window
+and was not captured before the run, so it does not isolate this run. The Dashboard could not
+reconcile the supply against the events, because the RPC has pruned the older history. Two values
+differ from the card: the buyer started with 706.15 TestUSD (left over from earlier Sepolia runs)
+instead of 1,000, so its final balance is 542.90 instead of 836.75, although the change
+($-163.25$) is the expected one (row~h); and the season was 20263 instead of 20261. T6-01 was run
+once on Sepolia instead of three times, and T6-02 has not been run on Sepolia.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{\dappev/T6-01_sepolia/06d_dashboard_audit_trail.png}
+\caption{T6-01 on Sepolia: the Dashboard's event audit trail, with the five events of the run
+(blocks 12,300,673 to 12,300,752) and \texttt{Sold.paid} of 163.25 TestUSD in base units.}
+\label{fig:dapp-sepolia-audit}
+\end{figure}
+
+The screenshots of every step, including the three DApp errors, are in
+\url{docs/week5/loc/evidences/T6-01_sepolia/}, and the full Sepolia transaction hashes are in the
+supplementary material (\url{dapp_hashes_supp.tex}).

@@ -417,6 +417,17 @@ Each transaction waits for its receipt and, on Sepolia, one more block before th
 
 `start_block` is the block of the first deployment transaction; the DApp reads events from there. The `local` entry also has `"rpc": "http://127.0.0.1:8545"`. The Sepolia RPC URL stays in `.env`.
 
+**DApp on Sepolia (T6-01, W5):**
+
+```bash
+streamlit run dapp/app.py    # choose "sepolia" under Network in the sidebar
+```
+
+- The DApp loads `.env` itself. It needs `SEPOLIA_RPC_URL` and the signing keys `COOPERATIVE_PRIVATE_KEY`, `BUYER_PRIVATE_KEY` and `VERIFIER_PRIVATE_KEY`. It takes contract addresses from the `sepolia` entry of `deployments.json` and never shows a key.
+- Run once on chain 11155111: plot `99999/12/457`, 25 t at 6.53 TestUSD/t, retired for "Company X 2026". A first report for season 20262 was refused at `approveAndMint` with `evidence used` and stays pending on-chain, so the run used season 20263 (2026 late) with a new evidence file.
+- 7 confirmed transactions, blocks 12,300,673–12,300,752, 1,778,319 gas in total. `approveAndMint` was sent from the coop wallet with the verifier's signature. T6-02 has not been run on Sepolia.
+- Screenshots: `docs/week5/loc/evidences/T6-01_sepolia/`. Full tx hashes: `docs/week5/loc/dapp_hashes_supp.tex`.
+
 **Tests:** `ape test tests/ -s` runs everything on a fresh Anvil, including `tests/test_deploy_flow.py`. That file:
 - runs the deploy, register and mint scripts, then report → approval → mint → list → buy → retire;
 - runs `sepolia_flow.py` on Anvil, including its refusals, a re-run after a stop, and the retry of a failed gas estimate.

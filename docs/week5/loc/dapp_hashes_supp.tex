@@ -4,7 +4,7 @@
 \begin{table}[t]
 \centering
 \scriptsize
-\caption{Transaction hashes of the DApp runs on Anvil. Hashes are identical across runs except
+\caption{Transaction hashes of the DApp runs on Anvil (chain id 31337). Hashes are identical across runs except
 \texttt{approveAndMint}. Screenshots: \texttt{docs/week5/loc/evidences/}.}\label{tab:dapp-hash}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lll@{}}
@@ -23,8 +23,28 @@ T6-01 & \texttt{submitReport} (1--3) & {\tiny\texttt{0x55d5845b0d2520ca23931cb32
 \midrule
 T6-02 & \texttt{submitReport} (1--3) & {\tiny\texttt{0x41fd036ffffc564b67c9c14224f691f5f85f3433974021fe6d89d42bb5a5fe98}} \\
  & Reject (1--3) & no transaction (off-chain record) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Transaction hashes of the T6-01 run on Sepolia (chain id 11155111, $n=1$). Blocks and gas
+are in the report (\texttt{dapp.tex}). Screenshots: \texttt{docs/week5/loc/evidences/T6-01\_sepolia/}.
+T6-02 has not been run on Sepolia.}\label{tab:dapp-hash-sepolia}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\# & Transaction (sender) & Hash \\
 \midrule
-Sepolia & T6-01, T6-02 & TODO (not run yet) \\
+1 & \texttt{submitReport} (Cooperative) & {\tiny\texttt{0x6afa9d9772116a92a4bfa44a32ec4aaf8a0ab89a126111e57b246e43ab3dba3d}} \\
+2 & \texttt{approveAndMint} (Cooperative) & {\tiny\texttt{0xa43f4c2de8c865d80c2652f218d0b86228546ae5bd0c30db2ed4398be5b9d0d7}} \\
+3 & \texttt{GreenPaddyCredit.approve} (Cooperative) & {\tiny\texttt{0x738bd22a08964b30bc6aeafad970ce7f053df8348dcbe1950216360ac2797378}} \\
+4 & \texttt{Marketplace.list} (Cooperative) & {\tiny\texttt{0x41ddae2ef87dddde7311e3dc16de6e65a41ff8c1bb0e4f6d728c4a92b3e01f23}} \\
+5 & \texttt{TestUSD.approve} (Buyer) & {\tiny\texttt{0x695d26d0ad611698b398b25e5c13e7687f3d69786be82175dfac403009b24ab7}} \\
+6 & \texttt{Marketplace.buy} (Buyer) & {\tiny\texttt{0xceb8b4a24e381eba8489bc4f3da2923452b0983b1c0f8387d36e13937e5e6ce8}} \\
+7 & \texttt{GreenPaddyCredit.retire} (Buyer) & {\tiny\texttt{0x4f0c3a29f93b1520b4c2e3eadafa1ecc655fb3cc253b0f7d255dd4e127acc894}} \\
 \bottomrule
 \end{tabular}
 \end{table}
