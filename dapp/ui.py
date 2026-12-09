@@ -8,6 +8,7 @@ import streamlit as st
 from web3 import Web3
 
 import config
+import log_window
 
 # greenpaddy/onchain.py (shared hashing and signing helpers) lives at the repo root and is not on
 # main until PR #11 is merged. Import it when present; pages show a placeholder otherwise.
@@ -156,12 +157,54 @@ def placeholder(what: str) -> None:
 
 
 def get_events(ctx: dict, contract_name: str, event: str, filters: dict | None = None) -> list | None:
-    """Event logs from start_block, or None when the contract or event is not available."""
+    """Event logs from start_block, or None when the contract or event is not available.
+
+    If the RPC refuses the old logs (pruned history, code 4444), the page reads only the last
+    DAPP_LOG_LOOKBACK_BLOCKS blocks from then on and shows the note once (log_window.py)."""
     c = ctx["contracts"].get(contract_name)
     if not ctx["connected"] or not has_fn(c, event):
         return None
-    return getattr(c.events, event).get_logs(
-        from_block=ctx["net"]["start_block"], argument_filters=filters or {})
+    reader = getattr(c.events, event)
+    window = ctx.get("log_window")
+    if window is None:
+        try:
+            return reader.get_logs(from_block=ctx["net"]["start_block"], argument_filters=filters or {})
+        except Exception as exc:
+            if not log_window.is_pruned(exc):
+                raise
+        try:
+            n = log_window.lookback_blocks()
+        except ValueError as e:
+            st.error(f"{e}; using {log_window.DEFAULT_LOOKBACK}.")
+            n = log_window.DEFAULT_LOOKBACK
+        first = log_window.window_start(ctx["w3"].eth.block_number, ctx["net"]["start_block"], n)
+        window = ctx["log_window"] = {"blocks": n, "from_block": first}
+        st.warning(log_window.note(n))
+    return reader.get_logs(from_block=window["from_block"], argument_filters=filters or {})
+
+
+def demo_fields(ctx: dict, account: str) -> list[dict]:
+    """The demo fields of configs/demo_fields.yaml registered to `account`, from view calls
+    (fieldCooperative, registeredArea). Used when the FieldRegistered events are older than the
+    log window. Needs GREENPADDY_SALT (never shown); [] without it or without the contract."""
+    credit = ctx["contracts"].get("GreenPaddyCredit")
+    if onchain is None or not account or not has_fn(credit, "fieldCooperative"):
+        return []
+    try:
+        salt = onchain.registry_salt()
+        import yaml
+        with open(config.REPO_ROOT / "configs" / "demo_fields.yaml", encoding="utf-8") as f:
+            rows = (yaml.safe_load(f) or {}).get("fields") or []
+    except Exception:
+        return []
+    out = []
+    for row in rows:
+        fh = onchain.field_hash(str(row["id"]), salt)
+        if credit.functions.fieldCooperative(fh).call() == account:
+            area = credit.functions.registeredArea(fh).call()
+            if area > 0:
+                out.append({"fieldHash": fh, "area": area, "block": None})
+    return out
 
 
 # --- Transactions -------------------------------------------------------------------------------

@@ -12,6 +12,11 @@ import time
 from decimal import Decimal, localcontext
 from pathlib import Path
 
+try:                                   # imported as dapp.dashboard_data (tests) or from dapp/ (pages)
+    from .log_window import is_pruned, note, window_start
+except ImportError:
+    from log_window import is_pruned, note, window_start
+
 EVENTS = {
     "ReportSubmitted": "GreenPaddyCredit",
     "CreditsMinted": "GreenPaddyCredit",
@@ -42,12 +47,21 @@ def _hex(value) -> str:
     return "0x" + bytes(value).hex()
 
 
-def aggregate_events(events: dict[str, list]) -> dict:
+class PrunedHistoryError(RuntimeError):
+    """The RPC no longer serves the requested old logs (code 4444, "pruned history unavailable")."""
+
+
+def aggregate_events(events: dict[str, list], partial: bool = False, sellers: dict | None = None) -> dict:
     """Reconstruct listings in log order, including partial buys and cancellations.
 
     Missing event groups or an incomplete listing history are errors. Empty, successfully
     fetched groups are valid. Cumulative listed/sold volumes can exceed total issuance
     because credits may be relisted; active listings are a separate stock.
+
+    partial=True (only the last blocks were readable): a Sold or Cancelled event may refer to a
+    listing made before the window. Such a listing gets its seller from `sellers` (listingId ->
+    seller, from the listings() view) and an unknown remaining amount (None); retirements may
+    exceed the window's mints.
     """
     if set(EVENTS) - events.keys():
         raise ValueError("All activity event groups are required")
@@ -88,27 +102,34 @@ def aggregate_events(events: dict[str, list]) -> dict:
             totals["listed"] += amount
         elif name == "Sold":
             if listing_id not in listings:
-                raise ValueError("Sold event has no Listed event; check deployment/start block")
+                if not partial:
+                    raise ValueError("Sold event has no Listed event; check deployment/start block")
+                listings[listing_id] = {"seller": str((sellers or {}).get(listing_id, "unknown")),
+                                        "remaining": None, "price": None, "before_window": True}
             state = listings[listing_id]
-            if amount > state["remaining"]:
+            if state["remaining"] is not None and amount > state["remaining"]:
                 raise ValueError("Sold amount exceeds remaining listing; history is inconsistent")
             paid = _uint(args["paid"], "paid")
-            state["remaining"] -= amount
+            if state["remaining"] is not None:
+                state["remaining"] -= amount
             totals["sold"] += amount
             totals["income"] += paid
             seller = state["seller"].lower()
             income[seller] = income.get(seller, 0) + paid
         elif name == "Cancelled":
             if listing_id not in listings:
-                raise ValueError("Cancelled event has no Listed event; check start block")
+                if not partial:
+                    raise ValueError("Cancelled event has no Listed event; check start block")
+                listings[listing_id] = {"seller": str((sellers or {}).get(listing_id, "unknown")),
+                                        "remaining": None, "price": None, "before_window": True}
             listings[listing_id]["remaining"] = 0
         audit_rows.append({"block": block, "log_index": index, "event": name,
                            "tx_hash": _hex(log["transactionHash"]),
                            "amount_base_units": amount,
                            "paid_base_units": args.get("paid", ""),
                            "listing_id": "" if listing_id is None else listing_id})
-    totals["active_listed"] = sum(state["remaining"] for state in listings.values())
-    if totals["retired"] > totals["minted"]:
+    totals["active_listed"] = sum(state["remaining"] or 0 for state in listings.values())
+    if not partial and totals["retired"] > totals["minted"]:
         raise ValueError("Retirements exceed issuance; the event history is incomplete")
     return {"totals": totals, "income_by_seller": income,
             "listings": listings, "events": audit_rows}
@@ -125,6 +146,9 @@ def _read_log_range(event, name: str, first: int, last: int) -> list:
             logs = event.get_logs(from_block=first, to_block=last)
             break
         except Exception as exc:
+            if is_pruned(exc):
+                raise PrunedHistoryError(f"The RPC no longer serves {name} logs from block {first} "
+                                         "(pruned history)") from None
             if "block range extends beyond current head" not in str(exc).lower():
                 raise RuntimeError(f"Could not fetch {name} logs in blocks {first}--{last}; "
                                    "check RPC availability and log-range limits") from None
@@ -142,12 +166,29 @@ def _read_log_range(event, name: str, first: int, last: int) -> list:
     return list(logs)
 
 
+def _collect(contracts: dict, first_block: int, end: int, chunk_size: int) -> dict:
+    collected = {name: [] for name in EVENTS}
+    for name, contract_name in EVENTS.items():
+        event = getattr(contracts[contract_name].events, name)()
+        for first in range(first_block, end + 1, chunk_size):
+            last = min(first + chunk_size - 1, end)
+            collected[name].extend(_read_log_range(event, name, first, last))
+    return collected
+
+
 def read_snapshot(w3, contracts: dict, *, chain_id: int, start_block: int,
-                  to_block: int | None = None, chunk_size: int = 500) -> dict:
+                  to_block: int | None = None, chunk_size: int = 500,
+                  lookback_blocks: int | None = None) -> dict:
     """Fetch a complete fixed block range, then reconcile with state at that block.
 
     RPC failures never become an empty successful result. A changed end-block hash invalidates
     the snapshot. No RPC URL, account or credential is included in the returned data.
+
+    lookback_blocks: if the RPC refuses the logs from start_block (pruned history), read only the
+    last N blocks instead. The snapshot is then marked history="partial" with the page note:
+    its totals cover the window; active listings and escrow come from the listings() view at the
+    snapshot block, and supply_matches is None (the supply cannot be rebuilt from a window).
+    Without lookback_blocks a pruned RPC fails the snapshot as before.
     """
     if int(w3.eth.chain_id) != int(chain_id):
         raise ValueError("Connected chain does not match the selected deployment")
@@ -174,24 +215,42 @@ def read_snapshot(w3, contracts: dict, *, chain_id: int, start_block: int,
     if (market.functions.credit().call(block_identifier=end).lower() != credit.address.lower()
             or market.functions.payment().call(block_identifier=end).lower() != payment.address.lower()):
         raise ValueError("Marketplace token addresses do not match the deployment")
-    collected = {name: [] for name in EVENTS}
-    for name, contract_name in EVENTS.items():
-        event = getattr(contracts[contract_name].events, name)()
-        for first in range(start_block, end + 1, chunk_size):
-            last = min(first + chunk_size - 1, end)
-            collected[name].extend(_read_log_range(event, name, first, last))
-    summary = aggregate_events(collected)
+    first_block, partial = start_block, False
+    try:
+        collected = _collect(contracts, start_block, end, chunk_size)
+    except PrunedHistoryError:
+        if lookback_blocks is None:
+            raise
+        first_block, partial = min(window_start(head, start_block, lookback_blocks), end), True
+        collected = _collect(contracts, first_block, end, chunk_size)
+    sellers = {}
+    if partial:
+        listed_ids = {log["args"]["listingId"] for log in collected["Listed"]}
+        for log in collected["Sold"] + collected["Cancelled"]:
+            lid = log["args"]["listingId"]
+            if lid not in listed_ids and lid not in sellers:
+                sellers[lid] = str(market.functions.listings(lid).call(block_identifier=end)[0])
+    summary = aggregate_events(collected, partial=partial, sellers=sellers)
     supply = int(credit.functions.totalSupply().call(block_identifier=end))
     escrow = int(credit.functions.balanceOf(market.address).call(block_identifier=end))
+    t = summary["totals"]
+    if partial:  # open listings from the view, so listings made before the window count too
+        remaining = {lid: int(market.functions.listings(lid).call(block_identifier=end)[1])
+                     for lid in range(1, int(market.functions.nextListingId().call(block_identifier=end)))}
+        for lid, state in summary["listings"].items():
+            state["remaining"] = remaining.get(lid, state["remaining"])
+        t["active_listed"] = sum(remaining.values())
     if _hex(before["hash"]) != _hex(w3.eth.get_block(end)["hash"]):
         raise ValueError("Snapshot block changed during the scan; refresh")
-    t = summary["totals"]
-    summary.update({"chain_id": int(chain_id), "from_block": start_block, "to_block": end,
+    summary.update({"history": "partial" if partial else "full",
+                    "lookback_blocks": lookback_blocks if partial else None,
+                    "note": note(lookback_blocks) if partial else "",
+                    "chain_id": int(chain_id), "from_block": first_block, "to_block": end,
                     "observed_head": head, "head_lag_blocks": HEAD_LAG,
                     "block_hash": _hex(before["hash"]), "block_timestamp": int(before["timestamp"]),
                     "credit_address": credit.address, "marketplace_address": market.address,
                     "supply_base_units": supply, "escrow_base_units": escrow,
-                    "supply_matches": supply == t["minted"] - t["retired"],
+                    "supply_matches": None if partial else supply == t["minted"] - t["retired"],
                     "escrow_matches": escrow == t["active_listed"]})
     return summary
 

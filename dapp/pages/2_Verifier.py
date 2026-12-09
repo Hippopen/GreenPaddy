@@ -93,7 +93,9 @@ else:
     latest = {}
     for e in reports:  # a report can be resubmitted until credited; the last one counts
         latest[e.args.fieldSeasonKey] = e
-    pending = [e for k, e in latest.items() if k not in minted and not is_rejected(e)]
+    # credited() as well: with a log window (pruned RPC) a mint can be older than the window.
+    pending = [e for k, e in latest.items()
+               if k not in minted and not is_rejected(e) and not credit.functions.credited(k).call()]
 
 rows = []
 for e in pending:
