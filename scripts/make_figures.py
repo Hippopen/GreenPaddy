@@ -197,7 +197,7 @@ def fig_paper_chain(a):
                      marker=MARKERS[i], linestyle=LINES[i], capsize=2, markersize=4, label=labels[m])
     for x in means["ours"].index:                     # saving at each size, between the two lines
         o, b = means["ours"].loc[x, "mean"], means["baseline"].loc[x, "mean"]
-        ax1.text(x, (o * b) ** 0.5, f"−{100 * (1 - o / b):.0f}%", ha="center", va="center", fontsize=7, color=GREY)
+        ax1.text(x, (o * b) ** 0.5, f"−{100 * (1 - o / b):.1f}%", ha="center", va="center", fontsize=7, color=GREY)
     sizes = sorted(means["ours"].index)
     ax1.set_xscale("log", base=2)
     ax1.set_yscale("log")
@@ -222,12 +222,12 @@ def fig_paper_chain(a):
         y = np.arange(1, len(x) + 1) / len(x)
         c = COLORS[2 + j]
         ax2.step(np.r_[0, x, xmax], np.r_[0, y, 1], where="post", color=c, linestyle=LINES[j],
-                 label=f"{w} (n={len(x)}, median {np.median(x):.1f} s)")
+                 label=f"{w} (n={len(x)})\nmedian {np.median(x):.1f} s")
     ax2.set_xlim(0, xmax)
     ax2.set_ylim(0, 1.02)
     ax2.set_xlabel("Confirmation latency on Sepolia (s)")
     ax2.set_ylabel("Fraction of transactions")
-    ax2.legend(loc="lower right", handlelength=2.2, fontsize=6.5)
+    ax2.legend(loc="center left", bbox_to_anchor=(0.5, 0.5), handlelength=2.2, fontsize=6.5)  # empty area, x 25-50 s
     _panel_label(ax2, "(b)")
     save(fig, "Fig_paper_chain")
 
