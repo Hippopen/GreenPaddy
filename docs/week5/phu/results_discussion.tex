@@ -1,6 +1,6 @@
 \section{Results}\label{sec:results}
 \subsection{Evidence at the 8 December Cut-off}
-Main \texttt{74f078e} retains the final ML runs and Nhi's Results (R29--50), Anvil T3/T4 JUnit (R6), T5 gas (R21--25), and Sepolia W2 latency (R26--28), alongside the baseline experiments. Table~\ref{tab:progress} distinguishes completed outputs from remaining work. W1 is scheduled for 9 December, 08:00--10:00 Saigon (D12); registered T6 repeats still await Loc. The actual W5-20 environment is Python 3.13.7 with the pinned libraries (D13), superseding the earlier pending environment statement in Setup. Bao's EthTester pilots remain separate (D16).
+Main \texttt{74f078e} retains the final ML runs and Nhi's Results (R29--50), Anvil T3/T4 JUnit (R6), T5 gas (R21--25), and Sepolia W1/W2 latency (R26--28), alongside the baseline experiments. Table~\ref{tab:progress} distinguishes completed outputs from remaining work. W1 ran on 9 December, 10:36--10:54 Saigon, after its window (D27); registered T6 repeats still await Loc. The actual W5-20 environment is Python 3.13.7 with the pinned libraries (D13), superseding the earlier pending environment statement in Setup. Bao's EthTester pilots remain separate (D16).
 
 \subsection{Screening, Robustness and Income}\label{sec:res-ml}
 At 5\% fraud, the combined detector achieved F1 $0.598\pm0.026$, versus $0.262$ for the fixed-1.5 rule (R37). The paired difference was $0.335$ (95\% CI $[0.303,0.368]$, five seeds; R38), supporting H2b. Recall was 71.2\% ($[69.0,73.4]$\%) at 6.9\% review, meeting H2a; PR-AUC was .565 versus .259 for the rule. Precision fell from .727 to .517 as recall increased. The tuned-rule arm remains secondary.
@@ -23,7 +23,7 @@ The final Anvil suite passed 44/44 cases, with zero failures, errors or skips (R
 
 T5 retained 410 default-hardfork calls (41 configurations, ten calls each) plus 410 separate \texttt{amsterdam} calls (R21/D23). All 41 registered mean-gas errors were within 50\% of the Week~4 estimates (H3a Supported). Later-mint gas changed by +.002\% between one and 100 prior mints (H3c Supported; R22). In the exploratory fork, 22/41 errors exceeded 50\%, reaching +280.3\%; the original budget underestimates that schedule. R25 compares selected configurations with Sepolia receipts; unmatched configurations are labelled. The median effective price of seven flow receipts was 1,013,535 wei (R24), distinct from the W2 priority-fee setting.
 
-W2 ran on 8 December, 20:01:48--20:20:12 ICT: all 40 measured transactions succeeded within 180 s (R26). Per function, $n=10$; median/p95 seconds were 12.65/23.71 (report), 11.32/17.37 (mint), 12.50/18.57 (buy), and 11.33/12.51 (retire); maximum was 23.77 s (R27). W1 remains pending. Following Dat's review, H3d is provisionally Not supported until both windows and the registered limits are assessed; a successful W2 does not complete the two-window study.
+W2 ran on 8 December, 20:01:48--20:20:12 ICT: all 40 measured transactions succeeded within 180 s (R26). Per function, $n=10$; median/p95 seconds were 12.65/23.71 (report), 11.32/17.37 (mint), 12.50/18.57 (buy), and 11.33/12.51 (retire); maximum was 23.77 s (R27). W1 ran late, on 9 December, 10:36:36--10:54:36 ICT instead of 08:00--10:00, because the public RPC stopped serving old event logs (D27); all 40 measured transactions succeeded within 180 s. Median/p95 seconds were 11.49/17.99 (report), 11.29/12.08 (mint), 11.28/12.07 (buy), and 12.47/35.47 (retire); maximum was 45.33 s (R27). H3d is Not supported: the card rejects it if any median in either window is outside 12--24 s, and five of the eight medians are below 12 s (none above 24 s), although all 80 transactions were included within 3 min.
 
 \subsection{Deployment, Dashboard and Design Limits}\label{sec:res-e2e}
 The seven-transaction deployment demonstration minted, listed, sold and retired 25 t (R14), separate from registered T6 repeats. Its saved Dashboard snapshot reconciled supply/escrow at block 12288329 and 163.25 TestUSD proceeds (R8). Dat reports 8/8 subsequent Sepolia scans correct. The Dashboard defaults to the final risk export; its explicit pilot checkbox reads the separate Week~4 file. Acceptance scans are not latency experiments.
@@ -32,14 +32,14 @@ An authorised colluding verifier still minted 64.866 t for a flagged report belo
 
 \section{Discussion}\label{sec:discussion}
 \subsection{Hypotheses and Practical Effects}
-The retained cards support H1/H1b, H2a--d and H3a--c/e--g (Table~\ref{tab:verdict}). H3d is provisionally Not supported with W1 pending. T7-01 at 10\% remains borderline. These verdicts concern the registered operational criteria, not production certification.
+The retained cards support H1/H1b, H2a--d and H3a--c/e--g (Table~\ref{tab:verdict}). H3d is Not supported: five of the eight per-window latency medians are below 12 s. T7-01 at 10\% remains borderline. These verdicts concern the registered operational criteria, not production certification.
 
 \input{results/tables/Tab_W5_verdicts.tex}
 
 Screening buys recall at a review cost. Registry checks catch duplicates but can also flag an honest member of a reused-hash pair. Nhi's error analysis (R47) identifies misses where slight/large inflation remains below 1.5, phantom AWD resembles sparse honest logs, and an honest large field looks anomalous. Human evidence review remains necessary. Issuance checks and burning add gas, while hashing saves storage; TestUSD proceeds are not carbon-price evidence.
 
 \paragraph{Self-rating: Conditional.}
-Most registered outputs are retained, but W1, repeated T6 and final review remain open. The mechanism controls isolate engineering effects, not superiority over deployed registries. Authorised verifier collusion, leaked salts, semantic duplicates and limited field corroboration remain trust boundaries.
+Most registered outputs are retained, but repeated T6 and final review remain open. The mechanism controls isolate engineering effects, not superiority over deployed registries. Authorised verifier collusion, leaked salts, semantic duplicates and limited field corroboration remain trust boundaries.
 
 \section{Threats to Validity}\label{sec:threats}
 Report-level splits allow related fields across partitions; registry duplicate checks use the full registry. Training-only preprocessing and validation-only tuning do not remove those dependencies. Post-freeze runners and environment differences are disclosed (D10--D13/D23); frozen contracts are retained. Bao's isolation workaround avoids swallowed assertions.
