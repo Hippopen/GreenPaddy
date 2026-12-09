@@ -40,7 +40,7 @@ def status_tables():
     data = []
     groups = ['T1-01', 'T1-02', 'T1-03', 'T1-04', 'T1-05', 'T2-01', 'T2-02',
               'T3-01--22', 'T4-01--06', 'T4-07--11', 'T4-12--13',
-              'T5-01', 'T5-02', 'T5-03', 'T5-04', 'T5-05', 'T5-06', 'T5-07',
+              'T5-01--07',
               'T5-L', 'T6', 'T7-01', 'T7-02', 'T7-03']
     grouped = {}
     for name, prefix, first, last, raw in [
@@ -55,6 +55,11 @@ def status_tables():
         result = ', '.join(dict.fromkeys(row['paper_result_ids'] for row in complete
                                        if row['paper_result_ids'])) or '--'
         grouped[name] = (f'{len(members)} cards / {len(complete)}', state, raw, result)
+    gas_cards = [status[f'T5-{n:02}'] for n in range(1, 8)]
+    gas_complete = all(row['status'] == 'Complete' for row in gas_cards)
+    gas_calls = sum(int(row['retained_runs'].split()[0]) for row in gas_cards)
+    grouped['T5-01--07'] = (f'410 calls / {gas_calls}',
+                              'C' if gas_complete else 'P', 'G', 'R21--25')
     for identifier in groups:
         if identifier in grouped:
             plan, state, raw, result = grouped[identifier]
@@ -63,8 +68,8 @@ def status_tables():
             plan, state, raw, result = (row[k] for k in
                                        ('paper_count', 'paper_state', 'raw_key', 'paper_result_ids'))
         data.append((identifier, plan, state, raw, result or '--'))
-    text = table('Part 1 (R13): plan and retained official evidence on 8 December (main \\texttt{74f078e}). '
-                 'Functional/security cases are grouped as in the scenario overview; '
+    text = table('Part 1 (R13): plan and retained official evidence on 9 December (main \\texttt{e80939c}). '
+                 'Functional/security cases and T5 gas cards are grouped; '
                  'the CSV retains one row per individual ID.', 'tab:progress',
                  'p{0.15\\linewidth}p{0.30\\linewidth}cp{0.07\\linewidth}p{0.17\\linewidth}',
                  ['Scenario', 'Plan / retained', 'State', 'Raw', 'Result'], data,
@@ -126,7 +131,7 @@ def verdict_table(attacks, reuse, gas):
          f"{float(kb['Saving vs baseline (pct)']):.1f}\\% saving; "
          r'0 fields; $n=10$/size/design (R11)', 'Supported'),
     ]
-    text = table('R15: hypothesis audit on 8 December. ML verdicts follow Nhi\'s merged Results; '
+    text = table('R15: hypothesis audit on 9 December. ML verdicts follow Nhi\'s merged Results; '
                  'H3a/H3c use the registered default hardfork. H3d is final (both windows; 9 December).',
                  'tab:verdict', 'lp{0.31\\linewidth}p{0.31\\linewidth}l',
                  ['ID', 'Expected / acceptance criterion', 'Observed ($n$, uncertainty)', 'Verdict'], data,
