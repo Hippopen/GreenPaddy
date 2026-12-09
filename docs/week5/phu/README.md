@@ -10,13 +10,13 @@ Audit: 8 December 2026, Asia/Ho_Chi_Minh. Source main `74f078e` (includes the re
 | W5-11 / W5-12 | Accepted earlier by Dat per Phu; literature/Part 0 preserved; Phu ledger uses D14–D21; D22 reserved for Loc | Dat reviews the 8 Dec status updates; main D10/D12/D13/D23/D25/D26 retained |
 | W5-17 | Method + Experimental Setup written from frozen code/configs, with Nhi/Dat source material integrated | Dat's substantive review; actual-run updates are in Results and D13/D16/D23 |
 | W5-25 | Dashboard implemented, local logic/contract/UI tests, direct Sepolia reconciliation | Dat rechecks the pilot-path fix; final risk export now retained; 8/8 Sepolia scans correct per Dat |
-| W5-32 | Part 0/Part 1 tables in Overleaf, per-ID target/retained counts, deviations, per-table/key-number manifest IDs, available Results `.tex` and compact tables | W1 and Loc registered repeats/Results remain; Nhi ML, R6 JUnit and T5 gas/W2 are retained |
+| W5-32 | Part 0/Part 1 tables in Overleaf, per-ID target/retained counts, deviations, per-table/key-number manifest IDs, available Results `.tex` and compact tables | Loc registered repeats/Results remain; Nhi ML, R6 JUnit, T5 gas and W1/W2 latency are retained |
 | W5-37 | Evidence-based Abstract, hypothesis-verdict table, Conditional self-rating, Discussion, Threats, Conclusion and contribution draft | Reassess H3d after W1; all authors confirm credits/interests/licensing |
 | W5-38 | Reproducible LNCS source and working Overleaf assembly | Complete data, final review, <=15-page PDF, release and submission |
 
 Overleaf: https://www.overleaf.com/project/6b13ba06b0e7561057969190
 
-The working report explicitly identifies W1 and registered T6 as remaining experiments. It must not be submitted as a completed final evaluation. No pilot ML values or template example results are used as final results.
+The working report explicitly identifies registered T6 as the remaining experiment (W1 ran on 09/12, D27). It must not be submitted as a completed final evaluation. No pilot ML values or template example results are used as final results.
 
 ## Dashboard: run and acceptance
 
@@ -147,7 +147,7 @@ The aligned manifest now has 20 unique result IDs. Scenario progress retains the
 
 - Main `74f078e` merged into `phu/week5-completion` at `1e3ac27`; it includes `290c87e`, R21–R28 and Nhi's newly merged R29–R50. This import is complete; do not merge later Loc/W1 changes on Phu's behalf. PR #23 stays open for Dat to review and merge.
 - Canonical main D10/D12/D13/D23/D25/D26 and all main manifest rows are preserved. Phu owns D14–D21; D22 has no row and is reserved for Loc. D16 now closes the old pending JUnit/gas note, D18 marks the old window proposal superseded.
-- H3b is Supported from R6 (44/44, no failures/errors/skips). H3a and H3c are Supported on the registered default-hardfork run (41/41 configurations within 50%; later-mint change +0.002%). H3d is provisionally Not supported: W2 has 40/40 success, W1 is due 9 Dec 08:00–10:00 Saigon.
+- H3b is Supported from R6 (44/44, no failures/errors/skips). H3a and H3c are Supported on the registered default-hardfork run (41/41 configurations within 50%; later-mint change +0.002%). H3d is Not supported (final, 09/12): both windows ran (W2 08/12 20:01–20:20, W1 09/12 10:36–10:54 ICT, late, D27), 80/80 success within 3 min, but five of the eight medians are below 12 s (W1 report 11.49, mint 11.29, buy 11.28; W2 mint 11.32, retire 11.33).
 - Nhi's merged Results support H1/H1b and H2a–d. T7-01 at 10% fraud remains borderline (D26); Wilson CIs use distinct cases (D25). SCENARIO_STATUS now records completed ML/T3/T4/T5 runs, per-scenario gas counts, and the partial W2-only latency state.
 - Dashboard regression includes a final override and a different pilot CSV: checking the pilot box changes both the count and the warning, and unchecking restores the final override. Proof is `results/logs/dashboard_pilot_path_validation.txt`.
 - Method/Setup source is unchanged. Actual environment/current-window corrections are explicit in Results. The assembled paper preserves the live Credits and includes the existing ML, income, JUnit, gas and W2 findings; W1/T6 and author sign-off remain open.
