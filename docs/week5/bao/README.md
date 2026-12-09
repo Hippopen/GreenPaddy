@@ -49,15 +49,20 @@ The first listing is cheaper than estimated because `Marketplace.__init__` sets 
 | H3c | < 1 % between 1 and 100 earlier mints | +0.002 % (118,291.4 vs 118,293.8) | Supported |
 | H3d | median 12–24 s per function and window | medians 11.28–12.65 s; 5/8 below 12 s (W2 approveAndMint, retire; W1 submitReport, approveAndMint, buy); 80/80 within 3 min (n = 10 per function and window) | Not supported |
 
-## Still open
+## Open points of PR #32, and how each was settled (09/12)
 
 1. **Latency (H3d):** final with both windows, no placeholders left. The template's verdict words are Supported / Rejected /
    Inconclusive; the text says "not supported", as agreed. Change it to "Rejected" if the team uses the template's words.
-2. **Appendix:** the template says "no appendix in the PDF". The caption of `Tab_T5_gas_main` refers to
-   `tab:T5_gas`, the full table, which is a `longtable` and needs `\usepackage{longtable}`. Either include
-   it in an appendix after checking the rule with the lecturer, or change that caption reference to the
-   repository (`results/tables/Tab_T5_gas.csv`).
-3. **Template labels:** the template's own "On-chain Cost and Latency (T5)" subsection uses
-   `\label{sec:res-chain}`, the same label as Dat's subsection. Delete the template's subsection and keep these.
-4. Dat's note in `security_analysis.tex` ("CHECK ... T4-06 and T4-07 against Bao's registered run")
-   is answered: both passed in the final run, and the text matches it.
+2. **Appendix:** the template allows no appendix. The caption of `Tab_T5_gas_main` used to point to `tab:T5_gas`, the full
+   longtable, which would be an undefined reference. `scripts/aggregate.py t5_gas_main` now points to
+   `results/tables/Tab_T5_gas.csv` in the repository instead. The table was regenerated; only the caption changed (R25).
+3. **Label `sec:res-chain`:** the gas text no longer refers to that section, which in Phu's assembly
+   (`docs/week5/phu/results_discussion.tex`) does not discuss Glamsterdam. It cites `alchemyGlamsterdam` and
+   `glamsterdamRepricing` directly, as Dat's text does. These two keys are in `docs/week5/dat/dat_refs.bib`, not yet in
+   `docs/week5/phu/references.bib`; whoever builds the PDF must include them. The T3/T4 text still refers to
+   `sec:res-limits` (T4-08/T4-09). In Phu's assembly that material is in `sec:res-e2e`: rename the reference if these files are used there.
+4. **Dat's CHECK note** in `security_analysis.tex`: replaced by a "checked" comment. T4-06 and T4-07 passed in R6, and the text matches.
+5. **Not compiled:** there is no LaTeX on this machine. Braces, `$`, `&`, `#`, labels and references were checked with a script.
+
+Phu's assembled paper (`docs/week5/phu/main.tex`) uses its own short version of these results in `sec:res-performance`, and
+the numbers agree. The files here are the long version for whoever finalises Section 5.
