@@ -22,7 +22,19 @@ All final runs use contracts `499c8e6` (tag `m2-freeze`). "Rows" are `result_id`
 | H3g | Supported | 0.005% gas spread, 91.9% saving at 1 KB, 0 personal fields, n = 10 per size/design | `results/tables/Tab_W5_chain_paper.tex` | R11 |
 
 Notes: T7-01 at 10% fraud is borderline (+0.142, CI [0.111, 0.173], D26), not a clean robustness pass.
-T6-01/T6-02 (Sepolia end-to-end) have no final raw rows yet; see "Open" below.
+
+## T6: DApp end-to-end (no hypothesis)
+
+Status **Partial**: Anvil 3+3 runs, Sepolia 1 (T6-01) of 12 registered runs (D22). One row per check; `pass` is true, false or not_checked.
+
+| Scenario | Network, run | Pass | Fail | Not checked | Source file | Manifest row |
+|---|---|---|---|---|---|---|
+| T6-01 | Anvil, runs 1–3 (08/12) | 8 each | 0 | 3 each (g, j, k: Dashboard not ready) | `results/raw/T6-01_runs.csv` | R54 |
+| T6-01 | Sepolia, run 1 (09/12) | 13 | 2 | 0 | `results/raw/T6-01_runs.csv` | R54 |
+| T6-02 | Anvil, runs 1–3 (08/12) | 5 each | 0 | 1 each (f) | `results/raw/T6-02_runs.csv` | R55 |
+| T6-02 | Sepolia | not run | | | | |
+
+The two Sepolia fails: (1) the first attempt, season 20262 (report at block 12300581), was refused at `approveAndMint` with "evidence used" in the DApp's dry run, so no failed transaction reached the chain. This is the contract's one-issuance-per-evidence rule working. (2) Row h, the buyer's TestUSD balance, is 542.90 instead of the expected 836.75, because the buyer started at 706.15 after the latency runs, not at 1,000. The decrease was exactly 163.25 as expected; the row is kept as observed. The repeat for season 20263 ran the full flow: 7 transactions in blocks 12300673–12300752, 1,778,319 gas in total. Read-only check on 09/12: every hash, block and gas value matches the chain, and no transaction failed.
 
 ## Deviations (one line each, `results/DEVIATIONS.md`)
 
@@ -47,7 +59,7 @@ T6-01/T6-02 (Sepolia end-to-end) have no final raw rows yet; see "Open" below.
 - **D19** Actual machine and Anvil environment recorded (Windows 11, Anvil 1.10.1 Bpo1); `chain.isolate()` issue in Ape 0.8.5 noted.
 - **D20** Results `.tex` delivery moved one day earlier to 08/12 evening.
 - **D21** W5-25 dashboard added after the freeze (read-only); UI checks are not registered evidence.
-- **D22** Reserved for T6-01 (Sepolia run moved from season 20262 to 20263); **not yet written**.
+- **D22** T6 runs: Anvil 3+3 (fresh chain each run); Sepolia T6-01 once, moved from season 20262 (evidence already used, refused) to 20263; buyer started at 706.15 TestUSD (decrease 163.25 correct); T6-02 judged on the final risk export; Sepolia repeats open.
 - **D23** T5 gas runner added after the freeze; extra `amsterdam` hardfork run; 820 final rows.
 - **D24** Registered T3/T4 suite ran on Anvil only, not on Sepolia; T4-06 needs Anvil.
 - **D25** Wilson intervals of pooled per-type recall use distinct test cases, not seed x case counts.
@@ -56,4 +68,4 @@ T6-01/T6-02 (Sepolia end-to-end) have no final raw rows yet; see "Open" below.
 
 ## Open
 
-- **T6-01 / T6-02**: no final raw rows in `results/raw/`, no manifest rows, no D22. On-chain (read-only check, 09/12): season 20262 has a report of 25 t that was never credited (its evidence hash was already used, so the mint was refused in the DApp dry-run; no failed transaction on chain); season 20263 has the full flow, all successful (blocks 12300673–12300752).
+- **T6 Sepolia repeats**: T6-01 runs 2–3 and T6-02 runs 1–3 on Sepolia (D22).

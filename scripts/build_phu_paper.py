@@ -68,7 +68,7 @@ def status_tables():
             plan, state, raw, result = (row[k] for k in
                                        ('paper_count', 'paper_state', 'raw_key', 'paper_result_ids'))
         data.append((identifier, plan, state, raw, result or '--'))
-    text = table('Part 1 (R13): plan and retained official evidence on 9 December (main \\texttt{e80939c}). '
+    text = table('Part 1 (R13): plan and retained official evidence on 9 December (main \\texttt{492f808}). '
                  'Functional/security cases and T5 gas cards are grouped; '
                  'the CSV retains one row per individual ID.', 'tab:progress',
                  'p{0.15\\linewidth}p{0.30\\linewidth}cp{0.07\\linewidth}p{0.17\\linewidth}',
@@ -76,7 +76,8 @@ def status_tables():
                  'C = Complete for the stated output; P = Partial; N = Not run (no retained '
                  'official output). N does not establish that an owner has never executed a local run. '
                  'R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork '
-                 'calls; the amsterdam addition is separate (D23). T6 still awaits registered repeats. '
+                 'calls; the amsterdam addition is separate (D23). T6 is Partial: Anvil 3+3 runs and one '
+                 'Sepolia T6-01 run are retained (R54--55); the Sepolia repeats remain open (D22). '
                  'T5-L has 80 transactions: W2 on 8 December and W1 on 9 December, late (D12/D27).')
     text = text.replace('\\centering\n', '\\centering\\small\n', 1)
     text += r'''\noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
@@ -93,7 +94,7 @@ The full per-ID ledger records target units, source, retained counts and missing
         ('Leader feedback, 7 Dec', 'Freeze +2 h 14 min; Results Tue 8 Dec', 'D14, D15, D20; threshold 1.5 retained'),
         ('M1 implementation', r'\texttt{m1-impl}: \texttt{4467e99}', 'Tag observed; no tag-time inference'),
         ('M2 configuration', r'\texttt{m2-freeze}: \texttt{499c8e6}', 'Contracts frozen; runner additions D10'),
-        ('M3 tests', '9 Dec, 12:00 target', 'Official artifacts incomplete'),
+        ('M3 tests', r'\texttt{m3-tests}, 9 Dec (after the 12:00 target)', 'T6 Partial (D22); others final'),
         ('M4 paper/release', '10 Dec target', 'Final review and release pending'),
     ]
     text = table('Part 0 (R16): feedback responses and milestone evidence. Targets are not '
@@ -138,7 +139,8 @@ def verdict_table(attacks, reuse, gas):
                  r'$^{*}$ H3d is rejected if any median in either window is outside 12--24 s: W1 report '
                  '11.49, mint 11.29, buy 11.28 and W2 mint 11.32, retire 11.33 s are below 12 s; none is above '
                  '24 s. T7-01 at 10\\% fraud is borderline (D26), not a clean '
-                 'robustness pass. Wilson intervals use distinct cases (D25). '
+                 'robustness pass. T6 (DApp end-to-end; no hypothesis) is Partial: Anvil 3+3 runs, '
+                 'Sepolia 1 (T6-01) (R54--55, D22). Wilson intervals use distinct cases (D25). '
                  'No CI is inferred for deterministic attack/sequence counts; gas ranges appear '
                  r'in Table~\ref{tab:paper-gas}.')
     text = text.replace('\\centering\n', '\\centering\\small\n', 1)

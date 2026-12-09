@@ -289,7 +289,7 @@ Lecturer feedback & None recorded by 4 Dec & Append comments when received \\
 Leader feedback, 7 Dec & Freeze +2 h 14 min; Results Tue 8 Dec & D14, D15, D20; threshold 1.5 retained \\
 M1 implementation & \texttt{m1-impl}: \texttt{4467e99} & Tag observed; no tag-time inference \\
 M2 configuration & \texttt{m2-freeze}: \texttt{499c8e6} & Contracts frozen; runner additions D10 \\
-M3 tests & 9 Dec, 12:00 target & Official artifacts incomplete \\
+M3 tests & \texttt{m3-tests}, 9 Dec (after the 12:00 target) & T6 Partial (D22); others final \\
 M4 paper/release & 10 Dec target & Final review and release pending \\
 \bottomrule
 \end{tabular}
@@ -301,7 +301,7 @@ Table~\ref{tab:progress} lists retained official evidence (R13). Counts from fro
 
 \begin{table}[htbp]
 \centering\small
-\caption{Part 1 (R13): plan and retained official evidence on 9 December (main \texttt{e80939c}). Functional/security cases and T5 gas cards are grouped; the CSV retains one row per individual ID.}\label{tab:progress}
+\caption{Part 1 (R13): plan and retained official evidence on 9 December (main \texttt{492f808}). Functional/security cases and T5 gas cards are grouped; the CSV retains one row per individual ID.}\label{tab:progress}
 \begin{tabular}{@{}L{0.15\linewidth}L{0.30\linewidth}cL{0.07\linewidth}L{0.17\linewidth}@{}}
 \toprule
 Scenario & Plan / retained & State & Raw & Result \\
@@ -319,13 +319,13 @@ T4-07--11 & 5 cards / 5 & C & D, J & R6, R5, R17 \\
 T4-12--13 & 2 cards / 2 & C & J & R6 \\
 T5-01--07 & 410 calls / 410 & C & G & R21--25 \\
 T5-L & 80 tx / 80 & C & L & R26--28 \\
-T6 & card n ? / 0 & P & F & R14 (demo only) \\
+T6 & 12 runs / Anvil 3+3, Sepolia 1 (T6-01) & P & M & R54--55 \\
 T7-01 & 15 pairs / 15 & C & M & R33, R42 \\
 T7-02 & 25 pairs / 25 & C & M & R34, R43--44 \\
 T7-03 & 5 datasets / 5 & C & M & R35, R45 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize C = Complete for the stated output; P = Partial; N = Not run (no retained official output). N does not establish that an owner has never executed a local run. R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork calls; the amsterdam addition is separate (D23). T6 still awaits registered repeats. T5-L has 80 transactions: W2 on 8 December and W1 on 9 December, late (D12/D27).}
+\par\smallskip{\footnotesize C = Complete for the stated output; P = Partial; N = Not run (no retained official output). N does not establish that an owner has never executed a local run. R6 retains 44/44 passing JUnit cases. T5 counts show the registered default-hardfork calls; the amsterdam addition is separate (D23). T6 is Partial: Anvil 3+3 runs and one Sepolia T6-01 run are retained (R54--55); the Sepolia repeats remain open (D22). T5-L has 80 transactions: W2 on 8 December and W1 on 9 December, late (D12/D27).}
 \end{table}
 \noindent\textbf{Raw-file key.} All paths are relative to \texttt{results/}.
 M: \path{raw/<scenario>_runs.csv}; A: \path{raw/T1-03_attacks.csv};
@@ -438,7 +438,7 @@ H3f & Ours 0 reuse; baseline at least one & 0/200 vs 141/200 sequences (R10) & S
 H3g & Spread $\leq1\%$; saving $\geq80\%$ at 1 KB; 0 personal fields & 0.005\% spread; 91.9\% saving; 0 fields; $n=10$/size/design (R11) & Supported \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize $^{*}$ H3d is rejected if any median in either window is outside 12--24 s: W1 report 11.49, mint 11.29, buy 11.28 and W2 mint 11.32, retire 11.33 s are below 12 s; none is above 24 s. T7-01 at 10\% fraud is borderline (D26), not a clean robustness pass. Wilson intervals use distinct cases (D25). No CI is inferred for deterministic attack/sequence counts; gas ranges appear in Table~\ref{tab:paper-gas}.}
+\par\smallskip{\footnotesize $^{*}$ H3d is rejected if any median in either window is outside 12--24 s: W1 report 11.49, mint 11.29, buy 11.28 and W2 mint 11.32, retire 11.33 s are below 12 s; none is above 24 s. T7-01 at 10\% fraud is borderline (D26), not a clean robustness pass. T6 (DApp end-to-end; no hypothesis) is Partial: Anvil 3+3 runs, Sepolia 1 (T6-01) (R54--55, D22). Wilson intervals use distinct cases (D25). No CI is inferred for deterministic attack/sequence counts; gas ranges appear in Table~\ref{tab:paper-gas}.}
 \end{table}
 
 
