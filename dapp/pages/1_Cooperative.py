@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 
 import config
-from ui import from_units, get_events, has_fn, placeholder, send_tx, sidebar
+from ui import demo_fields, from_units, get_events, has_fn, placeholder, send_tx, sidebar
 
 st.set_page_config(page_title="GreenPaddy: Cooperative", layout="wide")
 ctx = sidebar()
@@ -21,25 +21,32 @@ credit = ctx["contracts"].get("GreenPaddyCredit")
 st.title("Cooperative")
 
 st.subheader("My fields")
-fields = get_events(ctx, "GreenPaddyCredit", "FieldRegistered", {"cooperative": account}) if account else None
+events = get_events(ctx, "GreenPaddyCredit", "FieldRegistered", {"cooperative": account}) if account else None
+fields = None
+if events is not None:
+    fields = [{"fieldHash": bytes(e.args.fieldHash), "area": e.args.registeredArea, "block": e.blockNumber}
+              for e in events]
+    if ctx.get("log_window"):  # registrations may be older than the window: add the demo fields (views)
+        seen = {f["fieldHash"] for f in fields}
+        fields += [f for f in demo_fields(ctx, account) if f["fieldHash"] not in seen]
 if fields is None:
     placeholder("GreenPaddyCredit not deployed yet; fields are read from FieldRegistered events.")
 elif not fields:
     st.write("No field registered to this account.")
 else:
     st.dataframe(pd.DataFrame([{
-        "fieldHash": "0x" + e.args.fieldHash.hex(),
-        "Area (ha)": e.args.registeredArea / 100,
-        "Cap (t CO2e)": e.args.registeredArea * 6 / 100,
-        "Block": e.blockNumber,
-    } for e in fields]), hide_index=True)
+        "fieldHash": "0x" + f["fieldHash"].hex(),
+        "Area (ha)": f["area"] / 100,
+        "Cap (t CO2e)": f["area"] * 6 / 100,
+        "Block": f["block"] if f["block"] is not None else "before the log window",
+    } for f in fields]), hide_index=True)
 
 st.subheader("Submit a report")
 if onchain is None:
     placeholder("greenpaddy/onchain.py is not on this branch yet (PR #11), so the season code and "
                 "evidence hash cannot be computed here.")
 else:
-    field_options = ["0x" + e.args.fieldHash.hex() for e in fields] if fields else []
+    field_options = ["0x" + f["fieldHash"].hex() for f in fields] if fields else []
     if field_options:
         field_hex = st.selectbox("Field (fieldHash)", field_options)
     else:
@@ -92,7 +99,8 @@ else:
         "fieldSeasonKey": "0x" + e.args.fieldSeasonKey.hex(),
         "Amount (t CO2e)": from_units(e.args.amount),
         "evidenceHash": "0x" + e.args.evidenceHash.hex(),
-        "Status": "credited" if e.args.fieldSeasonKey in minted else "waiting for verifier",
+        "Status": ("credited" if e.args.fieldSeasonKey in minted or credit.functions.credited(e.args.fieldSeasonKey).call()
+                   else "waiting for verifier"),
         "Block": e.blockNumber,
         "Tx": e.transactionHash.to_0x_hex(),
     } for e in reports]), hide_index=True)
