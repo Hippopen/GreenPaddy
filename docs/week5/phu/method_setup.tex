@@ -1,0 +1,72 @@
+\section{Method}\label{sec:method}
+\subsection{Workflow and Accounting Model}
+A cooperative submits a seasonal claim and evidence after field registration by an administrator. Screening informs a verifier, who signs an approval; a relayer submits it to mint credits to the registered cooperative. Credits can be listed, bought with TestUSD and retired by burning. Figure~\ref{fig:workflow} separates contract-enforced authorisation and ledger consistency from external evidence quality and verifier judgement.
+
+\input{results/figures/Fig_method_workflow.tex}
+
+For area $A$ (ha), cultivation period $d$ (days), baseline factor $EF_s$ (kg CH$_4$ ha$^{-1}$ day$^{-1}$) and water-regime factor $SF_w$, reference reductions are
+\begin{equation}\label{eq:credits}
+\Delta E=A\,d\,EF_s(1-SF_w)\,28/1000 \quad\text{t CO$_2$e}.
+\end{equation}
+The adopted GWP is 28. National factors are 1.95, 1.83 and 2.20 for early, mid and late seasons~\cite{nguyen2026}. Single and multiple drainage use $SF_w=.71$ and $.55$~\cite{ipcc2019}. Factor sensitivity preserves the report's rain and noise multiplier. Gross income multiplies credits by a sourced price and excludes costs and fees; final ranges require two independent price sources. These are simulation estimates, not certified credits.
+
+\subsection{I1: Complementary Screening Layers}
+The fixed rule flags $q=\mathrm{claim}/\Delta E>1.5$. A secondary arm tunes the rule on validation over $\{1.1,1.2,1.3,1.4,1.5,2.0\}$. Registry checks flag evidence reuse, duplicate field--season--year keys and area above registration. Experimental duplicate detection uses the complete available registry and flags both members of a pair, so it measures retrospective screening rather than arrival-order delay.
+
+Isolation Forest~\cite{liu2008} uses 300 trees and \texttt{max\_samples=auto} (256). Nine numeric features pass through unchanged: reported area, area ratio, days, drain events, rain, log count, logs/day, claim/ha and claim/formula; season adds three one-hot columns. The transformer is fitted on training data only. Identifiers, hashes, labels, location and year are excluded from IF inputs; registry checks use identifiers separately. Training includes simulated contamination. Six settings $c\in\{.01,.02,.03,.05,.08,.10\}$ compete on validation F1, with ties resolved by higher recall, then smaller $c$. Labels select validation settings and score predictions; they do not fit the trees.
+
+The combined review flag is the OR of rule, registry and IF flags. Complementary detections may increase workload, so precision, recall and F1 accompany the fraction flagged for review. Combined PR-AUC ranks flagged reports first, then by mean normalised IF risk and claim ratio. Normalisation within the scored population gives a descriptive ranking, not a calibrated probability or deployment threshold. Registry PR-AUC uses its binary flag.
+
+\subsection{I2: Report-First Issuance and Burning}
+Three Vyper 0.4.3 contracts implement the ledger~\cite{vyper043}. \texttt{GreenPaddyCredit} uses ERC-20-style balances~\cite{erc20}, with 18 decimals and one whole token per demonstration tonne. The administrator registers field hash, cooperative and area (0.01 ha units), and authorises verifiers. Only the registered cooperative submits a positive claim, capped at 6 t/ha/season; uncredited reports can be updated. \texttt{Marketplace} escrows listings and takes an 18-decimal test token, \texttt{TestUSD}.
+
+For canonical field ID $id$, common secret salt $s$, evidence bytes $b$ and season code $y\times10+j$ ($j=1,2,3$), shared helpers calculate
+\begin{align*}
+h_f&=\mathrm{keccak256}(s\mathbin\Vert\texttt{:}\mathbin\Vert id),&h_e&=\mathrm{SHA256}(b),\\
+k_{fs}&=\mathrm{keccak256}(\mathrm{abi\_encode}(h_f,\mathrm{season})).
+\end{align*}
+Thus early 2026 is 20261. The verifier signs the ERC-191-framed digest~\cite{erc191}
+\[
+\begin{aligned}
+m&=\mathrm{keccak256}\big(\mathrm{abi\_encode}(k_{fs},a,h_e,n,\\
+ &\qquad\mathrm{chainid},\mathrm{contract})\big).
+\end{aligned}
+\]
+It binds amount, evidence, nonce, network and contract. DApp components import \path{evidence_hash}, \path{season_code} and \path{sign_approval} from \path{greenpaddy/onchain.py}.
+
+\texttt{approveAndMint} checks, in order: registration; positive amount; uncredited field-season; existing report; amount at most claim and matching evidence; unused evidence; unused nonce; authorised recovered signer. It marks the field-season, evidence and nonce used. Anyone may relay an approval, but credits always go to the registered cooperative. Copying cannot redirect them, although relayer ordering changes transaction success. An authorised verifier can still approve false evidence.
+
+Listing escrows credits. Buying charges $\lceil ap/10^{18}\rceil$ payment base units, transfers the purchase and prevents reentrancy. Partial fills leave a remainder; cancellation returns it. Retirement reduces both balance and total supply and logs the beneficiary. Burning prevents reuse within this ledger; it does not reconcile external registries.
+
+\subsection{I3: Hash-Only Evidence and Accounting}
+Each report stores amount and evidence hash in two 32-byte words regardless of file size. Full evidence remains off-chain and needs availability/access controls. The common salt preserves field uniqueness but creates a shared-secret dependency. Leaked salts expose low-entropy field IDs to dictionary search; hashes do not guarantee anonymity.
+
+The read-only Dashboard scans events over one fixed block range. It distinguishes cumulative activity from outstanding listings and sums \texttt{Sold.paid} for proceeds. Integer base units preserve exact accounting. Reconstructed supply and listing stock are checked against token supply and escrow at the same block; failed scans show no partial totals. Review share uses unique reports' exported OR flags with population and pilot/provenance labels.
+
+Experimental controls isolate each mechanism: BaselineMint omits registry, report, replay and domain checks; BaselineRetire logs without burning; BaselineReport stores identifiers and raw evidence. They are permissive controls, not production-registry reproductions.
+
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Data and Splits}
+Generator v2 creates 5,000 simulated reports from 50 cooperatives, 20 fields each and five seasonal slots per field (seed 42). The 250 fraud-labelled reports comprise six non-overlapping types (41--42 each): inflated claim, slight inflation (10--20\%), phantom AWD, inflated area, duplicate evidence and duplicate field. External inputs are cached daily ERA5 rainfall at eight Mekong Delta sites (December 2018--December 2025) via Open-Meteo~\cite{hersbach2020,openmeteo}, and sourced emission factors. Rainfall does not verify irrigation. The generator's rain multiplier $f(R)=\mathrm{clip}(1-(R-400)/1500,0.6,1)$, lognormal variation $\sigma=.15$ and 5\% reporting noise are modelling assumptions.
+
+The frozen split is report-level 60/20/20 (3,000/1,000/1,000), stratified on fraud status with split seed 42. Test fraud prevalence is 5\%, the random-ranking PR-AUC reference. Fields may recur across splits; excluding IDs does not ensure independence. T7 regenerates data at 2/5/10\% fraud and data seeds 101--105. T7-03 compares Tier 1 ($EF=1.22$), national Tier 2 and a mixed field-study set: $EF=2.96$, multiple-drainage $SF_w=.40$~\cite{vo2024}, with IPCC .71 retained for single drainage because that trial supplies no corresponding factor.
+
+\subsection{Comparisons, Counts and Uncertainty}
+T1-01 compares combined screening with fixed rule 1.5, IF and registry over five model seeds; its primary paired F1 difference uses a 95\% $t$ interval (df 4). H2a requires mean recall at least .65 and review share at most 10\% at 5\% fraud; H2b requires a positive paired interval. The tuned-rule arm is secondary. T1-02/T7-02 use five data seeds by five model seeds; phantom-AWD recall includes the registered pooled counts and Wilson interval, with dependence of repeated predictions acknowledged. T2-01 uses 26 paired seeds for full versus three ablations (df 25). T2-02 uses six fixed contamination values by eight seeds. T7-01 re-tunes IF on each validation set but keeps the rule at 1.5; T7-03 uses deterministic estimates over five datasets (df 4 for mean factor bias). We retain the registered uncertainty definitions; exploratory comparisons are identified and no uncomputed significance claim is made.
+
+T1-03 covers eight attacks and 200 property cases each for replay and cross-domain reuse; mint gas has ten calls per method. T1-04 uses 200 sequences of 2--6 actions (Hypothesis seed 20261125) and ten retirement calls. An oldest-first tonne ledger counts reuse, with a stricter forced-reuse sensitivity. T1-05 uses ten reports per method and evidence size (256/1,024/4,096 B). Storage bytes count changed 32-byte slots from transaction traces. Gas is reported as mean and observed min--max; these are empirical ranges, not confidence intervals. Full scenario cards and commands remain in \texttt{configs/} and the result manifest.
+
+\subsection{Environment and Provenance}\label{sec:repro}
+Frozen contracts are \texttt{m2-freeze}, \texttt{499c8e6}. Post-freeze runners and configs at \texttt{c1be63b} checked matching contract sources; tables are at \texttt{517f838} (D10). Registered baselines use fresh Anvil 1.10.1, default \texttt{Bpo1}; \texttt{amsterdam} is exploratory (D11). The actual baseline log records Windows 11 build 26300, Intel64 Family 6 Model 141, 16 threads and 15.8 GB RAM. Project versions are Vyper 0.4.3 and Ape 0.8.55; each owner must record installed versions. Bao's EthTester pilots cannot replace Anvil JUnit and gas results. Nhi's final ML environment remains unverified.
+
+Sepolia chain ID is 11155111, with start block 12287401 and addresses in \texttt{deployments.json}. The deployment demo is separate from T6 repeats and T5-L latency. Bao's revised plan is four functions $\times$ ten transactions $\times$ two windows: 7 December 20:00--22:00 and 8 December 08:00--10:00 (Saigon). Actual counts, failures, timing/confirmation definitions and gas prices must accompany those results.
+
+\subsection{Status since Week 4}\label{sec:week4-update}
+Table~\ref{tab:status} records the observed milestones and feedback response (R16). The leader's freeze-delay statement is attributed feedback, not a tag timestamp. Pilot/final separation, the fixed T7-01 threshold and Bao's environment notes are recorded in \path{results/DEVIATIONS.md}. M3/M4 remain open.
+
+\input{results/tables/Tab_W5_status.tex}
+
+\subsection{Scenario Progress (Part 1)}
+Table~\ref{tab:progress} lists retained official evidence (R13). Counts from frozen configs are explicit; unavailable submitted-card counts remain unconfirmed. Development test totals and the deployment demo do not substitute for registered runs. The per-ID CSV retains expected raw paths and the evidence needed to close each row.
+
+\input{results/tables/Tab_W5_progress.tex}

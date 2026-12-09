@@ -77,6 +77,8 @@ def fig_latency(a):
     title = None
     if pending:                                       # GreenPaddy T5-L: say which windows are missing
         title = f"Window {', '.join(dict.fromkeys(df['window']))}; {', '.join(pending)} pending"
+    elif a.expect_windows and "window" in df.columns:   # all windows present: say they are pooled
+        title = f"Windows {', '.join(sorted(set(df['window'])))} pooled"
     ax.axhline(0.95, color=GREY, linewidth=0.6, linestyle=":")
     ax.text(ax.get_xlim()[1], 0.95, " p95", va="center", fontsize=6, color=GREY)
     ax.set_xlabel("Confirmation latency on Sepolia (s)")

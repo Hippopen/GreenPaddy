@@ -1,0 +1,69 @@
+{
+  "totals": {
+    "minted": 25000000000000000000,
+    "listed": 25000000000000000000,
+    "sold": 25000000000000000000,
+    "retired": 25000000000000000000,
+    "income": 163250000000000000000,
+    "active_listed": 0
+  },
+  "income_by_seller": {
+    "0xf028cd0b41a971b1df3a6cb01a685d66615d7387": 163250000000000000000
+  },
+  "listings": {
+    "1": {
+      "seller": "0xF028cd0B41a971B1df3A6cb01A685d66615D7387",
+      "remaining": 0,
+      "price": 6530000000000000000
+    }
+  },
+  "events": [
+    {
+      "block": 12287486,
+      "log_index": 204,
+      "event": "CreditsMinted",
+      "tx_hash": "0xe0c9a73eedb0f75767cac5141da053b8b1b3d95a30832f0499f0ad88a92c43d2",
+      "amount_base_units": 25000000000000000000,
+      "paid_base_units": "",
+      "listing_id": ""
+    },
+    {
+      "block": 12287597,
+      "log_index": 331,
+      "event": "Listed",
+      "tx_hash": "0x24a5b80001bfed79091c01e9876460c87f246995d9613f9a446aa68488299fe1",
+      "amount_base_units": 25000000000000000000,
+      "paid_base_units": "",
+      "listing_id": 1
+    },
+    {
+      "block": 12287601,
+      "log_index": 696,
+      "event": "Sold",
+      "tx_hash": "0xa6580ce86cbf78a92279d1071eb9e1c84c95257618dd545251bcf62ffbb074d1",
+      "amount_base_units": 25000000000000000000,
+      "paid_base_units": 163250000000000000000,
+      "listing_id": 1
+    },
+    {
+      "block": 12287604,
+      "log_index": 485,
+      "event": "CreditRetired",
+      "tx_hash": "0xa33b8d807fbaea46262cb032cfc5f2452ddad0c8efe5b5627df573ee410d6da8",
+      "amount_base_units": 25000000000000000000,
+      "paid_base_units": "",
+      "listing_id": ""
+    }
+  ],
+  "chain_id": 11155111,
+  "from_block": 12287401,
+  "to_block": 12288329,
+  "block_hash": "0xf937d658c8f83aec60bce3e9f60a7e36180e870bbe37546e54b10d9215737eeb",
+  "block_timestamp": 1796641776,
+  "credit_address": "0xfD9F61229843Cc6684477a3B020beeBd239A5d4B",
+  "marketplace_address": "0xc6d2fEb425cF306E4da814BFf917A0528d5F5327",
+  "supply_base_units": 0,
+  "escrow_base_units": 0,
+  "supply_matches": true,
+  "escrow_matches": true
+}
