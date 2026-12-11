@@ -1,8 +1,9 @@
 % Section 6 (Discussion): GreenPaddy contract versus a centralised registry with the same constraints.
 % Written by Bao for Week 6. Checked against contracts/GreenPaddyCredit.vy and contracts/Marketplace.vy
-% (m2-freeze 499c8e6) and docs/interfaces.md v0.9. Numbers: Tab_T5_gas_main (R25), Tab_T5_gas.csv
-% (registerField, amsterdam), T4-08/T4-09 from docs/week5/dat/results_chain.tex.
-% Needs the L{} column type that Tab_W5_verdicts.tex already uses.
+% (m2-freeze 499c8e6) and docs/interfaces.md v0.9. Numbers: Tab_T5_gas.csv (R25): submitReport first
+% report 75,745.2 + approveAndMint later mint 118,293.8 = 194,039 (amsterdam 245,585.2 + 390,753.8 =
+% 636,339); registerField 70,655 / 240,597. T4-08/T4-09 from docs/week5/dat/results_chain.tex.
+% The L{} column type is already in main.tex.
 
 \begin{table}[htbp]
 \centering\small
@@ -33,10 +34,10 @@ Buyer checks a retirement independently & Yes: \texttt{CreditRetired} events and
 Trading and retirement if the operator disappears & Yes; only new issuance stops & No \\
 Correct a wrong registration (area, cooperative) & No: \texttt{field exists}, no update function & Yes, logged \\
 Cancel credits found fraudulent after an audit & No: only the holder can burn & Yes, logged \\
-Cost per field-season & 2 transactions, 832,209 gas on Sepolia (Table~\ref{tab:T5_gas_main}); about 0.24~M once per new field & Near zero per record \\
+Cost per field-season & 2 transactions, 194{,}039 gas (636{,}339 under \texttt{amsterdam}); 70{,}655 (240{,}597) once per new field (Sect.~\ref{sec:e5}) & Near zero per record \\
 Privacy & Field ID hashed; area, amounts, addresses and timing public & Private by default \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:central} compares the contract with a centralised registry that enforces the same constraints. Against cooperatives, verifiers and outsiders, the contract blocks nothing that the registry does not also block; what it adds is that the constraints also bind the operator, who cannot edit, delete, freeze or re-issue a record, while every registration, verifier change, mint and retirement stays public, so a buyer can check a retirement and holders can trade without trusting or even reaching the operator. A registry can only detect such changes afterwards, and only if it anchors its hash-chained log outside its own control, which is already a step towards a public ledger. The cost is about 0.83~M gas in two transactions per field-season, public areas, amounts and addresses behind a salt whose leak cannot be undone, and no way to correct a wrong registration or cancel credits found fraudulent. Neither design stops its trusted roles: a colluding verifier, or an admin that registers phantom fields and approves itself, is only detectable afterwards, so the contract moves trust from the operator's database to the admin and verifier keys rather than removing it.
+Table~\ref{tab:central} compares the contract with a centralised registry that enforces the same constraints. Against cooperatives, verifiers and outsiders, the contract blocks nothing that the registry does not also block; what it adds is that the constraints also bind the operator, who cannot edit, delete, freeze or re-issue a record, while every registration, verifier change, mint and retirement stays public, so a buyer can check a retirement and holders can trade without trusting or even reaching the operator. A registry can only detect such changes afterwards, and only if it anchors its hash-chained log outside its own control, which is already a step towards a public ledger. The cost is about 0.19~M gas (0.64~M under the \texttt{amsterdam} schedule Sepolia now runs) in two transactions per field-season, public areas, amounts and addresses behind a salt whose leak cannot be undone, and no way to correct a wrong registration or cancel credits found fraudulent. Neither design stops its trusted roles: a colluding verifier, or an admin that registers phantom fields and approves itself, is only detectable afterwards, so the contract moves trust from the operator's database to the admin and verifier keys rather than removing it.

@@ -30,7 +30,7 @@ sets the area. Every step emits a permanent event, so the cell is D, not B.
 | Other registry | -- (public ledger aids D) / -- | -- / -- | Hashes are salted with a secret salt; another registry cannot match them, so "aids D" was wrong |
 | Colluding verifier | -- / -- | D / D | Both log the mint; T4-08 shows report, score and verifier stay public |
 | Leaked salt | same risk | not the same | On-chain hashes are already public and permanent (T4-09: 50 fields in 7.35 s); in the DB the hashes are private and the salt can be rotated |
-| Cost | gas (Tab. X) | 832,209 gas, 2 tx on Sepolia + ~0.24 M per field | 245,596 + 586,613 (R25); registerField 240,597 on Anvil amsterdam (`Tab_T5_gas.csv`) |
+| Cost | gas (Tab. X) | 194,039 gas in 2 tx (636,339 amsterdam); 70,655 (240,597) per new field; Sect. `sec:e5` | First report 75,745.2 + later mint 118,293.8 (R25, `Tab_T5_gas.csv`). Not the Sepolia 832,209: that was the very first mint of the contract, the most expensive case |
 | Privacy | hashes public | area, amounts, addresses, timing public | `registeredArea`, `amount`, cooperative and verifier are plaintext in storage and events |
 
 ## Rows added
@@ -45,9 +45,9 @@ sets the area. Every step emits a permanent event, so the cell is D, not B.
 - Properties: works if the operator disappears (Yes / No); correct a wrong registration (No / Yes);
   cancel fraudulent credits after audit (No / Yes). The last two are the price of "no edit function".
 
-## Open for Dat
+## Settled with Dat (PR #47)
 
-- Does Section 6 want the Sepolia gas (Glamsterdam, 832k) or the registered default hardfork
-  (75,745 + 118,294 = 194,039)? The text uses Sepolia because it is the live network.
-- If the security analysis (`sec:security`) keeps threat 3, it could point to this table for the
-  admin phantom-field case, which is not listed there.
+- Gas: registered default hardfork first, `amsterdam` in brackets, as in the cost paragraph of
+  Section 5 (`sec:e5`).
+- `L{}` is already defined in Phu's `main.tex`.
+- Dat adds the admin phantom-field case to the Security Analysis, pointing to `tab:central`.
