@@ -1,0 +1,54 @@
+\begin{table}[htbp]
+\centering\small
+\caption{E5 (exploratory, D29): the 1.5 rule when the true reduction follows factor set $t$ and the rule uses set $s$ (\texttt{configs/T7-03.yaml}); seed-42 data, all 5,000 reports, by season. Honest: \% of honest reports flagged; IC, SI: recall of inflated-claim and slight-inflation reports; review: \% of all reports flagged. $t=s=$ Tier 2 is the registered setting. Counts: \texttt{results/tables/Tab\_E5.csv}.}\label{tab:E5}
+\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+True $t$ & Screening $s$ & Season & Honest (\%) & IC recall & SI recall & Review (\%) \\
+\midrule
+Tier 1 & Tier 1 & all & 0.25 & 0.69 & 0.00 & 0.82 \\
+ &  & early & 0.72 & 1.00 & 0.00 & 1.38 \\
+ &  & mid & 0.00 & 0.73 & 0.00 & 0.67 \\
+ &  & late & 0.00 & 0.40 & 0.00 & 0.37 \\
+\addlinespace
+Tier 1 & Tier 2 & all & 0.00 & 0.19 & 0.00 & 0.16 \\
+ &  & early & 0.00 & 0.42 & 0.00 & 0.29 \\
+ &  & mid & 0.00 & 0.20 & 0.00 & 0.18 \\
+ &  & late & 0.00 & 0.00 & 0.00 & 0.00 \\
+\addlinespace
+Tier 1 & Field study & all & 0.00 & 0.00 & 0.00 & 0.00 \\
+ &  & early & 0.00 & 0.00 & 0.00 & 0.00 \\
+ &  & mid & 0.00 & 0.00 & 0.00 & 0.00 \\
+ &  & late & 0.00 & 0.00 & 0.00 & 0.00 \\
+\addlinespace
+Tier 2 & Tier 1 & all & 26.67 & 0.98 & 0.41 & 27.98 \\
+ &  & early & 64.94 & 1.00 & 0.86 & 65.55 \\
+ &  & mid & 5.08 & 0.93 & 0.17 & 6.37 \\
+ &  & late & 7.07 & 1.00 & 0.20 & 9.66 \\
+\addlinespace
+Tier 2 & Tier 2 & all & 0.25 & 0.69 & 0.00 & 0.82 \\
+ &  & early & 0.72 & 1.00 & 0.00 & 1.38 \\
+ &  & mid & 0.00 & 0.73 & 0.00 & 0.67 \\
+ &  & late & 0.00 & 0.40 & 0.00 & 0.37 \\
+\addlinespace
+Tier 2 & Field study & all & 0.00 & 0.02 & 0.00 & 0.02 \\
+ &  & early & 0.00 & 0.08 & 0.00 & 0.06 \\
+ &  & mid & 0.00 & 0.00 & 0.00 & 0.00 \\
+ &  & late & 0.00 & 0.00 & 0.00 & 0.00 \\
+\addlinespace
+Field study & Tier 1 & all & 93.37 & 1.00 & 0.98 & 93.62 \\
+ &  & early & 100.00 & 1.00 & 1.00 & 100.00 \\
+ &  & mid & 94.09 & 1.00 & 1.00 & 94.36 \\
+ &  & late & 85.33 & 1.00 & 0.93 & 86.01 \\
+\addlinespace
+Field study & Tier 2 & all & 46.44 & 1.00 & 0.58 & 47.42 \\
+ &  & early & 84.49 & 1.00 & 0.93 & 84.74 \\
+ &  & mid & 45.49 & 1.00 & 0.67 & 46.45 \\
+ &  & late & 5.62 & 1.00 & 0.20 & 8.30 \\
+\addlinespace
+Field study & Field study & all & 0.25 & 0.69 & 0.00 & 0.82 \\
+ &  & early & 0.72 & 1.00 & 0.00 & 1.38 \\
+ &  & mid & 0.00 & 0.73 & 0.00 & 0.67 \\
+ &  & late & 0.00 & 0.40 & 0.00 & 0.37 \\
+\bottomrule
+\end{tabular}
+\end{table}

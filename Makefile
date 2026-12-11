@@ -10,6 +10,8 @@
 # T5-L latency (W5-28): raw rows from scripts/latency_sepolia.py on Sepolia, one window at a time (D12).
 # ML T1/T2/T7 + RQ1 (W5-29/30/31, Nhi): raw files from scripts/run_ml.py in the m2-freeze worktree;
 # tables and figures from scripts/ml_results.py (one line per output).
+# E5-lite factor mismatch and cost per tonne (exploratory, DEVIATIONS D29): raw file from
+# python scripts/e5_lite.py run (regenerates the seed-42 data with swapped factors; not run by make).
 # On Windows without GNU make: mingw32-make results
 PY ?= python
 
@@ -31,6 +33,8 @@ tables:
 	$(PY) scripts/ml_results.py table  T7-03
 	$(PY) scripts/ml_results.py table  RQ1
 	$(PY) scripts/ml_results.py table  errors
+	$(PY) scripts/e5_lite.py table
+	$(PY) scripts/e5_lite.py cost
 #	$(PY) scripts/aggregate.py runs    results/raw/EXAMPLE_T1-01_runs.csv --baseline baseline
 #	$(PY) scripts/aggregate.py gas     results/raw/EXAMPLE_T5-01_gas.csv --gas-price-gwei 20
 #	$(PY) scripts/aggregate.py latency results/raw/EXAMPLE_T5-02_latency.csv
@@ -44,6 +48,7 @@ figures:
 	$(PY) scripts/ml_results.py figure T7-02
 	$(PY) scripts/make_figures.py paper_chain results/raw/T1-05_gas.csv results/raw/T5-L_latency.csv
 	$(PY) scripts/make_figures.py paper_ml results/tables/Tab_T1-01_summary.csv
+	$(PY) scripts/e5_lite.py figure
 #	$(PY) scripts/make_figures.py runs    results/raw/EXAMPLE_T1-01_runs.csv --metric pr_auc --baseline baseline
 #	$(PY) scripts/make_figures.py gas     results/raw/EXAMPLE_T5-01_gas.csv
 #	$(PY) scripts/make_figures.py latency results/raw/EXAMPLE_T5-02_latency.csv
