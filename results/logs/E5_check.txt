@@ -1,0 +1,11 @@
+E5-lite check, 2026-12-11, commit baee60d; factor sets configs/T7-03.yaml, split configs/T1-01.yaml, generator Data/generate_reports.py seed 42
+regenerated Tier 2 dataset equals committed Data/data/field_reports.csv: True
+sha256 of regenerated dataset: 7741874d917c (LF) = committed blob 7741874d917c: True; 0edf399ba5c4 (CRLF, Windows checkout); registered T1-01 data_sha256 ['0edf399ba5c4']: match
+Tier 2 screening formula equals the generator's expected_per_ha on every row: True
+rule flags (Tier 2, Tier 2) equal the committed claim_vs_formula > 1.5 on all 5,000 rows: True
+test split precision: E5 0.727273 (8/11); registered T1-01 rule [0.727273] over 5 seeds -> match
+test split recall_all_fraud: E5 0.160000 (8/50); registered T1-01 rule [0.16] over 5 seeds -> match
+test split review_share: E5 0.011000 (11/1000); registered T1-01 rule [0.011] over 5 seeds -> match
+test split recall_inflated_claim: E5 0.666667 (8/12); registered T1-01 rule [0.666667] over 5 seeds -> match
+test split recall_slight_inflation: E5 0.000000 (0/9); registered T1-01 rule [0.0] over 5 seeds -> match
+CHECK PASSED
