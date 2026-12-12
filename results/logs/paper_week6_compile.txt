@@ -1,0 +1,10 @@
+Week 6 paper compile proof, 12 December 2026 (Asia/Saigon)
+Overleaf project: 6b13ba06b0e7561057969190
+Compiler: pdfLaTeX, unchanged llncs class (v2.26 from supplied template)
+Build: 1a2685c5960-165557bc44cfb21c
+Pages: 15 including references
+Errors: 0
+Typesetting warnings (overfull/underfull): 0
+Inherited package warnings: 2 (aliascnt obsolete; amsmath unable to redefine vec)
+Live main.tex readback matched the delivered source exactly.
+No scenario rerun; no contract/config/registered-raw changes.
