@@ -1,0 +1,379 @@
+% =====================================================================
+% IS355 – Blockchain Technology · Course project report (Springer LNCS)
+% ---------------------------------------------------------------------
+% Overleaf: New Project > Upload Project > select this .zip.
+%           Menu > Settings: Compiler = pdfLaTeX, Main document = main.tex.
+% Rules (see IS355_Week5_Project_Requirements):
+%   * English, at most 15 pages INCLUDING references, no appendix in the PDF.
+%   * Do not change the class options, fonts, margins or spacing of llncs.
+%   * Every figure/table comes from results/figures and results/tables of your
+%     GitHub repository (copy the files into figures/ and tables/ here).
+%   * Before submitting: set \guidefalse below and delete all [placeholders].
+% =====================================================================
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{array}\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{booktabs}      % \toprule \midrule \bottomrule (pandas to_latex uses them)
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}       % \num{131136}, \SI{9.8}{\second}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{cleveref}      % \cref{tab:main} -> "Table 2"
+
+% ---------- Template helpers (remove nothing; switch the guide off) ----------
+\newif\ifguide
+\guidefalse        % <-- change to \guidefalse before submitting
+\definecolor{guidecol}{HTML}{F48120}
+\newcommand{\guide}[1]{\ifguide\par\noindent\fcolorbox{guidecol}{guidecol!8}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\sffamily\textbf{Guide:} #1}}\par\smallskip\fi}
+\newcommand{\ph}[1]{\textcolor{gray}{[#1]}}   % placeholder text: replace it
+
+% Repository information: used in the abstract footnote and in Sect. 4.6
+\newcommand{\repourl}{https://github.com/Hippopen/GreenPaddy}
+\newcommand{\repotag}{v1.0-report}
+\newcommand{\repocommit}{499c8e6}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,breaklines=true}
+
+% Group 1 -- W5-03 scaffold; Phu coordinates the paper.
+% Overall limit: 15 pages INCLUDING references; no appendix.
+% Section budgets are ranges; trim the assembled paper to the overall limit.
+% Template examples and synthetic figures must be replaced before submission.
+\begin{document}
+
+% Working title; revise after the final results are available.
+\title{GreenPaddy: Blockchain-Based Verification of Low-Emission Rice Carbon Credits}
+\titlerunning{GreenPaddy: Verification of Rice Carbon Credits}
+
+\author{Le Thien Dat \and Nguyen Thi Quynh Nhi \and Nguyen Thanh Loc \and
+Nguyen Xuan Bao \and Huynh Le Duc Phu}
+\authorrunning{L. T. Dat et al.}
+
+\institute{Faculty of Information Systems, University of Information Technology,\\
+Vietnam National University Ho Chi Minh City, Vietnam\\
+\email{\{23520252,23521111,23520861,23520132,23521181\}@gm.uit.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+GreenPaddy links screening of simulated rice reports with signed issuance, evidence hashes, trading and burning. On 5,000 reports with real rainfall, combined screening reaches 71.2\% recall at 6.9\% review. Exploratory analysis after feedback on 11 December separates structural fraud caught by registry checks from learned detection, mainly phantom AWD; field-bootstrap recall is [.583,.830]. Factor mismatch can flag 46.4\% of honest reports. Tier~2 gross income is 1.72--1.75~US\$/ha per US\$/t, before costs; forest and all-market prices are illustrative references. Frozen contracts pass 44/44 checks, block 8/8 issuance attacks and prevent retired-tonne reuse in 200 sequences. Hash-only reporting saves 80.5--97.6\% gas. All 80 Sepolia transactions finish within 3~min, but H3d is Not supported; T6 is Partial. Field truth, trusted-role collusion and salt leakage remain limits.\footnote{\url{\repourl}; results \texttt{m3-tests} (\texttt{042ae6b}); Week~6 revision, 12 December 2026; prior release \texttt{v1.0-report}.}
+
+\keywords{Blockchain \and Carbon credits \and Alternate wetting and drying \and Fraud screening}
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Rice methane varies with management and site~\cite{ipcc2019,nguyen2026,carrijo2017}; formula estimates do not meet independent MRV requirements~\cite{verraVM0051}. GreenPaddy asks: \textbf{RQ1}, how factors and reference prices change credits/gross income; \textbf{RQ2}, what each screening layer adds by fraud type and review workload; \textbf{RQ3}, what contracts enforce and at what gas/latency. Contributions are \textbf{I1}, separating deterministic structural checks from IF's mainly phantom-AWD gain; \textbf{I2}, report-first issuance and burning against permissive controls; \textbf{I3}, hash-only evidence versus full storage. Reports and labels are simulated, with real rainfall and sourced factors; claims concern designed scenarios and a testnet prototype.
+
+\section{Related Work}\label{sec:related}
+IPCC rice accounting combines factors, management, duration and area~\cite{ipcc2019}; Nguyen et al.~\cite{nguyen2026} compare Tiers with measurements. Lovell~\cite{lovell2019} studies AWD using Sentinel-1/in-situ moisture; our ERA5 input~\cite{hersbach2020} supplies weather context, not irrigation verification. Carbon ledgers face technical/adoption barriers~\cite{sipthorpe2022}; Verra prohibits tokenising already retired credits~\cite{verra2022tokens}. Our native demonstration tokens use ERC-20 balances~\cite{erc20}, ERC-191 signatures~\cite{erc191} and application-specific uniqueness rules. Isolation Forest~\cite{liu2008} ranks anomalies, not proven fraud; per-type decomposition and ablations identify its limited marginal role.
+
+\section{Method}\label{sec:method}
+\subsection{Workflow and Accounting Model}
+A cooperative submits a report; screening informs a verifier's signed approval; contracts issue, escrow, trade and burn credits. Contracts enforce ledger consistency, while field evidence and verifier judgement remain external (workflow source R7).
+For area $A$ (ha), period $d$ (days), baseline factor $EF_s$ (kg CH$_4$ ha$^{-1}$ day$^{-1}$) and water factor $SF_w$,
+\begin{equation}\label{eq:credits}
+\Delta E=A\,d\,EF_s(1-SF_w)\,28/1000 \quad\text{t CO$_2$e}.
+\end{equation}
+The registered GWP100 is 28 (AR5, Table~8.7)~\cite{ipccAR5}. National early/mid/late factors are 1.95/1.83/2.20~\cite{nguyen2026}; single/multiple drainage uses $.71/.55$~\cite{ipcc2019}. Factor sensitivity preserves rain and noise. Credit estimates and gross income do not imply certification or realised sales.
+
+\subsection{I1: Complementary Screening Layers}
+Rule 1.5 flags $q=\mathrm{claim}/\Delta E>1.5$; a secondary validation-tuned arm tests 1.1/1.2/1.3/1.4/1.5/2.0. Registry checks flag reused evidence, field--season--year duplicates and excess area. Both duplicate partners are flagged across the full registry: this is retrospective, not arrival-order screening.
+Isolation Forest~\cite{liu2008} uses 300 trees, \texttt{max\_samples=auto} (256) and the 12 Table~\ref{tab:dataset} features; preprocessing fits training only. Identifiers, hashes, labels, location and year are excluded. Contamination $.01/.02/.03/.05/.08/.10$ is selected by validation F1, then recall, then smaller contamination. Labels tune validation and score test predictions, but do not fit trees. Combined screening ORs the flags. Its PR-AUC ranks flagged reports first, then the mean normalised IF risk/claim ratio; this is descriptive, not calibrated probability. Deterministic checks catch structural fraud, while IF mainly adds phantom AWD (Sect.~\ref{sec:res-ml}).
+
+\subsection{I2: Report-First Issuance and Burning}
+Vyper~0.4.3~\cite{vyper043} contracts use ERC-20-style balances~\cite{erc20}, 18 decimals and one whole demonstration token per tonne. The admin registers fields, cooperatives and areas (0.01~ha units) and verifiers. Only that cooperative reports; claims are capped at 6~t/ha/season and may be updated before crediting. The marketplace escrows credits and accepts TestUSD.
+For canonical ID $id$, salt $s$ and evidence $b$, shared helpers compute
+\begin{align*}
+h_f&=\mathrm{keccak256}(s\mathbin\Vert\texttt{:}\mathbin\Vert id),&h_e&=\mathrm{SHA256}(b),\\
+k_{fs}&=\mathrm{keccak256}(\mathrm{abi\_encode}(h_f,\mathrm{season})).
+\end{align*}
+Season is $10y+j$, $j=1,2,3$ (early 2026 = 20261). The verifier signs the ERC-191-framed~\cite{erc191} digest of $(k_{fs},a,h_e,n,\mathrm{chainid},\mathrm{contract})$. Minting requires a registered uncredited field-season, positive amount within the report, matching unused evidence, unused nonce and authorised signer. Field-season, evidence and nonce are then consumed; any relayer may send, but only the registered cooperative receives credits. Purchases charge $\lceil ap/10^{18}\rceil$ with reentrancy protection; partial fills and cancellation preserve escrow. Retirement burns balance/supply and logs a beneficiary; it does not reconcile external registries.
+
+\subsection{I3: Hash-Only Evidence and Accounting}
+A report stores amount and evidence hash in two 32-byte words; full evidence needs off-chain availability/access control. The common salt preserves uniqueness but creates a shared-secret dependency. The read-only Dashboard sums integer \texttt{Sold.paid} values and reconciles supply/listing stock with token supply/escrow at one block; failed scans show no partial totals. BaselineMint removes report, registry, replay and domain checks; BaselineRetire logs without burning; BaselineReport stores raw evidence and identifiers. These are mechanism controls, not production-registry reproductions.
+
+\section{Experimental Setup}\label{sec:setup}
+% Integrated from Nhi PR #34, commit 60eb06e; original owner source unchanged.
+% W5-18 Dataset subsection (Nhi). Paste into Overleaf, Section 4 (Setup).
+% Parameters follow the Week 3 data-settings table (docs/week3/data_settings.csv): generation, 50 coops x 20
+% fields x 5 seasons, six fraud types, 60/20/20 split.
+% Every number below was checked on 05/12/2026 against Data/generate_reports.py and
+% Data/data/field_reports.csv (SHA-256 0edf399b...); Week 4 values: W4_Nhi Sections B and E.
+% Citation keys: nguyen2026, ipcc2019, hersbach2020 in docs/week5/phu/references.bib; openmeteo, vo2024 in docs/week5/nhi/nhi_refs.bib.
+% For Phu: the lecturer asked for a fuller dataset explanation than the short "Data and Splits" paragraph;
+% this subsection (with Table tab:dataset) can replace or follow it.
+% \eqref{eq:credits} must point to Eq. (1) in Section 3; change the label if it differs.
+
+\subsection{Dataset}\label{sec:dataset}
+
+All field reports and fraud labels are simulated by generator v2 (\path{Data/generate_reports.py}, seed 42): 50 cooperatives $\times$ 20 fields $\times$ five distinct season--year slots from 2019--2025 = 5,000 reports. Areas are lognormal (log-mean $\ln5$, log-SD .6), clipped to .5--25~ha, median 5~ha. The eight sites are Long Xuyen, Rach Gia, Cao Lanh, Can Tho, Soc Trang, Vi Thanh, Tra Vinh and Tan An. Early/mid/late denote Winter--Spring, Summer--Autumn and Autumn--Winter (Dong Xuan, He Thu, Thu Dong).
+
+Real inputs are daily ERA5 rainfall~\cite{hersbach2020} via Open-Meteo~\cite{openmeteo} (1 December 2018--31 December 2025; 2,588 days; all reports record \texttt{era5}) and sourced emission/water factors. Median seasonal rain is 150/823/1,093~mm. Continuously flooded $SF_w=1.00$; the two drainage factors and GWP are those of Eq.~\eqref{eq:credits}. Tier~1 and Vo et al.'s field-study factors~\cite{vo2024} are used only for T7-03 sensitivity.
+
+An honest report states registered area, draws 90--110 days and multiple drainage with probability .75 (2--5 events), otherwise single drainage. True reduction is $\Delta E f(R)\mathrm{LogNormal}(0,.15)$, where $f(R)=\min(1,\max(.6,1-(R-400)/1500))$; this rain penalty is not measured. Claims add 5\% reporting noise, logs occur about every 4--8 days, and honest credits have median 1.75 (IQR 1.41--2.17)~t/ha.
+
+Six non-overlapping mechanisms alter 250 reports (5\%; Table~\ref{tab:dataset}): inflated claim multiplies the claim by 1.6--3; slight inflation by 1.10--1.20; phantom AWD selects mostly wet reports, claims the multiple-drainage formula and retains 20--50\% of logs; inflated area reports 1.3--2 times registered area; duplicate evidence reuses a hash; duplicate field gives another cooperative the same field-season. Honest areas are exact by construction, making structural detection easier.
+
+The 60/20/20 report split (seed 42) is stratified only by \texttt{is\_fraud}; tuning uses validation and scoring uses test labels. Fields can recur across splits. T7-01 varies fraud to 2/10\%; T7-02 regenerates seeds 101--105. All conclusions concern designed fraud; slight inflation overlaps noise, $f(R)$ is assumed, and field-study factors come from one two-season trial. Grouped/year splits and noisier honest areas are future SCFF27 checks.
+
+\begin{table}[!htbp]
+\centering
+\caption{Dataset (R51): simulated reports (generator v2, seed 42). Fraud counts per split; the split is
+stratified on \texttt{is\_fraud} only.}\label{tab:dataset}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\hline
+ & Train & Validation & Test & Total \\
+\hline
+Reports & 3,000 & 1,000 & 1,000 & 5,000 \\
+Honest & 2,850 & 950 & 950 & 4,750 \\
+Fraud (5\%) & 150 & 50 & 50 & 250 \\
+\quad inflated\_claim & 23 & 7 & 12 & 42 \\
+\quad phantom\_awd & 28 & 7 & 7 & 42 \\
+\quad duplicate\_evidence & 26 & 10 & 6 & 42 \\
+\quad inflated\_area & 23 & 12 & 7 & 42 \\
+\quad slight\_inflation & 26 & 6 & 9 & 41 \\
+\quad duplicate\_field & 24 & 8 & 9 & 41 \\
+\hline
+\multicolumn{5}{p{0.92\linewidth}}{\raggedright\footnotesize\textbf{Features (12).}
+\texttt{reported\_area\_ha}, \texttt{area\_ratio} (reported/registered), \texttt{days},
+\texttt{drain\_events}, \texttt{season\_rain\_mm} (ERA5), \texttt{log\_entries},
+\texttt{logs\_per\_day}, \texttt{claim\_per\_ha}, \texttt{claim\_vs\_formula} (claim / Eq.~(1)),
+\texttt{season} (3 one-hot columns).
+\textbf{Registry checks} use \texttt{evidence\_hash}, (\texttt{field\_id}, \texttt{season},
+\texttt{year}) and \texttt{registered\_area\_ha}. \textbf{Labels} \texttt{is\_fraud},
+\texttt{fraud\_type} are used for tuning (validation) and scoring (test) only.} \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\subsection{Comparisons, Uncertainty and Provenance}\label{sec:repro}
+T1-01 uses five model seeds, 5\% fraud and fixed rule 1.5; H2a requires mean recall $\geq.65$ and review $\leq10\%$, H2b a positive paired F1 lower 95\% $t$ bound (df~4). T1-02/T7-02 cross five data and model seeds; Wilson intervals use distinct phantom cases (D25). T2-01 uses 26 paired seeds; T2-02 six contamination values $\times$ eight seeds; T7-03 five factor-sensitivity datasets. T1-03 has eight attacks and 200 replay/domain property cases each; T1-04 200 sequences of 2--6 actions (seed 20261125), oldest-first and forced-reuse accounting; T1-05 uses 256/1,024/4,096~B. Gas is mean $\pm$ sample SD over ten calls/configuration, not a CI. Full cards/commands are in configs and the manifest.
+
+Results retain \texttt{m3-tests} (\texttt{042ae6b}). Contracts retain \texttt{m2-freeze} (\texttt{499c8e6}); runner changes are in D10. Anvil~1.10.1 outputs for default \texttt{Bpo1} and the Amsterdam schedule stay separate (D11/D23). The chain host is Windows~11, 16 CPU threads, 15.8~GB RAM; Vyper~0.4.3, Ape~0.8.55. ML uses Python~3.13.7 and pinned libraries (D13); EthTester pilots stay separate (D16). Sepolia chain ID 11155111 starts at block 12287401, addresses in \path{deployments.json}; receipt polling is 1~s, latency excludes setup. D28--D30 additions are exploratory, after feedback on 11 December.
+
+\subsection{Response to Lecturer Feedback}\label{sec:week4-update}
+Table~\ref{tab:feedback} maps feedback to this revision or SCFF27. D28--D30 additions are exploratory, after feedback on 11 December. Week~5 was released on 9 December; Week~6 follows review on 13 December.
+\begin{table}[!htbp]
+\centering\small
+\caption{Lecturer feedback $\rightarrow$ response $\rightarrow$ location. SCFF27 items are planned work, not completed experiments.}\label{tab:feedback}
+\begin{tabular}{@{}L{.27\linewidth}L{.40\linewidth}L{.24\linewidth}@{}}
+\toprule
+Comment & Response in this revision & Location / next gate \\
+\midrule
+4 Dec: explain dataset & Generation, real/assumed inputs, six fraud types and split counts & Sect.~\ref{sec:dataset} \\
+11 Dec: price sources and H1 & Forest ERPA quotient / all-market average; H1 is a sanity check & Sect.~\ref{sec:res-ml}; Table~\ref{tab:verdict} \\
+Structural versus learned recall; honest review & Per-type recall and corrected review counts & Sect.~\ref{sec:res-ml} \\
+Sampling uncertainty & Field bootstrap beside seed-only intervals & Sect.~\ref{sec:res-ml} (D28); grouped/year splits: G1 \\
+Formula/factor circularity & True-versus-screening factor matrix & Sect.~\ref{sec:e5} (D29); calibration: G2 \\
+Fair registry comparison; trusted admin & Threat comparison, losses and admin attack & Sect.~\ref{sec:central}; baseline/cap: G3 \\
+Gas/t, GWP and MRV economics & Gas/t at stated gwei; 27/28 sensitivity; income per unit price & Sects.~\ref{sec:res-ml}, \ref{sec:e5}; MRV: G2 \\
+Arrival order; cleaner-generator bias; independent proxy & Retain limitations; do not change frozen data or contracts & G1: E3; G2: E4/E6/E7 \\
+Salt privacy; course-only detail & HMAC/internal-ID option; DApp and latency one paragraph each & Sects.~\ref{sec:security}, \ref{sec:res-performance}, \ref{sec:dapp} \\
+\bottomrule
+\end{tabular}
+\end{table}
+SCFF27 gates: G1 27 December 2026 (E1--E3/data card/search); G2 31 January 2027 (E4--E7); G3 21 February 2027 (contract/formula cap). Grouped train/test re-evaluation remains future work.
+
+\subsection{Scenario Progress (Part 1)}
+\begin{table}[!htbp]
+\centering\small
+\caption{Registered evidence at \texttt{m3-tests} (R13), grouped for space; individual cards remain in SCENARIO\_STATUS.csv. C/P = Complete/Partial.}\label{tab:progress}
+\begin{tabular}{@{}L{.23\linewidth}L{.44\linewidth}cL{.18\linewidth}@{}}
+\toprule
+Scenario & Retained / planned & State & Evidence \\
+\midrule
+T1-01 / T1-02 & 5/5 seeds; 25/25 data-model pairs & C & R29--30, R37--39 \\
+T1-03 / T1-04 & 16/16 attacks; 200/200 sequences/design & C & R1, R10, R20 \\
+T1-05 & 60/60 report calls & C & R3, R11 \\
+T2-01 / T2-02 & 26/26 seeds; 48/48 fixed settings & C & R31--32, R40--41 \\
+T3 / T4 & 22 functional + 13 security cards; 44/44 suite checks & C & R5--6, R17 \\
+T5 / T5-L & 410/410 default calls; 80/80 transactions & C & R21--28 \\
+T6 & Anvil 3+3, Sepolia 1 / 12 runs & P & R54--55, D22 \\
+T7-01/02/03 & 15/15; 25/25 pairs; 5/5 datasets & C & R33--35, R42--45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}\label{sec:results}
+\subsection{Evidence at the 9 December Cut-off}
+The \texttt{m3-tests} snapshot (\texttt{042ae6b}) retains ML (R29--50), JUnit (R6), gas (R21--25), latency (R26--28) and Partial T6 (R54--55/D22).
+
+
+\subsection{Screening, Robustness and Income}\label{sec:res-ml}
+At 5\% fraud, combined screening achieved F1 $0.598\pm0.026$ versus $0.262$ for rule 1.5 (R37). The paired gain was $0.335$ (seed-only 95\% CI $[.303,.368]$, five seeds; R38), supporting H2b. Recall .712 at .069 review meets the registered H2a mean criterion; precision falls from .727 to .517. PR-AUC is .565 versus .259. These overall metrics include fraud caught by deterministic checks and do not measure IF's contribution alone.
+
+\paragraph{Exploratory, after feedback on 11 December (D28).}
+The same test predictions were decomposed after all 220 registered metrics and tuned contamination values were reproduced (R56--57, Nhi). All 22 structural cases were caught by registry checks, while the 28 non-structural cases reached combined recall .486 (IF .464, rule .286; Table~\ref{tab:screen-split}). IF mainly adds phantom AWD, whose sparse logs and wet-season selection are generator assumptions; slight inflation remains difficult. All 16 registry false alarms are honest originals paired with a copied evidence hash (6) or field-season (10). IF and registry review shares are 3.4\% and 3.8\%, respectively: these were reversed in the lecturer's approximate back-calculation. Combined screening flags 33.8 honest reports per 1,000 test reports (R59--60).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exploratory, after feedback on 11 December (D28; R59--60): T1-01 test set, five-seed means. Rows above the line are recall; structural cases are caught by design. Honest flagged uses 1,000 total reports (950 honest).}\label{tab:screen-split}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Fraud group / metric & Rule 1.5 & IF & Registry & Combined \\
+\midrule
+Structural ($n=22$) & .000 & .200 & 1.000 & 1.000 \\
+Non-structural ($n=28$) & .286 & .464 & .000 & .486 \\
+\quad Inflated claim ($n=12$) & .667 & .650 & .000 & .700 \\
+\quad Slight inflation ($n=9$) & .000 & .022 & .000 & .022 \\
+\quad Phantom AWD ($n=7$) & .000 & .714 & .000 & .714 \\
+\midrule
+All fraud ($n=50$) & .160 & .348 & .440 & .712 \\
+Precision & .727 & .536 & .579 & .517 \\
+Flagged reports & 11.0 & 33.8 & 38.0 & 69.4 \\
+Honest flagged / 1,000 & 3.0 & 16.4 & 16.0 & 33.8 \\
+Review share & 1.1\% & 3.4\% & 3.8\% & 6.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A field-level bootstrap~\cite{efron1993} resamples the 662 test fields 2,000 times (seed 20261212), averaging each resample over the five model seeds. It gives recall .712 $[.583,.830]$, precision .517 $[.406,.627]$, F1 .598 $[.489,.691]$, review .069 $[.055,.085]$, and paired F1 gain .335 $[.180,.497]$ (R61). The gain remains positive; H2a's .65 target is below the registered mean but above the bootstrap lower bound. This quantifies test-sample uncertainty without changing the registered verdict or repairing the report-level split.
+
+Across five datasets, IF finds 184 of 230 phantom-AWD predictions (.80); the rule finds none (H2c; R39). The Wilson CI $[.66,.89]$ uses 46 distinct cases (D25). Across those datasets, slight-inflation recall .08 supports H2d (R44); this differs from the one-test-set population in Table~\ref{tab:screen-split}. Across 26 paired seeds, removing registry checks lowers recall .362; removing IF lowers it .111 and review by 1.9 points (R40). IF F1 peaks at contamination .03; combined review exceeds 10\% from .08 (R41).
+
+At 2/5/10\% fraud, combined recall is 70.0/71.2/85.4\% (R42). At 10\%, the mean difference .142 meets the .15 rule but its CI $[.111,.173]$ crosses it (D26); robustness is claimed only for 2--5\%. Across five regenerated datasets F1 is .594--.667 (SD .029). Honest median credits 1.724--1.751~t/ha/season lie within H1's broad 1.54--4.82 interval (R43). Following feedback, H1 is a \emph{sanity check}, excluded from the supported-hypothesis count (D30).
+
+Tier~2 is closer than Tier~1 to the field-study factors in all five datasets (H1b; R45): medians are 1.06--1.08, 1.72--1.75 and 3.31--3.37~t/ha, respectively. As an exploratory sensitivity after feedback (D30), using the AR6 GWP100 of 27.0 for non-fossil CH$_4$~\cite{forster2021} instead of 28 lowers every credit by 3.6\%; registered results retain 28.
+
+The two reference prices differ in kind: US\$5/t is the quotient of the World Bank--FCPF emission-reductions payment agreement for forests in six North Central provinces (10.3~Mt for up to US\$51.5 million, 2020)~\cite{worldbank2020}, not a rice-credit price, and US\$6.53/t is the 2023 average across all voluntary credits~\cite{ecosystem2024}. Under Tier~2, gross income is therefore 1.72--1.75~US\$/ha per US\$/t of credit price, or US\$8.6--11.4 per hectare and season at these two reference points, before MRV, registry and transaction costs. These are price sensitivities, not realised farmer revenue; net MRV break-even analysis is SCFF27 E7.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{results/figures/Fig_paper_ml.pdf}
+\caption{Recall (a) and review share (b) at 5\% fraud, mean of five seeds with 95\% CI (T1-01). Dashed lines are the H2a thresholds; only the combined detector meets both (recall .71, review 6.9\%).}\label{fig:paper-ml}
+\end{figure}
+
+
+\subsection{Issuance, Retirement and Storage}\label{sec:res-chain}
+GreenPaddy blocked 8/8 issuance attacks versus 1/8 for the signature-only control (R1/R20). Cases cover replay, a second nonce for one field-season, a second cooperative for one plot, amount above claim, evidence reuse, cross-domain approval, copied approval and zero amount; replay/domain properties reject 200/200 cases each. Copied approval cannot steal the recipient in either design, but the baseline permits a 20~t approval to issue 40~t. Mint gas is $152{,}493\pm13.9$ versus $74{,}878\pm5.7$ ($n=10$/design). These permissive controls isolate mechanisms; the same-constraint registry comparison is in Sect.~\ref{sec:central}.
+
+Across 200 sequences/design, ours has zero retired-tonne reuse; the baseline reuses tonnes in all 141 sequences with a post-retirement action (316 actions, 90 forced-reuse sequences). Retirement gas is $36{,}529\pm0$ versus $26{,}556\pm0$ ($n=10$/design; R10), supporting H3f. Hash-only report gas at 256/1,024/4,096~B is $75{,}740\pm5.8$, $75{,}742\pm9.5$, $75{,}744\pm5.7$, against $389{,}046\pm6.8$, $933{,}150\pm6.8$, $3{,}109{,}566\pm6.8$ (mean $\pm$ sample SD, $n=10$/size/design; R11). Savings are 80.5/91.9/97.6\%; spread is .005\%, with zero tested personal fields readable in storage/events. Alternate-hardfork rows remain separate (D11).
+
+\subsection{Registered Checks, Gas and Latency}\label{sec:res-performance}
+The final Anvil suite passed 44/44 cases, with zero failures, errors or skips (R6), supporting H3b for the specified state, event and revert checks.
+
+T5 retained 410 default-hardfork calls (41 configurations, ten calls each) plus 410 separate \texttt{amsterdam} calls (R21/D23). All 41 registered mean-gas errors were within 50\% of the Week~4 estimates (H3a Supported). Later-mint gas changed by +.002\% between one and 100 prior mints (H3c Supported; R22). In the exploratory fork, 22/41 errors exceeded 50\%, reaching +280.3\%; the original budget underestimates that schedule. Sepolia has run the Glamsterdam upgrade, which reprices state creation, since 6~October~2026~\cite{glamsterdamTestnet,alchemyGlamsterdam,glamsterdamRepricing}; the \texttt{amsterdam} runs reproduce the Sepolia receipts within 0.005\% (R25), so they show what a user pays on Sepolia today. A DApp approval costs 127{,}759 gas on Sepolia versus 127{,}743 under \texttt{amsterdam}; R25 labels unmatched configurations. Sepolia flow prices (R24) are testnet observations.
+
+Latency (R26--28) retains ten transactions per function/window: W2 on 8 December and W1 late on 9 December after pruned-RPC history blocked its scheduled run (D27). Report/mint/buy/retire medians are 11.49/11.29/11.28/12.47~s (W1) and 12.65/11.32/12.50/11.33~s (W2). H3d is Not supported: 5/8 medians are below 12~s, none exceeds 24~s, yet 80/80 transactions are included within 180~s; the maximum is 45.33~s. Full timing/fees remain in the repository; this is a course-prototype result, not a mainnet latency guarantee.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{results/figures/Fig_paper_chain.pdf}
+\caption{(a) \texttt{submitReport} gas against evidence size (Anvil, mean of $n=10$; T1-05). Hash-only storage stays at about 75.7k gas while the full-data baseline grows with the file. (b) Sepolia confirmation-latency ECDF for W1 and W2 ($n=40$ each; T5-L). The shaded band is the registered 12--24\,s median range: 5 of 8 medians fall just below it, yet 80/80 transactions were included within 180\,s.}\label{fig:paper-chain}
+\end{figure}
+
+
+\subsection{DApp}\label{sec:dapp}
+The Streamlit DApp has Cooperative, Verifier, Buyer and Dashboard pages on Anvil and Sepolia. Cooperatives submit SHA-256 evidence hashes; verifiers inspect screening flags and sign EIP-191 approvals with shared \path{greenpaddy/onchain.py} helpers; buyers pay TestUSD and retire credits. The Dashboard shows supply, sales, retirement, proceeds and event links; pruned RPCs trigger a labelled 9,000-block fallback. Testnet keys stay in an uncommitted \texttt{.env}. T6 is Partial (D22; R54--55): Anvil T6-01 passes 8/11 checks in each of three runs and T6-02 5/6, with no failures and the remaining checks predating the Dashboard. One Sepolia T6-01 run passes 13/15: reused evidence is correctly refused and the buyer starts below 1,000 TestUSD, while the 163.25 charge is exact. Screenshots and transactions remain in the repository for course assessment.
+
+\section{Discussion}\label{sec:discussion}
+\subsection{Hypotheses and Practical Effects}
+Excluding H1, now a sanity check, eleven retained hypotheses are supported: H1b, H2a--d and H3a--c/e--g (Table~\ref{tab:verdict}). H3d is Not supported: 5/8 medians below 12 s, with 80/80 within 3 min. T7-01 at 10\% remains borderline.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Registered observations (R15), interpreted after feedback (D30). H1 is a sanity check; eleven hypotheses are supported. Measurements and thresholds are unchanged.}\label{tab:verdict}
+\begin{tabular}{@{}lL{.57\linewidth}l@{}}
+\toprule
+ID & Criterion and observed evidence & Verdict \\
+\midrule
+H1 & Broad range 1.54--4.82; observed 1.724--1.751~t/ha (5 datasets, R43) & Sanity check \\
+H1b & Tier~2 closer to field-study set in 5/5 datasets (R45) & Supported \\
+H2a & Recall $\geq.65$, review $\leq10\%$: .712/.069, $n=5$ (R37) & Supported \\
+H2b & Paired F1 gain +.335, 95\% CI [.303,.368] $>0$ (R38) & Supported \\
+H2c/d & Phantom IF recall .80 [.66,.89] $\geq.50$, rule 0; slight-inflation recall .08 $<.20$ (R39/R44) & Supported \\
+H3a/c & 41/41 gas errors $\leq50\%$; mint growth +.002\% $<1\%$ ($n=10$/state; R21--22) & Supported \\
+H3b & All state/event/revert checks pass: 44/44 (R6) & Supported \\
+H3d & 5/8 medians $<12$~s; 80/80 within 180~s (R26--28) & Not supported \\
+H3e/f & 8/8 attacks blocked, 200/200 replay/domain cases; reuse 0/200 versus 141/200 (R1/R10/R20) & Supported \\
+H3g & .005\% spread $\leq1\%$, 91.9\% saving at 1~KB $\geq80\%$, 0 personal fields (R11) & Supported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+R47 errors include inflation below 1.5, phantom AWD resembling honest logs, innocent duplicate partners and large honest fields flagged by IF. Human evidence review remains necessary; the prototype self-rating is Conditional because T6 is Partial and independent field corroboration is absent.
+
+\subsection{Exploratory Factor Mismatch and Cost}\label{sec:e5}
+Exploratory E5-lite, after feedback on 11 December (D29; R66--70), varies true and screening factors across Tier~1, Tier~2 and field-study sets, preserving seed-42 rain, noise and fraud. Tier~2/Tier~2 reproduces committed data/results (R70); matching factors cancel, flagging .25\% of honest reports. With field-study truth and Tier~2 screening, 46.44\% are flagged (early/mid/late 84.49/45.49/5.62\%); Tier~1 truth with Tier~2 screening flags no honest reports but lowers inflated-claim recall from .69 to .19. Thus factor choice changes who is suspected, even without changing actual reporting behaviour. Full 3-by-3 seasonal counts and Fig\_E5 are retained in the repository.
+
+For a 5~ha field at 1.75~t/ha (8.75~t), the mean T5 calls imply the costs in Table~\ref{tab:cost-tonne}. Lifecycle = first report, later mint after 100, 32-byte retirement; trading adds a later listing/full-fill repeat-buyer purchase. Use Sepolia-matching \texttt{amsterdam} and a dated ETH/USD conversion for economic interpretation. Sepolia's .001~gwei test price is not an economic reference. ERC-20 allowance approvals are excluded (about 45,823 gas each under the default schedule).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exploratory, after feedback on 11 December (D29; R69). Mean gas from ten calls/configuration; cost per tonne for 8.75~t, excluding allowance approvals. ETH/t columns are $\times10^{-4}$.}\label{tab:cost-tonne}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Schedule & Scope & Gas/field & Gas/t & 1 gwei & 5 gwei & 20 gwei \\
+\midrule
+Amsterdam & Lifecycle & 681,481 & 77,884 & .779 & 3.894 & 15.577 \\
+Amsterdam & + list, buy & 1,175,115 & 134,299 & 1.343 & 6.715 & 26.860 \\
+Default & Lifecycle & 230,781 & 26,375 & .264 & 1.319 & 5.275 \\
+Default & + list, buy & 413,087 & 47,210 & .472 & 2.360 & 9.442 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contract versus a Centralised Registry}\label{sec:central}
+Table~\ref{tab:central} is an exploratory design comparison after feedback on 11 December (Bao; D30), not a database benchmark. PostgreSQL is assumed to enforce field-season/evidence uniqueness, a cap CHECK, nonce/domain-bound signatures and a hash-chained log. Both block the same user attacks; the contract also constrains operator rewriting and permits independent retirement checks. Database detection of operator changes needs external log anchoring. Public linkage, gas, no correction/cancellation and trusted-role collusion are the trade-offs.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exploratory, after feedback on 11 December (D30): same-constraint design comparison, condensed from Bao's \texttt{d50a50b}. B = blocked, D = detectable, -- = neither. Database B applies against users; operator detection needs externally anchored logs.}\label{tab:central}
+\begin{tabular}{@{}L{.36\linewidth}L{.29\linewidth}L{.26\linewidth}@{}}
+\toprule
+Threat / property & Contract & Central registry \\
+\midrule
+Second issue; identical evidence reuse; replay/domain; cap; retired reuse & B; new evidence bytes give a new hash & B, same hash limit \\
+Operator bypasses rules, edits/deletes, freezes/seizes & B: no upgrade/edit/direct mint/seize & D if externally anchored \\
+Admin phantom field/self-approval; colluding verifier & D: public events, not field truth & D; external log for admin \\
+Stolen admin key & D; no role recovery & D; reset/restore possible \\
+Same plot across registries / different IDs & --; salted hashes cannot match & -- \\
+Leaked salt and privacy & --; permanent public hashes, areas, amounts, addresses, timing & Private hashes; rotation possible \\
+Front-running / reentrancy & B in tested cases & Not applicable \\
+Verify retirement; trade without operator & Yes; new issuance stops & No; operator API \\
+Correct registration; cancel audited fraud & No; holder alone burns & Yes, logged \\
+Report + later mint, gas/field & 636,339 Amsterdam; 194,039 default & No chain gas; DB unmeasured \\
+One-time field registration & 240,597 / 70,655 gas & No chain gas \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Security Analysis}\label{sec:security}
+\emph{Front-running:} a copied approval always mints to the registered cooperative, costing the attacker gas (T1-03 case 7).
+\emph{Replay:} signatures bind field-season, amount, evidence, nonce, chain ID and contract; used nonces, evidence and field-seasons reject replay, second-nonce, reuse and cross-domain cases (200/200 property cases each).
+\emph{Colluding verifier/stolen key:} authorised false evidence can be approved (T4-08); the 6~t/ha cap, logged signer and admin revocation limit or expose misuse. An admin can register phantom fields of arbitrary area and authorise itself, bypassing that bound; public events make it detectable, not blocked (Table~\ref{tab:central}). Two-of-three signatures and formula caps are future work; frozen contracts remain unchanged.
+\emph{Leaked salt:} the small ID space yielded 50/50 recovered IDs in 7.35~s with the salt, none without (T4-09). The shared salt stays off-chain; per-field salts impair duplicate matching. A registry-held HMAC key with private duplicate checks/public commitments, or separate internal/public IDs, could reduce exposure but shifts trust to the registry (exploratory D30; not implemented).
+
+\subsection{Comparison with Prior Work}
+Nguyen et al.~\cite{nguyen2026} find Tier~1 underperforms, Tier~2 gives moderate/stable agreement and Tier~3 benefits from detailed soil/full-year management data. T7-03 puts Tier~2 closer to the field-study set in 5/5 datasets (H1b), qualitatively agreeing; we do not simulate Tier~3. Vo et al.'s higher flooded EFs (2.92/3.00) and lower AWD factors (.41/.38)~\cite{vo2024} produce larger reductions, but reusing those factors is sensitivity analysis, not independent field validation or national generalisation. Reviewed blockchain MRV work~\cite{sipthorpe2022} supplies no matched gas/attack scenarios, so we use explicit mechanism controls and the same-constraint design comparison.
+
+\section{Threats to Validity}\label{sec:threats}
+Report-level splits correlate fields, and retrospective registry checks see both duplicate partners; validation tuning does not remove these dependencies. Synthetic fraud, exact honest areas, assumed rain penalties and one local field-factor set restrict generalisation. Testnets establish neither certification nor production security; TestUSD is not market-price evidence. Gas SD/ranges are not CIs; ten latency observations give unstable tails. D28 bootstraps test fields but does not separate them from training; D26 high-fraud robustness remains borderline. D28--D30 additions are exploratory; registered verdicts and frozen contracts remain unchanged.
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+GreenPaddy enforces a demonstration-credit lifecycle, not field truth. Deterministic checks catch structural fraud; IF mainly adds phantom AWD. The registered 71.2\% recall at 6.9\% review has an exploratory field-bootstrap interval [.583,.830], and factor mismatch changes who is flagged. H1 is a sanity check; gross income depends on the stated price and costs. Frozen tests pass 44/44 and block 8/8 attacks; hash-only reporting saves 80.5--97.6\% gas. H3d is Not supported despite 80/80 transactions within 3~min; T6 remains Partial. SCFF27 G1--G3 address grouped/temporal and arrival-order evaluation, independent proxies, net MRV economics and formula-cap governance.
+
+\begin{credits}
+\subsubsection{Code and Data Availability.}
+Source, data generator and outputs: \url{\repourl}, Week~6 revision dated 12 December 2026; prior release \texttt{v1.0-report}; results \texttt{m3-tests} (\texttt{042ae6b}), contracts \texttt{m2-freeze} (\texttt{499c8e6}).
+\subsubsection{Author Contributions.}
+Le Thien Dat: contract design, baseline experiments and security analysis. Nguyen Thi Quynh Nhi: generator, screening models and ML evaluation. Nguyen Thanh Loc: DApp integration and deployed workflow. Nguyen Xuan Bao: marketplace/payment contracts and registered chain-test/gas/latency pipeline. Huynh Le Duc Phu: literature review, paper assembly, deviation tracking and Dashboard.
+
+\subsubsection{\discintname}
+The authors declare no competing interests.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{docs/week6/phu/references}
+\end{document}
+
