@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{Exploratory, after feedback on 11 December (D30): same-constraint design comparison, condensed from Bao's \texttt{d50a50b}. B = blocked, D = detectable, -- = neither. Database B applies against users; operator detection needs externally anchored logs.}\label{tab:central}
+\begin{tabular}{@{}L{.36\linewidth}L{.29\linewidth}L{.26\linewidth}@{}}
+\toprule
+Threat / property & Contract & Central registry \\
+\midrule
+Second issue; identical evidence reuse; replay/domain; cap; retired reuse & B; new evidence bytes give a new hash & B, same hash limit \\
+Operator bypasses rules, edits/deletes, freezes/seizes & B: no upgrade/edit/direct mint/seize & D if externally anchored \\
+Admin phantom field/self-approval; colluding verifier & D: public events, not field truth & D; external log for admin \\
+Stolen admin key & D; no role recovery & D; reset/restore possible \\
+Same plot across registries / different IDs & --; salted hashes cannot match & -- \\
+Leaked salt and privacy & --; permanent public hashes, areas, amounts, addresses, timing & Private hashes; rotation possible \\
+Front-running / reentrancy & B in tested cases & Not applicable \\
+Verify retirement; trade without operator & Yes; new issuance stops & No; operator API \\
+Correct registration; cancel audited fraud & No; holder alone burns & Yes, logged \\
+Report + later mint, gas/field & 636,339 Amsterdam; 194,039 default & No chain gas; DB unmeasured \\
+One-time field registration & 240,597 / 70,655 gas & No chain gas \\
+\bottomrule
+\end{tabular}
+\end{table}
