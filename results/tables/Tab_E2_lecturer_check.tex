@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Exploratory (D28): the lecturer's back-calculated test-set counts against the counts recomputed from the per-report predictions (mean over five seeds; 1,000 test reports, 50 fraud).}\label{tab:Tab_E2_lecturer_check}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Layer & Lecturer: flagged / TP / FP & Ours: flagged / TP / FP & Review & Precision \\
+\midrule
+Rule 1.5 & 11 / 8 / 3 & 11.0 / 8.0 / 3.0 & 1.1\% & 0.727 \\
+IF & 38 / 17.5 / 20.5 & 33.8 / 17.4 / 16.4 & 3.4\% & 0.536 \\
+Registry & 34 / 22 / 12 & 38.0 / 22.0 / 16.0 & 3.8\% & 0.579 \\
+Combined & 69 / 35.6 / 33.4 & 69.4 / 35.6 / 33.8 & 6.9\% & 0.517 \\
+\bottomrule
+\end{tabular}
+\end{table}

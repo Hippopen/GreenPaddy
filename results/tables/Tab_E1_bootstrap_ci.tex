@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Exploratory (D28): registered seed-only 95\% $t$ intervals (five model seeds) next to a field-level bootstrap on the T1-01 test set (662 fields resampled with replacement, 2000 resamples, seed 20261212, each resample averaged over the five seeds). The rule has no seed variation, so its seed-only interval is a point. H2a stays judged by its registered rule (mean recall $\geq$ .65: met); the bootstrap lower bound is not above .65.}\label{tab:Tab_E1_bootstrap_ci}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrr}
+\toprule
+Layer & Metric & Mean (5 seeds) & Seed-only 95\% CI & Field bootstrap 95\% CI \\
+\midrule
+Combined & Recall & 0.712 & [0.690, 0.734] & [0.583, 0.830] \\
+Combined & Precision & 0.517 & [0.462, 0.572] & [0.406, 0.627] \\
+Combined & F1 & 0.598 & [0.566, 0.630] & [0.489, 0.691] \\
+Combined & Review share & 0.069 & [0.059, 0.080] & [0.055, 0.085] \\
+Rule 1.5 & Recall & 0.160 & [0.160, 0.160] & [0.064, 0.267] \\
+Rule 1.5 & Precision & 0.727 & [0.727, 0.727] & [0.417, 1.000] \\
+Rule 1.5 & F1 & 0.262 & [0.262, 0.262] & [0.113, 0.406] \\
+Rule 1.5 & Review share & 0.011 & [0.011, 0.011] & [0.005, 0.018] \\
+Combined $-$ rule & F1 difference & 0.335 & [0.303, 0.368] & [0.180, 0.497] \\
+\bottomrule
+\end{tabular}
+\end{table}
