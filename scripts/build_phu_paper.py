@@ -90,12 +90,12 @@ The full per-ID ledger records target units, source, retained counts and missing
 '''
     (ROOT/'results/tables/Tab_W5_progress.tex').write_text(text, encoding='utf-8')
     milestone = [
-        ('Lecturer feedback', 'None recorded by 4 Dec', 'Append comments when received'),
+        ('Lecturer feedback', '4 Dec: explain the dataset in more detail', 'Expanded Dataset, Sect. 4.1'),
         ('Leader feedback, 7 Dec', 'Freeze +2 h 14 min; Results Tue 8 Dec', 'D14, D15, D20; threshold 1.5 retained'),
         ('M1 implementation', r'\texttt{m1-impl}: \texttt{4467e99}', 'Tag observed; no tag-time inference'),
         ('M2 configuration', r'\texttt{m2-freeze}: \texttt{499c8e6}', 'Contracts frozen; runner additions D10'),
         ('M3 tests', r'\texttt{m3-tests}, 9 Dec (after the 12:00 target)', 'T6 Partial (D22); others final'),
-        ('M4 paper/release', '10 Dec target', 'Final review and release pending'),
+        ('M4 paper/release', '10 Dec target', 'v1.0-report released 9 Dec'),
     ]
     text = table('Part 0 (R16): feedback responses and milestone evidence. Targets are not '
                  'completed gates; full hashes and changes are in DEVIATIONS.', 'tab:status',
@@ -113,7 +113,7 @@ def verdict_table(attacks, reuse, gas):
     # ML verdicts: Nhi's merged results_ml.tex (R37--46, D25/D26).
     # Chain verdicts: R6 and registered default-hardfork R21/R22; H3d from both windows (R26--28).
     data = [
-        ('H1', r'Honest median 1.54--4.82 t/ha', '1.724--1.751; 5 datasets (R43)', 'Supported'),
+        ('H1', r'Honest median 1.54--4.82 t/ha', '1.724--1.751; 5 datasets (R43)', 'Sanity check'),
         ('H1b', 'Tier 2 closer than Tier 1 in all five datasets', '5/5 datasets (R45)', 'Supported'),
         ('H2a', r'Recall $\geq .65$; review $\leq 10\%$ at 5\% fraud', '.712 recall; .069 review; $n=5$ (R37)', 'Supported'),
         ('H2b', r'Paired F1 difference: lower 95\% bound $>0$', '+.335; 95\\% CI [.303, .368] (R38)', 'Supported'),
@@ -133,7 +133,7 @@ def verdict_table(attacks, reuse, gas):
          r'0 fields; $n=10$/size/design (R11)', 'Supported'),
     ]
     text = table('R15: hypothesis audit on 9 December. ML verdicts follow Nhi\'s merged Results; '
-                 'H3a/H3c use the registered default hardfork. H3d is final (both windows; 9 December).',
+                 'H1 is a sanity check after feedback of 11 December (D30), excluded from the supported count. H3a/H3c use the registered default hardfork; H3d includes both windows.',
                  'tab:verdict', 'lp{0.31\\linewidth}p{0.31\\linewidth}l',
                  ['ID', 'Expected / acceptance criterion', 'Observed ($n$, uncertainty)', 'Verdict'], data,
                  r'$^{*}$ H3d is rejected if any median in either window is outside 12--24 s: W1 report '

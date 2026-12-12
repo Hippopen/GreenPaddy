@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{Exploratory, after feedback on 11 December (D28; R59--60): T1-01 test set, five-seed means. Rows above the line are recall; structural cases are caught by design. Honest flagged uses 1,000 total reports (950 honest).}\label{tab:screen-split}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Fraud group / metric & Rule 1.5 & IF & Registry & Combined \\
+\midrule
+Structural ($n=22$) & .000 & .200 & 1.000 & 1.000 \\
+Non-structural ($n=28$) & .286 & .464 & .000 & .486 \\
+\quad Inflated claim ($n=12$) & .667 & .650 & .000 & .700 \\
+\quad Slight inflation ($n=9$) & .000 & .022 & .000 & .022 \\
+\quad Phantom AWD ($n=7$) & .000 & .714 & .000 & .714 \\
+\midrule
+All fraud ($n=50$) & .160 & .348 & .440 & .712 \\
+Precision & .727 & .536 & .579 & .517 \\
+Flagged reports & 11.0 & 33.8 & 38.0 & 69.4 \\
+Honest flagged / 1,000 & 3.0 & 16.4 & 16.0 & 33.8 \\
+Review share & 1.1\% & 3.4\% & 3.8\% & 6.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
