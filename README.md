@@ -8,9 +8,9 @@ IS355 Blockchain Technology, final project. Group A2 (Carbon Credit), Level 3, T
 
 ### Week 5 results
 
-One line per registered hypothesis (details, sources and manifest rows: [RESULTS_SUMMARY.md](docs/week5/RESULTS_SUMMARY.md)). 12 supported, H3d not supported; T6 partial.
+One line per registered hypothesis (details, sources and manifest rows: [RESULTS_SUMMARY.md](docs/week5/RESULTS_SUMMARY.md)). 11 supported, H1 a sanity check (D30), H3d not supported; T6 partial. Registered measurements are unchanged.
 
-- **H1** Supported: honest median 1.724–1.751 t/ha in all 5 datasets (target 1.54–4.82).
+- **H1** Sanity check (after 11/12 feedback, D30; not counted as supported): honest median 1.724–1.751 t/ha in all 5 datasets (target 1.54–4.82).
 - **H1b** Supported: Tier 2 closer than Tier 1 in 5/5 datasets.
 - **H2a** Supported: recall .712, review share .069 at 5% fraud (targets ≥ .65, ≤ 10%).
 - **H2b** Supported: paired F1 difference +.335, 95% CI [.303, .368].
@@ -560,3 +560,7 @@ The cooperative receives the payment when its credits are sold. That is the ince
 
 **Can these credits be sold today?**
 No. This is a research prototype on a testnet. Vietnam expects rice credit sales from 2027–28 at the earliest.
+
+## Week 6 paper revision (12 December 2026)
+
+The course revision is in [docs/week6/phu](docs/week6/phu/README.md), with the lecturer-feedback response and exploratory D28--D30 additions. The prior Week 5 PDF/release remains historical. This revision integrates reviewed source snapshots from Nhi #48, Dat #46 and Bao #47; merge the owner PRs before the final release. It does not create `v2.0-final` or submit the report.
