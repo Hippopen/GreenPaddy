@@ -38,7 +38,7 @@
 
 % Repository information: used in the abstract footnote and in Sect. 4.6
 \newcommand{\repourl}{https://github.com/Hippopen/GreenPaddy}
-\newcommand{\repotag}{v1.0-report}
+\newcommand{\repotag}{v2.0-final}
 \newcommand{\repocommit}{499c8e6}
 
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,breaklines=true}
@@ -64,7 +64,7 @@ Vietnam National University Ho Chi Minh City, Vietnam\\
 \maketitle
 
 \begin{abstract}
-GreenPaddy links screening of simulated rice reports with signed issuance, evidence hashes, trading and burning. On 5,000 reports with real rainfall, combined screening reaches 71.2\% recall at 6.9\% review. Exploratory analysis after feedback on 11 December separates structural fraud caught by registry checks from learned detection, mainly phantom AWD; field-bootstrap recall is [.583,.830]. Factor mismatch can flag 46.4\% of honest reports. Tier~2 gross income is 1.72--1.75~US\$/ha per US\$/t, before costs; forest and all-market prices are illustrative references. Frozen contracts pass 44/44 checks, block 8/8 issuance attacks and prevent retired-tonne reuse in 200 sequences. Hash-only reporting saves 80.5--97.6\% gas. All 80 Sepolia transactions finish within 3~min, but H3d is Not supported; T6 is Partial. Field truth, trusted-role collusion and salt leakage remain limits.\footnote{\url{\repourl}; results \texttt{m3-tests} (\texttt{042ae6b}); Week~6 revision, 12 December 2026; prior release \texttt{v1.0-report}.}
+GreenPaddy links screening of simulated rice reports with signed issuance, evidence hashes, trading and burning. On 5,000 reports with real rainfall, combined screening reaches 71.2\% recall at 6.9\% review. Exploratory analysis after feedback on 11 December separates structural fraud caught by registry checks from learned detection, mainly phantom AWD; field-bootstrap recall is [.583,.830]. Factor mismatch can flag 46.4\% of honest reports. Tier~2 gross income is 1.72--1.75~US\$/ha per US\$/t, before costs; forest and all-market prices are illustrative references. Frozen contracts pass 44/44 checks, block 8/8 issuance attacks and prevent retired-tonne reuse in 200 sequences. Hash-only reporting saves 80.5--97.6\% gas. All 80 Sepolia transactions finish within 3~min, but H3d is Not supported; T6 is Partial. Field truth, trusted-role collusion and salt leakage remain limits.\footnote{\url{\repourl}; release \texttt{v2.0-final}; results \texttt{m3-tests} (\texttt{042ae6b}); Week~5 release \texttt{v1.0-report}.}
 
 \keywords{Blockchain \and Carbon credits \and Alternate wetting and drying \and Fraud screening}
 \end{abstract}
@@ -343,7 +343,7 @@ Front-running / reentrancy & B in tested cases & Not applicable \\
 Verify retirement; trade without operator & Yes; new issuance stops & No; operator API \\
 Correct registration; cancel audited fraud & No; holder alone burns & Yes, logged \\
 Report + later mint, gas/field & 636,339 Amsterdam; 194,039 default & No chain gas; DB unmeasured \\
-One-time field registration & 240,597 / 70,655 gas & No chain gas \\
+One-time field registration & 240,595 / 70,655 gas & No chain gas \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -365,7 +365,7 @@ GreenPaddy enforces a demonstration-credit lifecycle, not field truth. Determini
 
 \begin{credits}
 \subsubsection{Code and Data Availability.}
-Source, data generator and outputs: \url{\repourl}, Week~6 revision dated 12 December 2026; prior release \texttt{v1.0-report}; results \texttt{m3-tests} (\texttt{042ae6b}), contracts \texttt{m2-freeze} (\texttt{499c8e6}).
+Source, data generator and outputs: \url{\repourl}, release \texttt{v2.0-final} (13 December 2026); Week~5 release \texttt{v1.0-report}; results \texttt{m3-tests} (\texttt{042ae6b}), contracts \texttt{m2-freeze} (\texttt{499c8e6}).
 \subsubsection{Author Contributions.}
 Le Thien Dat: contract design, baseline experiments and security analysis. Nguyen Thi Quynh Nhi: generator, screening models and ML evaluation. Nguyen Thanh Loc: DApp integration and deployed workflow. Nguyen Xuan Bao: marketplace/payment contracts and registered chain-test/gas/latency pipeline. Huynh Le Duc Phu: literature review, paper assembly, deviation tracking and Dashboard.
 
