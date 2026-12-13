@@ -30,7 +30,7 @@ sets the area. Every step emits a permanent event, so the cell is D, not B.
 | Other registry | -- (public ledger aids D) / -- | -- / -- | Hashes are salted with a secret salt; another registry cannot match them, so "aids D" was wrong |
 | Colluding verifier | -- / -- | D / D | Both log the mint; T4-08 shows report, score and verifier stay public |
 | Leaked salt | same risk | not the same | On-chain hashes are already public and permanent (T4-09: 50 fields in 7.35 s); in the DB the hashes are private and the salt can be rotated |
-| Cost | gas (Tab. X) | 194,039 gas in 2 tx (636,339 amsterdam); 70,655 (240,597) per new field; Sect. `sec:e5` | First report 75,745.2 + later mint 118,293.8 (R25, `Tab_T5_gas.csv`). Not the Sepolia 832,209: that was the very first mint of the contract, the most expensive case |
+| Cost | gas (Tab. X) | 194,039 gas in 2 tx (636,339 amsterdam); 70,655 (240,595) per new field; Sect. `sec:e5` | First report 75,745.2 + later mint 118,293.8; `registerField` first field of the registry 70,654.6 (240,594.6) (R22, `Tab_T5_gas.csv`). Not the Sepolia 832,209: that was the very first mint of the contract, the most expensive case |
 | Privacy | hashes public | area, amounts, addresses, timing public | `registeredArea`, `amount`, cooperative and verifier are plaintext in storage and events |
 
 ## Rows added
