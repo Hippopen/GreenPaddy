@@ -8,6 +8,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+pytest.importorskip("scipy")  # scripts/ml_results.py needs scipy (results environment, not the chain one)
+
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("ml_exploratory", ROOT / "scripts" / "ml_exploratory.py")
 mx = importlib.util.module_from_spec(spec)

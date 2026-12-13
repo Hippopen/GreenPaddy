@@ -199,7 +199,9 @@ def cmd_split(args):
                 same = lo.loc[k, q] == hi.loc[k, q]
                 cells.append(f"{m:.1f}" if same else f"{m:.1f} ({lo.loc[k, q]:.0f}--{hi.loc[k, q]:.0f})")
             elif q == "review_share":
-                cells.append(f"{100 * m:.1f}\\%")
+                same = abs(lo.loc[k, q] - hi.loc[k, q]) < 1e-12
+                cells.append(f"{100 * m:.1f}\\%" if same
+                             else f"{100 * m:.1f}\\% ({100 * lo.loc[k, q]:.1f}--{100 * hi.loc[k, q]:.1f})")
             else:
                 same = abs(lo.loc[k, q] - hi.loc[k, q]) < 1e-12
                 cells.append(f(m) if same else f"{f(m)} ({f(lo.loc[k, q], 2)}--{f(hi.loc[k, q], 2)})")
