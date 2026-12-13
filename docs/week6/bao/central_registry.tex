@@ -1,0 +1,43 @@
+% Section 6 (Discussion): GreenPaddy contract versus a centralised registry with the same constraints.
+% Written by Bao for Week 6. Checked against contracts/GreenPaddyCredit.vy and contracts/Marketplace.vy
+% (m2-freeze 499c8e6) and docs/interfaces.md v0.9. Numbers: Tab_T5_gas.csv (R25): submitReport first
+% report 75,745.2 + approveAndMint later mint 118,293.8 = 194,039 (amsterdam 245,585.2 + 390,753.8 =
+% 636,339); registerField 70,655 / 240,597. T4-08/T4-09 from docs/week5/dat/results_chain.tex.
+% The L{} column type is already in main.tex.
+
+\begin{table}[htbp]
+\centering\small
+\caption{GreenPaddy contract versus a centralised registry with the same constraints (PostgreSQL with UNIQUE(field, season), UNIQUE(evidence), a CHECK on the cap, a verifier signature checked by the application, and a hash-chained audit log). B = blocked, D = detectable afterwards, -- = neither. A B in the registry column holds against users only: the operator controls the database and can drop a constraint (row ``operator bypasses a constraint'').}\label{tab:central}
+\begin{tabular}{@{}L{0.31\linewidth}L{0.33\linewidth}L{0.30\linewidth}@{}}
+\toprule
+Threat or property & GreenPaddy contract & Central registry \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Threats}} \\
+Second issuance, same field-season & B (\texttt{already credited}) & B (UNIQUE) \\
+Evidence reuse & B for a byte-identical file (\texttt{evidence used}); one changed byte gives a new hash & B (UNIQUE), same limit \\
+Replay or cross-domain approval & B (nonce, chain ID and contract address are signed) & B, if nonce and domain are signed \\
+Claim above 6~t/ha & B (\texttt{over cap}) & B (CHECK) \\
+Operator bypasses a constraint & B: no upgrade, no direct mint by the admin & D only if the log is anchored externally \\
+Operator edits or deletes a record & B: no function changes a field, a mint or a used flag & D only if the log is anchored externally \\
+Operator freezes or seizes a holder's credits & B: no such function; the marketplace has no admin & D only if the log is anchored externally \\
+Retired credit sold or retired again & B (burned) & B, but only the operator can show it \\
+Admin registers phantom fields, approves itself and mints & D: possible because the admin sets the area and the verifiers, but \texttt{FieldRegistered}, \texttt{VerifierSet} and \texttt{CreditsMinted} are public and permanent & D only if the log is anchored externally \\
+Colluding verifier inflates a report & D: report public first, capped, verifier logged (T4-08) & D: capped and logged \\
+Admin key stolen & D, not recoverable: the thief can add verifiers and take the role with one-step \texttt{transferAdmin} & D, recoverable: reset credentials, restore a backup \\
+Same plot on another registry & -- (salted hashes cannot be matched without the salt) & -- \\
+Same plot under a different field ID & -- (canonical ID narrows it) & -- \\
+Leaked salt & --, and permanent: all 50 fields recovered in 7.35~s (T4-09); old hashes stay on-chain & Lower: hashes are private, and the salt can be rotated \\
+Front-running, reentrancy & B (credits go to the registered cooperative; T4-04, T4-06) & Not applicable \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Properties}} \\
+Buyer checks a retirement independently & Yes: \texttt{CreditRetired} events and \texttt{totalSupply} & No: operator's API \\
+Trading and retirement if the operator disappears & Yes; only new issuance stops & No \\
+Correct a wrong registration (area, cooperative) & No: \texttt{field exists}, no update function & Yes, logged \\
+Cancel credits found fraudulent after an audit & No: only the holder can burn & Yes, logged \\
+Cost per field-season & 2 transactions, 194{,}039 gas (636{,}339 under \texttt{amsterdam}); 70{,}655 (240{,}597) once per new field (Sect.~\ref{sec:e5}) & Near zero per record \\
+Privacy & Field ID hashed; area, amounts, addresses and timing public & Private by default \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:central} compares the contract with a centralised registry that enforces the same constraints. Against cooperatives, verifiers and outsiders, the contract blocks nothing that the registry does not also block; what it adds is that the constraints also bind the operator, who cannot edit, delete, freeze or re-issue a record, while every registration, verifier change, mint and retirement stays public, so a buyer can check a retirement and holders can trade without trusting or even reaching the operator. A registry can only detect such changes afterwards, and only if it anchors its hash-chained log outside its own control, which is already a step towards a public ledger. The cost is about 0.19~M gas (0.64~M under the \texttt{amsterdam} schedule Sepolia now runs) in two transactions per field-season, public areas, amounts and addresses behind a salt whose leak cannot be undone, and no way to correct a wrong registration or cancel credits found fraudulent. Neither design stops its trusted roles: a colluding verifier, or an admin that registers phantom fields and approves itself, is only detectable afterwards, so the contract moves trust from the operator's database to the admin and verifier keys rather than removing it.
