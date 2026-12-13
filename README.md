@@ -4,7 +4,7 @@
 
 IS355 Blockchain Technology, final project. Group A2 (Carbon Credit), Level 3, Track A (with AI/ML).
 
-> Status: Week 5 report submitted 09/12/2026, release `v1.0-report`; contracts `m2-freeze` (`499c8e6`), results `m3-tests` (`042ae6b`).
+> Status: Week 6 final submitted 13/12/2026, release `v2.0-final`; contracts `m2-freeze` (`499c8e6`), results `m3-tests` (`042ae6b`), exploratory additions D28-D30.
 
 ### Week 5 results
 
@@ -26,6 +26,18 @@ One line per registered hypothesis (details, sources and manifest rows: [RESULTS
 - **T6** (DApp end-to-end, no hypothesis) Partial: Anvil 3+3 runs, Sepolia 1 (T6-01); Sepolia repeats open.
 
 Paper: [1_GreenPaddy_IS355_Week5_Report.pdf](docs/week5/1_GreenPaddy_IS355_Week5_Report.pdf) · Deviations from the plan: [results/DEVIATIONS.md](results/DEVIATIONS.md) · Every table and figure: [results/RESULTS_MANIFEST.csv](results/RESULTS_MANIFEST.csv)
+
+### Week 6 (after the lecturer's feedback of 11/12)
+
+Exploratory additions, not pre-registered. The registered results above are unchanged, and none of these feeds a verdict (DEVIATIONS D28-D30).
+
+- **Recall split and field bootstrap (D28):** the registry catches all fraud that the design prevents (duplicate evidence, duplicate field, inflated area: combined recall 1.000, n = 22). On fraud that has to be learned, combined recall is .486 (n = 28): phantom AWD .714, inflated claim .700, slight inflation .022. Resampling the 662 test fields widens the combined-recall interval from [.690, .734] (model seeds only) to [.583, .830]. H2a stays met by its registered rule, but the bootstrap lower bound is below .65.
+- **Factor mismatch and cost per tonne (D29):** if the true emission factors are the field-study ones and screening uses Tier 2, the 1.5 rule flags 46.4% of honest reports; with Tier 1 as the truth it flags none, but inflated-claim recall falls from .69 to .19. On-chain cost runs from 26,375 gas per tonne (report, mint and retire; default hardfork) to 134,299 (`amsterdam`, with listing and sale).
+- **Contract vs central registry:** a database with the same constraints blocks the same attacks by users. The contract adds that the operator cannot edit, delete, freeze or re-issue records, and anyone can check a retirement. The price: 194,039 gas per field-season (636,339 under `amsterdam`), public areas, amounts and addresses, and no way to correct a registration or cancel fraudulent credits.
+- **Prices, GWP and H1 (D30):** US$5/t is a forest-programme payment and US$6.53/t the 2023 average over all voluntary credits; neither is a rice-credit price, so Tier 2 gross income is given as 1.72–1.75 US$/ha per US$/t of credit price, before costs. The AR6 methane GWP of 27 instead of 28 would lower every credit by 3.6% (registered results keep 28). H1 is now a sanity check and is not counted as supported.
+- **Next (SCFF27 gates):** G1 27/12/2026 (grouped and temporal splits, arrival-order registry, data card); G2 31/01/2027 (generator variants, independent proxy, calibration, net MRV economics); G3 21/02/2027 (contract and formula cap); G4 01/03/2027.
+
+Paper: [Group1_GreenPaddy_IS355_Week6_Report.pdf](docs/week6/Group1_GreenPaddy_IS355_Week6_Report.pdf) · Week 6 sources and contributions: [docs/week6/](docs/week6/)
 
 ---
 
@@ -307,6 +319,16 @@ The lecturer praised the Vietnamese context, the clear formula and calibration c
 | AI vs rule per fraud type + manual-review share | Week 3 | Results table | W3-07, I-05 |
 | On-chain data table | Week 3 | Table with all 6 items | W3-08 |
 | Explain the dataset in more detail | Week 5 | Paper §4.1 Dataset | Nhi's dataset section (R51) |
+| Price sources and H1 | Week 6 (11/12) | Forest-payment and all-credit prices named; income per US$/t; H1 a sanity check. Week 6 paper §5.2 and the verdict table | D30 |
+| How much recall is structural; how many honest reports are flagged | Week 6 (11/12) | Recall by group and type; honest reports flagged per 1,000. Week 6 paper §5.2 | D28 (R56–R62) |
+| Uncertainty beyond the model seeds | Week 6 (11/12) | Field bootstrap beside seed-only intervals. Week 6 paper §5.2; grouped/year splits at SCFF27 G1 | D28 |
+| Formula and factor circularity | Week 6 (11/12) | True-versus-screening factor matrix. Week 6 paper §6.2; calibration at G2 | D29 (R66–R70) |
+| Fair comparison with a central registry; trusted admin | Week 6 (11/12) | Same-constraint threat comparison, including an admin minting for phantom fields. Week 6 paper §6.3; baseline and cap at G3 | Bao (#47, #50) |
+| Gas per tonne, GWP and MRV economics | Week 6 (11/12) | Gas/t at 1, 5 and 20 gwei; GWP 27 vs 28 sensitivity; income per unit price. Week 6 paper §5.2 and §6.2; net MRV at G2 | D29, D30 |
+| Arrival order, cleaner generator, independent proxy | Week 6 (11/12) | Kept as limitations; frozen data and contracts unchanged. SCFF27 G1 (E3) and G2 (E4, E6, E7) | Planned |
+| Salt privacy; course-only detail | Week 6 (11/12) | HMAC or internal-ID option; DApp and latency one paragraph each. Week 6 paper §6.4, §5.4, §5.5 | D30 |
+
+The full 11/12 response table is in §4.3 of the Week 6 paper (R71).
 
 ---
 
@@ -563,4 +585,4 @@ No. This is a research prototype on a testnet. Vietnam expects rice credit sales
 
 ## Week 6 paper revision (12 December 2026)
 
-The course revision is in [docs/week6/phu](docs/week6/phu/README.md), with the lecturer-feedback response and exploratory D28--D30 additions. The prior Week 5 PDF/release remains historical. This revision integrates reviewed source snapshots from Nhi #48, Dat #46 and Bao #47; merge the owner PRs before the final release. It does not create `v2.0-final` or submit the report.
+The course revision is in [docs/week6/phu](docs/week6/phu/README.md), with the lecturer-feedback response and exploratory D28--D30 additions. The prior Week 5 PDF/release remains historical. The owner PRs (#46, #47, #48, #50) are merged, and the final PDF is released as `v2.0-final` (13/12/2026).
