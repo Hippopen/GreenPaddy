@@ -7,7 +7,7 @@ All final runs use contracts `499c8e6` (tag `m2-freeze`). "Rows" are `result_id`
 
 | ID | Verdict | Key numbers | Source file | Manifest row |
 |---|---|---|---|---|
-| H1 | Supported | Honest median 1.724–1.751 t/ha in all 5 datasets (target 1.54–4.82) | `results/tables/Tab_T7-02_datasets.csv` | R43 |
+| H1 | Sanity check (D30; not counted as supported) | Honest median 1.724–1.751 t/ha in all 5 datasets (target 1.54–4.82) | `results/tables/Tab_T7-02_datasets.csv` | R43 |
 | H1b | Supported | Tier 2 closer than Tier 1 in 5/5 datasets | `results/tables/Tab_T7-03_factors.csv` | R45 |
 | H2a | Supported | Recall .712, review share .069 at 5% fraud, n = 5 (targets ≥ .65, ≤ 10%) | `results/tables/Tab_T1-01_summary.csv` | R37 |
 | H2b | Supported | Paired F1 difference +.335, 95% CI [.303, .368] | `results/tables/Tab_T1-01_paired.csv` | R38 |
@@ -69,3 +69,7 @@ The two Sepolia fails: (1) the first attempt, season 20262 (report at block 1230
 ## Open
 
 - **T6 Sepolia repeats**: T6-01 runs 2–3 and T6-02 runs 1–3 on Sepolia (D22).
+
+## Week 6 interpretation (12 December; D30)
+
+Registered measurements and criteria are unchanged. H1 is now a sanity check, so 11 hypotheses are supported and H3d is not supported; T6 is Partial. See `docs/week6/phu/` for the 15-page revision and the feedback/SCFF27 mapping. D28 and D29 additions remain exploratory, after feedback of 11 December.
