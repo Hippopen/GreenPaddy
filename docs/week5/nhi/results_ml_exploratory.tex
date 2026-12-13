@@ -1,0 +1,22 @@
+% Section 5.2 (Screening, Robustness and Income): exploratory numbers paragraph (Nhi, D28).
+% Insert after the first paragraph of \subsection{Screening, Robustness and Income} (the one ending
+% "Precision fell from .727 to .517 as recall increased."). The price/income sentences and the I1
+% contribution paragraph are Phu's and are not touched here.
+% Every number comes from results/tables/Tab_E2_recall_split.csv (R59), Tab_E2_lecturer_check.csv (R60)
+% and Tab_E1_bootstrap_ci.csv (R61), built by scripts/ml_exploratory.py from
+% results/predictions/T1-01_predictions.csv (R56; the rerun reproduces T1-01 exactly, R57).
+% Optional, if space: \input{results/tables/Tab_E2_recall_split.tex} \input{results/tables/Tab_E1_bootstrap_ci.tex}
+% or the figure results/figures/Fig_E2_recall_split.pdf (R62).
+
+In an exploratory split of the same test predictions (D28; R59), the 22 cases that the registry blocks by
+design (duplicate evidence, duplicate field, inflated area) were all caught, while the 28 cases that have to
+be learned (inflated claim, slight inflation, phantom AWD) reached a combined recall of .486 (seed range
+.46--.54; IF .464, rule .286): .700 for inflated claims, .714 for phantom AWD and .022 for slight inflation.
+Per 1,000 test reports the combined detector flagged 33.8 honest reports (rule 3, IF 16.4, registry 16), and
+all 16 registry false alarms were honest originals whose evidence hash or field-season a fraudulent report
+had copied; the IF and the registry reviewed 3.4\% and 3.8\% of reports (R60). A field-level bootstrap of the
+test set (662 fields, 2,000 resamples, averaged over the five seeds; R61) gives wider intervals than the
+seed-only ones: recall .712 $[.583,.830]$, F1 .598 $[.489,.691]$, review share .069 $[.055,.085]$, and a
+combined-minus-rule F1 difference of .335 $[.180,.497]$, which stays above zero. H2a remains met under its
+registered criterion (mean recall $\geq .65$), but the bootstrap lower bound (.583) is below .65, so the
+recall target is not robust to which fields reach the test set.

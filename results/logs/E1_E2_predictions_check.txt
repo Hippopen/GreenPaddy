@@ -1,0 +1,9 @@
+frozen code 499c8e6 (tag m2-freeze), python 3.13.7, scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1
+dataset Data/data/field_reports.csv sha256 0edf399ba5c4; test reports 1000, fraud 50
+seed 1: contamination 0.03; flagged rule/if/registry/combined = 11/28/38/64; combined recall 0.700000, review 0.064000
+seed 2: contamination 0.05; flagged rule/if/registry/combined = 11/52/38/84; combined recall 0.740000, review 0.084000
+seed 3: contamination 0.03; flagged rule/if/registry/combined = 11/33/38/69; combined recall 0.720000, review 0.069000
+seed 4: contamination 0.03; flagged rule/if/registry/combined = 11/28/38/66; combined recall 0.700000, review 0.066000
+seed 5: contamination 0.03; flagged rule/if/registry/combined = 11/28/38/64; combined recall 0.700000, review 0.064000
+compared 220 registered values (rows of results/raw/T1-01_runs.csv)
+RESULT: all registered T1-01 aggregates reproduced exactly (precision, recall, f1, pr_auc, review_share, per-type detected counts, contamination; 4 layers x 5 seeds)
