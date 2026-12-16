@@ -6,6 +6,19 @@ IS355 Blockchain Technology, final project. Group A2 (Carbon Credit), Level 3, T
 
 > Status: Week 6 final submitted 13/12/2026, release `v2.0-final`; contracts `m2-freeze` (`499c8e6`), results `m3-tests` (`042ae6b`), exploratory additions D28-D30.
 
+### Quick start
+
+- **Install:** three environments, from the repo root: [`requirements.txt`](requirements.txt) (data and ML), [`requirements-chain.txt`](requirements-chain.txt) (chain: Ape, Vyper, Streamlit, plus Foundry's `anvil`) and [`requirements-results.txt`](requirements-results.txt) (tables and figures). Details: [Reproduce the results](#reproduce-the-results).
+- **Configure:** copy [`.env.example`](.env.example) to `.env` and fill in the addresses and the salt. `.env` is git-ignored; never commit it ([Deploy](#deploy)).
+- **Deploy:** `ape run deploy`, `ape run register_fields`, `ape run mint_testusd` on Anvil or Sepolia ([Deploy](#deploy), [`scripts/deploy.py`](scripts/deploy.py)).
+- **Run the DApp:** `streamlit run dapp/app.py`, then choose `local` or `sepolia` in the sidebar ([`dapp/app.py`](dapp/app.py), [Section 13](#13-repository-and-how-to-run)).
+- **Run the AI:** `python scripts/run_ml.py --config configs/T1-01.yaml` ([`scripts/run_ml.py`](scripts/run_ml.py)).
+- **Demo:** [presentation video with the DApp demo on Sepolia](https://drive.google.com/drive/folders/1DDZUTtjgSJPEg7vHOEByE6CePQaulBcs?usp=drive_link); the scripted end-to-end flow (report, mint, list, buy, retire) is [`scripts/sepolia_flow.py`](scripts/sepolia_flow.py).
+- **Deployed on Sepolia** (chain ID 11155111, from [`deployments.json`](deployments.json)):
+  - GreenPaddyCredit: [`0xfD9F61229843Cc6684477a3B020beeBd239A5d4B`](https://sepolia.etherscan.io/address/0xfD9F61229843Cc6684477a3B020beeBd239A5d4B)
+  - Marketplace: [`0xc6d2fEb425cF306E4da814BFf917A0528d5F5327`](https://sepolia.etherscan.io/address/0xc6d2fEb425cF306E4da814BFf917A0528d5F5327)
+  - TestUSD: [`0x23CdB46bEd299df4580A6CDd5e4ad60213064cBb`](https://sepolia.etherscan.io/address/0x23CdB46bEd299df4580A6CDd5e4ad60213064cBb)
+
 ### Week 5 results
 
 One line per registered hypothesis (details, sources and manifest rows: [RESULTS_SUMMARY.md](docs/week5/RESULTS_SUMMARY.md)). 11 supported, H1 a sanity check (D30), H3d not supported; T6 partial. Registered measurements are unchanged.
@@ -38,6 +51,8 @@ Exploratory additions, not pre-registered. The registered results above are unch
 - **Next (SCFF27 gates):** G1 27/12/2026 (grouped and temporal splits, arrival-order registry, data card); G2 31/01/2027 (generator variants, independent proxy, calibration, net MRV economics); G3 21/02/2027 (contract and formula cap); G4 01/03/2027.
 
 Paper: [Group1_GreenPaddy_IS355_Week6_Report.pdf](docs/week6/Group1_GreenPaddy_IS355_Week6_Report.pdf) · Week 6 sources and contributions: [docs/week6/](docs/week6/)
+
+Presentation video (with the DApp demo on Sepolia): <https://drive.google.com/drive/folders/1DDZUTtjgSJPEg7vHOEByE6CePQaulBcs?usp=drive_link>
 
 ---
 
@@ -255,7 +270,7 @@ Week 3 results per fraud type are in `docs/week3/` (Nhi's Week 3 report). One ho
 
 ## 10. Plan and timeline
 
-Dates up to 09/12/2026 are actual; later dates are the course deadlines.
+Dates up to 16/12/2026 are actual; later dates are the course deadlines.
 
 | Phase | When | Goal | Main deliverables | Targets |
 |---|---|---|---|---|
@@ -263,7 +278,7 @@ Dates up to 09/12/2026 are actual; later dates are the course deadlines.
 | **1. Week 3 sprint** | 16–20/11/2026 | Answer the lecturer's feedback | Week 3 report, generator v2, AI results per fraud type, on-chain table, test plan, mock-ups | T1–T5, done |
 | **2. Build** | Week 4 – 07/12/2026 | Every part works on a local chain | Contracts + tests, final model, DApp v1, dashboard v1; tags `m1-impl` and `m2-freeze` (07/12) | T6, T7, done |
 | **3. Integrate and test** | 07–09/12/2026 | Full flow on Sepolia; registered tests | Sepolia deployment and flow, T1–T7 results, tag `m3-tests` (09/12) | T8–T11 |
-| **4. Report and defense** | Week 5 – Week 7 | Submit, revise and defend | Lab 5 report 09/12/2026 (submitted, `v1.0-report`); revision 14/12/2026; final report 18/12/2026; defense in Week 7 | T12 |
+| **4. Report and defense** | Week 5 – Week 7 | Submit, revise and defend | Week 5 report 09/12/2026 (`v1.0-report`); final report 13/12/2026 (`v2.0-final`); presentation by video 16/12/2026 | T12 |
 
 **Targets:**
 
