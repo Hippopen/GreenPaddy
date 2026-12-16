@@ -22,7 +22,7 @@ The response table includes the immediate revisions and marks unfinished analyse
 - New T1-01 per-type values are not pooled with five-dataset T7 values: phantom .714 vs .80 and slight inflation .022 vs .08 have distinct populations stated in the paper.
 - IF precision .536 is the mean of seed precisions; mean TP/mean flagged = 17.4/33.8 is a different ratio. Do not recompute a pooled precision and call it the seed mean.
 - E5 all-5,000-report mismatch values are not mixed with test-split performance. Cost table re-expresses R69 ETH/t in units of 1e-4 and preserves its excluded allowances/field scale/transaction cases.
-- Bao: report + later-mint 636,339 Amsterdam / 194,039 default; one-off registration 240,597 / 70,655 gas. Do not substitute the first-ever mint receipt or treat the DB column as measured.
+- Bao: report + later-mint 636,339 Amsterdam / 194,039 default; one-off registration 240,595 / 70,655 gas. Do not substitute the first-ever mint receipt or treat the DB column as measured.
 - GWP sensitivity: 100 * (27/28 - 1) = -3.5714%, rounded to -3.6%. Price slope 1.72–1.75 t/ha per US$/t applies per hectare and season, gross before costs.
 
 ## Compilation
