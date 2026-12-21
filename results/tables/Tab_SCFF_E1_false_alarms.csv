@@ -1,0 +1,53 @@
+factor_set,rows,region,season,factor,n,flagged,share_flagged,share_ci_lo,share_ci_hi,median_paid_share,median_ci_lo,median_ci_hi,median_ci_coverage,n_above_factor,median_paid_share_above,median_above_ci_lo,median_above_ci_hi
+Tier 1,all rows,North,early,1.22,10,7,0.7,0.3475,0.9333,0.5337,0.3663,1.0,0.9785,8,0.519,0.2561,0.8069
+Tier 1,all rows,North,late,1.22,10,9,0.9,0.555,0.9975,0.3583,0.2225,0.4332,0.9785,10,0.3583,0.2225,0.4332
+Tier 1,all rows,Central,early,1.22,15,12,0.8,0.5191,0.9567,0.4484,0.2917,0.6584,0.9648,14,0.4121,0.2722,0.6584
+Tier 1,all rows,Central,mid,1.22,14,7,0.5,0.2304,0.7696,0.667,0.2288,1.0,0.9871,11,0.6013,0.1613,0.7349
+Tier 1,all rows,South,early,1.22,12,4,0.3333,0.0992,0.6511,0.7819,0.5062,1.0,0.9614,8,0.6346,0.3578,0.8339
+Tier 1,all rows,South,mid,1.22,9,6,0.6667,0.2993,0.9251,0.3962,0.299,0.7673,0.9609,9,0.3962,0.299,0.7673
+Tier 1,all rows,South,late,1.22,3,1,0.3333,0.0084,0.9057,0.9385,,,,2,0.536,,
+Tier 1,all rows,North,all,1.22,20,16,0.8,0.5634,0.9427,0.4326,0.3583,0.5434,0.9586,18,0.4068,0.3525,0.5241
+Tier 1,all rows,Central,all,1.22,29,19,0.6552,0.4567,0.8206,0.501,0.3414,0.7206,0.9759,25,0.4799,0.3336,0.6377
+Tier 1,all rows,South,all,1.22,24,11,0.4583,0.2555,0.6718,0.7134,0.3962,0.9385,0.9773,19,0.5728,0.3416,0.7673
+Tier 1,all rows,All,all,1.22,73,46,0.6301,0.5091,0.7403,0.5139,0.432,0.6584,0.9656,62,0.4702,0.3652,0.5728
+Tier 1,without uncertain totals,North,early,1.22,8,5,0.625,0.2449,0.9148,0.5785,0.2561,1.0,0.9922,6,0.5097,0.2561,0.8069
+Tier 1,without uncertain totals,North,late,1.22,10,9,0.9,0.555,0.9975,0.3583,0.2225,0.4332,0.9785,10,0.3583,0.2225,0.4332
+Tier 1,without uncertain totals,Central,early,1.22,15,12,0.8,0.5191,0.9567,0.4484,0.2917,0.6584,0.9648,14,0.4121,0.2722,0.6584
+Tier 1,without uncertain totals,Central,mid,1.22,14,7,0.5,0.2304,0.7696,0.667,0.2288,1.0,0.9871,11,0.6013,0.1613,0.7349
+Tier 1,without uncertain totals,South,early,1.22,11,3,0.2727,0.0602,0.6097,0.8333,0.5062,1.0,0.9883,7,0.6963,0.3578,0.8339
+Tier 1,without uncertain totals,South,mid,1.22,8,5,0.625,0.2449,0.9148,0.4973,0.2747,0.9879,0.9922,8,0.4973,0.2747,0.9879
+Tier 1,without uncertain totals,South,late,1.22,3,1,0.3333,0.0084,0.9057,0.9385,,,,2,0.536,,
+Tier 1,without uncertain totals,North,all,1.22,18,14,0.7778,0.5236,0.9359,0.4068,0.3525,0.6431,0.9691,16,0.3739,0.2561,0.5139
+Tier 1,without uncertain totals,Central,all,1.22,29,19,0.6552,0.4567,0.8206,0.501,0.3414,0.7206,0.9759,25,0.4799,0.3336,0.6377
+Tier 1,without uncertain totals,South,all,1.22,22,9,0.4091,0.2071,0.6365,0.7312,0.3962,0.9879,0.9831,17,0.5983,0.3578,0.7673
+Tier 1,without uncertain totals,All,all,1.22,69,42,0.6087,0.4837,0.724,0.5139,0.3962,0.6963,0.9705,58,0.4642,0.3652,0.5983
+Tier 2,all rows,South,early,1.95,12,1,0.0833,0.0021,0.3848,1.0,0.8091,1.0,0.9614,4,0.7725,,
+Tier 2,all rows,South,mid,1.83,9,5,0.5556,0.212,0.863,0.5943,0.4485,1.0,0.9609,6,0.4996,0.412,0.8975
+Tier 2,all rows,South,late,2.2,3,1,0.3333,0.0084,0.9057,1.0,,,,1,0.2407,,
+Tier 2,all rows,South,all,,24,7,0.2917,0.1262,0.5109,1.0,0.5943,1.0,0.9773,11,0.5718,0.412,0.8975
+Tier 2,without uncertain totals,South,early,1.95,11,1,0.0909,0.0023,0.4128,1.0,0.8091,1.0,0.9883,3,0.8091,,
+Tier 2,without uncertain totals,South,mid,1.83,8,4,0.5,0.157,0.843,0.7459,0.412,1.0,0.9922,5,0.5125,,
+Tier 2,without uncertain totals,South,late,2.2,3,1,0.3333,0.0084,0.9057,1.0,,,,1,0.2407,,
+Tier 2,without uncertain totals,South,all,,22,6,0.2727,0.1073,0.5022,1.0,0.5943,1.0,0.9831,9,0.5718,0.412,0.8975
+Field study,all rows,North,early,2.96,10,1,0.1,0.0025,0.445,1.0,0.8886,1.0,0.9785,2,0.755,,
+Field study,all rows,North,late,2.96,10,3,0.3,0.0667,0.6525,0.8694,0.5399,1.0,0.9785,7,0.8552,0.3913,0.9259
+Field study,all rows,Central,early,2.96,15,3,0.2,0.0433,0.4809,1.0,0.7076,1.0,0.9648,7,0.7076,0.5843,0.9119
+Field study,all rows,Central,mid,2.96,14,3,0.2143,0.0466,0.508,1.0,0.555,1.0,0.9871,4,0.4732,,
+Field study,all rows,South,early,2.96,12,0,0.0,0.0,0.2646,1.0,1.0,1.0,0.9614,1,0.868,,
+Field study,all rows,South,mid,2.96,9,1,0.1111,0.0028,0.4825,0.9614,0.7255,1.0,0.9609,5,0.7872,,
+Field study,all rows,South,late,2.96,3,1,0.3333,0.0084,0.9057,1.0,,,,1,0.3239,,
+Field study,all rows,North,all,2.96,20,4,0.2,0.0573,0.4366,1.0,0.8693,1.0,0.9586,9,0.8552,0.5399,0.8886
+Field study,all rows,Central,all,2.96,29,6,0.2069,0.0799,0.3972,1.0,0.8284,1.0,0.9759,11,0.6604,0.3913,0.886
+Field study,all rows,South,all,2.96,24,2,0.0833,0.0103,0.27,1.0,0.9614,1.0,0.9773,7,0.7872,0.3239,0.9614
+Field study,all rows,All,all,2.96,73,12,0.1644,0.0879,0.2695,1.0,1.0,1.0,0.9656,27,0.7255,0.5965,0.868
+Field study,without uncertain totals,North,early,2.96,8,1,0.125,0.0032,0.5265,1.0,0.6215,1.0,0.9922,2,0.755,,
+Field study,without uncertain totals,North,late,2.96,10,3,0.3,0.0667,0.6525,0.8694,0.5399,1.0,0.9785,7,0.8552,0.3913,0.9259
+Field study,without uncertain totals,Central,early,2.96,15,3,0.2,0.0433,0.4809,1.0,0.7076,1.0,0.9648,7,0.7076,0.5843,0.9119
+Field study,without uncertain totals,Central,mid,2.96,14,3,0.2143,0.0466,0.508,1.0,0.555,1.0,0.9871,4,0.4732,,
+Field study,without uncertain totals,South,early,2.96,11,0,0.0,0.0,0.2849,1.0,1.0,1.0,0.9883,1,0.868,,
+Field study,without uncertain totals,South,mid,2.96,8,1,0.125,0.0032,0.5265,0.9807,0.6664,1.0,0.9922,4,0.7772,,
+Field study,without uncertain totals,South,late,2.96,3,1,0.3333,0.0084,0.9057,1.0,,,,1,0.3239,,
+Field study,without uncertain totals,North,all,2.96,18,4,0.2222,0.0641,0.4764,0.9629,0.8552,1.0,0.9691,9,0.8552,0.5399,0.8886
+Field study,without uncertain totals,Central,all,2.96,29,6,0.2069,0.0799,0.3972,1.0,0.8284,1.0,0.9759,11,0.6604,0.3913,0.886
+Field study,without uncertain totals,South,all,2.96,22,2,0.0909,0.0112,0.2916,1.0,0.9614,1.0,0.9831,6,0.7772,0.3239,0.9614
+Field study,without uncertain totals,All,all,2.96,69,12,0.1739,0.0932,0.2841,1.0,0.9614,1.0,0.9705,26,0.7166,0.5965,0.868
