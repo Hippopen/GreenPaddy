@@ -1,0 +1,93 @@
+% SCFF27 paper -- Q2a (Nhi): Method paragraph and Results 6.2a. DRAFT 21/12/2026 for P-22 (due 14/02).
+% Numbers: results/tables/Tab_SCFF_Q2a_summary.csv and results/logs/SCFF_Q2a_check.txt (R82--R88),
+% 10 % injection share, 200 seeds. Field level only; project level (P-20) follows after Loc's P-24.
+% Wording rule: "injected anomaly", never "fraud"; Verra projects are "rejected after review".
+
+% ---------------------------------------------------------------- Method
+\subsection{Controlled synthetic anomalies on real records}\label{sec:method-anomalies}
+
+No real field record carries a label for a false claim, so we measure detection power with controlled
+synthetic anomalies injected into real records. The base records are the 73 measured site-seasons of
+Vo et al.~\cite{vo2020} (36 sites), the same rows as in Section~\ref{sec:method-e1}. Each record becomes a
+claim with the system formula, $c = r \cdot d \cdot (1 - SF) \cdot 28/1000$ t\,CO$_2$e\,ha$^{-1}$, from its
+measured daily CH$_4$ rate $r$ and season length $d$ ($SF = 0.55$), and the rule compares $c$ with the same
+formula evaluated at the default factor of its region and season. The records themselves are never edited:
+a script copies them, injects one anomaly type at one strength into a fixed share of rows (5\,\% or 10\,\%,
+i.e.\ 4 or 7 rows) with a fixed seed, and labels every injected row with its type and strength; every
+untouched real record is a negative. We inject four types taken from our earlier design: an
+\emph{inflated claim} ($c \times k$, $k \in \{1.1, 1.2, 1.5, 2, 3\}$); a \emph{phantom AWD} claim, an AWD
+cut claimed for a field that stayed flooded, which changes no number the system sees because the real
+records hold no water-level logs; a \emph{duplicate evidence} identifier; and a \emph{duplicate
+field-season} key. Rows are drawn per seed and share only, so every type and strength is applied to the
+same rows. We repeat this over 200 seeds (3{,}200 labelled sets) and report the mean and the 2.5--97.5th
+percentiles over seeds. Every parameter is listed in the anomaly card in the repository.
+
+We run three detectors. The \emph{rule} flags $c$ above 1.5 times its expected value, under the national
+Tier~2 factors, the IPCC Tier~1 factor and the field-study factor (Section~\ref{sec:method-e1}). The
+\emph{registry checks} flag the later use of an evidence identifier or of a (site, season, year) key, as
+the contract does. \emph{Isolation Forest}~\cite{liu2008} (300 trees) sees only the claim, its ratio to
+the Tier~2 formula and the season length. In each seed the sites are split in half, grouped by site, so
+that no site appears on both sides; the forest is fitted on the validation half without labels, its
+contamination is chosen there by F1, and it is scored on the test half only. Because the contamination
+is tuned with the validation labels of each set, its false alarms are measured on the untouched records
+of the same sets, and its recall is an upper bound for these features.
+
+% ---------------------------------------------------------------- Results 6.2a
+\subsection{How strong must an anomaly be before it is caught?}\label{sec:res-anomalies}
+
+\paragraph{The rule.} Under the national Tier~2 factors the rule already flags 30\,\% of the untouched
+real records (22 of 73, Section~\ref{sec:res-e1}), and an injected inflation has to lift a claim above a
+line that honest records straddle. At the rule's own threshold ($k = 1.5$) it flags 54\,\% of the
+inflated records, but only 34\,\% of those it had not flagged before (Table~\ref{tab:q2a-recall},
+Fig.~\ref{fig:q2a-strength}). Inflations of 10--20\,\% are barely separated from the false-alarm rate
+(12--19\,\% of newly flagged records); doubling a claim is caught in 70\,\% and tripling it in 86\,\%.
+Because honest ratios to the Tier~2 factor range widely, an inflation of $\times 10.6$ is needed before
+every one of the 73 records would be flagged. The factor set moves the whole curve: Tier~1 catches more
+(85\,\% at $k = 1.5$) only because it flags 63\,\% of honest records, and the field-study factor flags
+16\,\% of honest records but catches 37\,\% at $k = 1.5$ and 76\,\% at $k = 3$.
+
+\paragraph{Isolation Forest.} On the features the real records provide, Isolation Forest stays close to
+chance for small inflations: its recall is 10--11\,\% at $k = 1.1$--1.2 against 10--11\,\% false alarms in
+the same sets, and it rises only to 30\,\% at $k = 2$ and 39\,\% at $k = 3$ (6--9\,\% false alarms). Adding
+season and region does not change this (44\,\% at $k = 3$). With about 36 records and 3--4 injected rows in a test half, its per-seed recall ranges from 0 to
+100\,\%.
+
+\paragraph{Types without a numeric signal.} The registry checks catch every duplicate evidence identifier
+and every duplicate field-season and flag no untouched record (Table~\ref{tab:q2a-types},
+Fig.~\ref{fig:q2a-types}). This holds only with the year in the key: keyed on site and season alone, the
+field-season check flags 9 of the 73 honest records, because the same site and season recur in different
+years. Phantom AWD claims are flagged by the rule and by Isolation Forest exactly as often as untouched
+records (30\,\% and 9\,\% against 30\,\% and 10\,\% false alarms), confirming that nothing in the
+field-level numbers reveals them. Combined, the three checks catch 78\,\% of doubled claims and all
+duplicates, at the cost of sending 31\,\% of honest records to review, almost all of them through the
+rule. Results at a 5\,\% share are within 6 percentage points of these.
+
+\paragraph{Limits.} These records describe research sites, not a sample of farms, and the anomalies are
+synthetic: they show how strong a numeric anomaly must be, not how often real claims are wrong. At field
+level our checks can see only the claimed number and its identifiers; a reduction that never happened is
+visible only through evidence such as water-level logs or remote sensing.
+
+% ---------------------------------------------------------------- floats
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/Fig_SCFF_Q2a_recall_strength.pdf}
+\caption{Share of injected claim inflations flagged, by strength $k$ (10\,\% share, 200 seeds; bars:
+2.5--97.5th percentiles). At $k = 1$ no number changes, so the value is each detector's false-alarm rate
+on the real Vo et al.\ 2020 records. Anomalies are synthetic.}
+\label{fig:q2a-strength}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/Fig_SCFF_Q2a_by_type.pdf}
+\caption{Recall per injected anomaly type and detector (10\,\% share, 200 seeds); black ticks: false-alarm
+rate on the untouched records of the same sets. Anomalies are synthetic, on real records.}
+\label{fig:q2a-types}
+\end{figure}
+
+% \input{tables/Tab_SCFF_Q2a_recall.tex}
+% \input{tables/Tab_SCFF_Q2a_types.tex}
+
+% Bib entries needed (check against references.bib):
+% vo2020  -- Vo et al. 2020, Climate 8(6):74, doi:10.3390/cli8060074 (+ correction 8(10):113)
+% liu2008 -- Liu, Ting, Zhou 2008, Isolation Forest, ICDM, doi:10.1109/ICDM.2008.17

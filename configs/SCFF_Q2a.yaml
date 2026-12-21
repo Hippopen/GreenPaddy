@@ -1,0 +1,50 @@
+# SCFF27 Q2a (P-17..P-21): controlled synthetic anomalies injected into real records (Vo et al. 2020).
+# Owner: Nguyen Thi Quynh Nhi; reviewer: Nguyen Thanh Loc. Card: Data/cards/anomalies.md. DEVIATIONS D33.
+# Every anomaly is SYNTHETIC and labelled; the base records are the 73 measured Vo et al. 2020 site-seasons,
+# unchanged. Never call an injected anomaly "fraud".
+config_id: SCFF_Q2a
+base:
+  table: E1 standard table (scripts/paper/scff_e1_false_alarms.py, standard_table), 73 rows
+  sf_claim: 0.55            # multiple drainage, IPCC 2019 Vol. 4 Ch. 5 Table 5.12 (as in E1; cancels in the rule)
+  gwp_ch4: 28               # IPCC AR5, as in the contract and E1
+injection:
+  rates: [0.05, 0.10]       # share of the 73 rows injected per set: round(3.65) = 4 and round(7.3) = 7 rows
+  seeds: "1-200"            # one labelled set per seed x rate x type x strength
+  same_rows_across_types: true   # rows are drawn per (seed, rate) only, so strengths and types are compared on the
+                                 # same rows (common random numbers); sources for duplicates come from the other rows
+  types:
+    inflated_claim:
+      strengths: [1.1, 1.2, 1.5, 2.0, 3.0]   # claim_per_ha x k; 1.1-1.2 = the course "slight_inflation", 1.5 = the rule's
+                                              # threshold, 2-3 = the course "inflated_claim" range (1.6-3.0)
+    phantom_awd:
+      strengths: [1.0]        # an AWD cut claimed for a field that stayed flooded: the claimed regime is multiple
+                              # drainage, the true regime flooded; the claim and every number the system sees are
+                              # unchanged (no water-level logs exist in the real data). Field-level limit / negative control.
+    duplicate_evidence:
+      strengths: [1.0]        # the row reuses the (synthetic) evidence ID of another real row, submitted after it
+    duplicate_field_season:
+      strengths: [1.0]        # the row claims the field-season key of another real row (same region and season
+                              # when possible, else same season), submitted after it; its own numbers are kept
+  # inflated_area (x 1.3 to 2.0) is project level only (P-20, after Loc's P-24).
+detectors:
+  rule:
+    threshold: 1.5            # strict, claim / expected > 1.5 (contract and E1)
+    factor_sets: [tier2, tier1, field_study]   # configs/SCFF_E1.yaml; tier2 (national) is the main set
+  registry:
+    duplicate_evidence: keep_first         # the contract rejects the later use of an evidence hash
+    duplicate_field_season:
+      key: [site, season, year]            # year from P-36; until then year_proxy = occurrence of (site, season)
+      also_report_key_without_year: true   # what the check would do with (site, season) only
+  isolation_forest:
+    features: [claim_per_ha, claim_vs_formula, days]   # what the system sees per field for these records;
+                                                       # claim_vs_formula under Tier 2 (national)
+    sensitivity_features: [claim_per_ha, claim_vs_formula, days, season, region]   # one-hot season and region
+    n_estimators: 300
+    max_samples: auto
+    contamination_grid: [0.01, 0.02, 0.03, 0.05, 0.08, 0.10, 0.15, 0.20]
+    tie_break: higher validation recall, then smaller contamination   # as in the course (T1-01)
+    split: {group: site, validation_share: 0.5}   # per seed: half the sites validation (fit without labels,
+                                                  # contamination by F1), the other half test (report only)
+  combined: [rule_tier2, registry, isolation_forest]   # flagged by any of them (sent to review), test rows
+metrics: [recall, conditional_recall_rule, false_alarm_rate, precision]
+summary: mean, SD and 2.5/97.5 percentiles over the 200 seeds
