@@ -1,9 +1,16 @@
 SCFF27 E1 (P-09) check log
-input: Data/real/vo2020/vo2020_sites.csv ; factors: configs/T7-03.yaml
+input: Data/real/vo2020/vo2020_sites.csv ; factors: configs/SCFF_E1.yaml
 rows in standard table: 73 (vo2020 73; extra 0)
 vo2020 measured rows by region: {'Central': 29, 'North': 20, 'South': 24} (expected North 20, Central 29, South 24)
 uncertain seasonal totals flagged: 4 (expected 4)
 year filled: 0 of 73 (years pending P-36)
-factor sets: {'Tier 1': {'early': 1.22, 'mid': 1.22, 'late': 1.22}, 'Tier 2': {'early': 1.95, 'mid': 1.83, 'late': 2.2}, 'Field study': {'early': 2.96, 'mid': 2.96, 'late': 2.96}}; Tier 2 regions: ['South']
+Tier 1, Tier 2 South and field study equal configs/T7-03.yaml: True
+factor set Tier 2 (national) (main): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.92, 'mid': 1.91}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}}
+factor set Tier 1 (main): {'North': {'early': 1.22, 'mid': 1.22, 'late': 1.22}, 'Central': {'early': 1.22, 'mid': 1.22, 'late': 1.22}, 'South': {'early': 1.22, 'mid': 1.22, 'late': 1.22}}
+factor set Field study (main): {'North': {'early': 2.96, 'mid': 2.96, 'late': 2.96}, 'Central': {'early': 2.96, 'mid': 2.96, 'late': 2.96}, 'South': {'early': 2.96, 'mid': 2.96, 'late': 2.96}}
+factor set Tier 2, South only (option A) (sensitivity): {'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}}
+factor set Tier 2, Central swapped (sensitivity): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.91, 'mid': 1.92}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}}
+factor set Tier 2, without 2018 rows (sensitivity): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.92, 'mid': 1.91}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}}
+Tier 2, without 2018 rows: skipped, year column empty (TODO P-36)
 rows where the full rule (SF 0.55, own days, GWP 28) differs from rate > 1.5 x factor: 0 (expected 0)
 all checks passed

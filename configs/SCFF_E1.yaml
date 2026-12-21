@@ -1,0 +1,31 @@
+# SCFF27 E1 (P-09): factor sets for screening the Vo et al. 2020 field rows (DEVIATIONS D31).
+# Daily baseline CH4 emission factors, kg CH4 ha-1 d-1, keyed by region and season.
+# Tier 1, Tier 2 South and field study must equal configs/T7-03.yaml (checked by the script).
+config_id: SCFF_E1
+rule_threshold: 1.5
+factor_sets:
+  tier2:          # Vietnam national Tier 2, MONRE Decision No. 2626/QD-BTNMT (2020), as given in Nguyen et al. 2026, Sect. 2.2
+    label: Tier 2 (national)
+    ef:
+      North:   {early: 1.61, late: 3.43}
+      Central: {early: 1.92, mid: 1.91}   # assumption: Vo's Central mid = the second Central season (D31)
+      South:   {early: 1.95, mid: 1.83, late: 2.20}
+  tier1:          # IPCC 2019 Refinement Vol. 4 Ch. 5, Table 5.11: South-East Asia 1.22 (0.83-1.81)
+    label: Tier 1
+    ef: 1.22
+  field_study:    # Vo et al. 2024 (J. Agron. Crop Sci. 210(1) e12669): mean of 2.92 and 3.00 (D06)
+    label: Field study
+    ef: 2.96
+sensitivity:
+  tier2_south_only:       # option A: Tier 2 only where the course used it (South)
+    label: Tier 2, South only (option A)
+    base: tier2
+    regions: [South]
+  tier2_central_swapped:  # Central mapping swapped: early 1.91, mid 1.92
+    label: Tier 2, Central swapped
+    base: tier2
+    override: {Central: {early: 1.91, mid: 1.92}}
+  tier2_without_2018:     # TODO (P-36): runs once the year column is filled; drops 2018 seasons (overlap with the national dataset)
+    label: Tier 2, without 2018 rows
+    base: tier2
+    drop_year: 2018
