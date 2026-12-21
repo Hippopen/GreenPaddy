@@ -97,6 +97,10 @@ The supplement (`climate-08-00074-s001.pdf`) is stored but not parsed. The corre
 
 It changes no value in Tables 1–3.
 
+**One row is one season of one year.** All 73 measured rows are single seasons (the paper's Methods: "73 individual growing seasons"); none is an average over seasons or years. The SE is the standard error among three replicates within that season. The year is not in Tables 1–3; it is in supplement Tables S4–S6, so the unique key of a measured row is site + season + year. The same site and season can repeat in different years (sites marked * in Table 3, and C12–C14). The supplement gives no per-replicate values and no sampling dates.
+
+**Uncertain totals:** for 4 seasons the supplement's seasonal total does not equal the daily rate × cultivation days (the other 69 agree within 1 kg ha⁻¹): N6 early, N7 early, S9 early and S9 mid. They are treated as uncertain.
+
 **Licence:** CC BY 4.0, as the article page states.
 
 **Cite:**
@@ -138,4 +142,5 @@ An empty registry list means there are no such events:
 **Known issues:**
 - VROD merges retirements and cancellations into one date column (`Retirement/Cancellation Date`), so VROD alone cannot tell them apart. The registry exports can.
 - The retirement and cancellation reason and beneficiary fields are empty in the registry exports as well as in VROD.
+- VCS2634's four batches were retired on 15 November 2024 (registry: "Retirement"), although the 9 January 2025 compensation statement says none of the excess issuance had been compensated. Unresolved.
 - The VCU compensation statement for VCS2917 (9 January 2025, in the project's zip) names credits of project 1044 as cancelled to compensate, while the registry shows 2917's own 59,870 credits cancelled on 16 September 2024. This is unresolved.
