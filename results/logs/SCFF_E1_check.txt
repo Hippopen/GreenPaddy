@@ -1,16 +1,28 @@
 SCFF27 E1 (P-09) check log
 input: Data/real/vo2020/vo2020_sites.csv ; factors: configs/SCFF_E1.yaml
-rows in standard table: 73 (vo2020 73; extra 0)
+rows in standard table: 73 (vo2020 73; extra 0); sites: 36
 vo2020 measured rows by region: {'Central': 29, 'North': 20, 'South': 24} (expected North 20, Central 29, South 24)
 uncertain seasonal totals flagged: 4 (expected 4)
-year filled: 0 of 73 (years pending P-36)
+rows without SE: 9
+year filled: 0 of 73; residue filled: 0 of 73 (both pending P-36)
 Tier 1, Tier 2 South and field study equal configs/T7-03.yaml: True
 factor set Tier 2 (national) (main): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.92, 'mid': 1.91}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}}
 factor set Tier 1 (main): {'North': {'early': 1.22, 'mid': 1.22, 'late': 1.22}, 'Central': {'early': 1.22, 'mid': 1.22, 'late': 1.22}, 'South': {'early': 1.22, 'mid': 1.22, 'late': 1.22}}
 factor set Field study (main): {'North': {'early': 2.96, 'mid': 2.96, 'late': 2.96}, 'Central': {'early': 2.96, 'mid': 2.96, 'late': 2.96}, 'South': {'early': 2.96, 'mid': 2.96, 'late': 2.96}}
 factor set Tier 2, South only (option A) (sensitivity): {'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}}
 factor set Tier 2, Central swapped (sensitivity): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.91, 'mid': 1.92}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}}
-factor set Tier 2, without 2018 rows (sensitivity): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.92, 'mid': 1.91}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}}
-Tier 2, without 2018 rows: skipped, year column empty (TODO P-36)
+factor set Tier 2, without N2-N4 (overlap) (sensitivity): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.92, 'mid': 1.91}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}} rows: {'drop_sites': ['N2', 'N3', 'N4']}
+factor set Tier 2, without 2018 rows (sensitivity): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.92, 'mid': 1.91}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}} rows: {'drop_year': 2018}
+factor set Tier 2, residues removed only (sensitivity): {'North': {'early': 1.61, 'late': 3.43}, 'Central': {'early': 1.92, 'mid': 1.91}, 'South': {'early': 1.95, 'mid': 1.83, 'late': 2.2}} rows: {'keep_residue': ['removed']}
+Tier 2, without N2-N4 (overlap): dropped 6 rows of sites ['N2', 'N3', 'N4']
+Tier 2, without 2018 rows: skipped, year filled on 0 of 73 rows (TODO P-36)
+Tier 2, residues removed only: skipped, residue filled on 0 of 73 rows (TODO P-36)
 rows where the full rule (SF 0.55, own days, GWP 28) differs from rate > 1.5 x factor: 0 (expected 0)
+rows where the rule with the ratio rounded to 3 decimals (as in e5_lite.py) differs: 0 (expected 0)
+near the threshold (|rate/factor - 1.5| < 0.01): Tier 2 (national): N2 early rate/factor 1.4988
+near the threshold (|rate/factor - 1.5| < 0.01): Field study: S8 mid rate/factor 1.5007
+Tier 2 (national): flagged 22/73; at rate -/+ 1 SE 20--26 (6 rows flip, 9 without SE); sites flagged 13/36
+Tier 1: flagged 46/73; at rate -/+ 1 SE 43--50 (7 rows flip, 9 without SE); sites flagged 26/36
+Field study: flagged 12/73; at rate -/+ 1 SE 9--15 (6 rows flip, 9 without SE); sites flagged 8/36
+site-cluster bootstrap: 10000 draws, seed 27
 all checks passed

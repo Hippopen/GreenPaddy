@@ -25,7 +25,21 @@ sensitivity:
     label: Tier 2, Central swapped
     base: tier2
     override: {Central: {early: 1.91, mid: 1.92}}
-  tier2_without_2018:     # TODO (P-36): runs once the year column is filled; drops 2018 seasons (overlap with the national dataset)
+  tier2_without_overlap:  # N2-N4: the Vo sites in the national dataset (Nguyen et al. 2026, Table 1, note c). Supplement
+                          # Table S4 lists one season per site and season, all 2018 (E_'18, L_'18), so this drops the
+                          # overlapping site-seasons (to be confirmed with the years, P-36). Runs now.
+    label: Tier 2, without N2-N4 (overlap)
+    base: tier2
+    drop_sites: [N2, N3, N4]
+  tier2_without_2018:     # TODO (P-36): runs once every year is filled; drops all 2018 seasons (wider possible overlap)
     label: Tier 2, without 2018 rows
     base: tier2
     drop_year: 2018
+  tier2_residue_removed:  # TODO (P-36): runs once every residue entry is filled (supplement Tables S4-S6, read with the
+                          # years); keeps only rows whose residues were removed, i.e. no burnt, incorporated or compost
+    label: Tier 2, residues removed only
+    base: tier2
+    keep_residue: [removed]
+bootstrap:                # site-cluster bootstrap of the share flagged (region totals and All); seeded, so deterministic
+  draws: 10000
+  seed: 27
