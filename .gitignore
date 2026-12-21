@@ -23,3 +23,7 @@ results/logs/local_flow.csv
 # Anvil rehearsals of scripts/latency_sepolia.py --dry-run (not results)
 results/logs/T5-L_latency_anvil.csv
 results/logs/T5-L_setup_anvil.csv
+
+# SCFF27 real data (scripts/data/): downloaded originals are not committed; the scripts download them again
+Data/real/*/raw/*
+!Data/real/*/raw/README.md

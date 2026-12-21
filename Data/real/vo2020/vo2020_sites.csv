@@ -1,0 +1,102 @@
+region,site,site_mark,zone,season,status,ch4_kg_ha_day,se_kg_ha_day,cultivation_days,yield_t_ha,source_table,source_row,cell_text
+North,N1,,,E,measured,0.66,0.223,112,5.6,Table 1,1,site=N1; CH4=0.660 ± 0.223; cult=112; yield=5.6
+North,N1,,,L,measured,2.816,0.036,83,4.8,Table 1,1,site=N1; CH4=2.816 ± 0.036; cult=83; yield=4.8
+North,N2,,,E,measured,2.413,0.079,124,6.1,Table 1,2,site=N2; CH4=2.413 ± 0.079; cult=124; yield=6.1
+North,N2,,,L,measured,3.461,0.02,106,5.7,Table 1,2,site=N2; CH4=3.461 ± 0.020; cult=106; yield=5.7
+North,N3,,,E,measured,1.512,0.05,125,6.1,Table 1,3,site=N3; CH4=1.512 ± 0.050; cult=125; yield=6.1
+North,N3,,,L,measured,3.197,0.124,105,5.2,Table 1,3,site=N3; CH4=3.197 ± 0.124; cult=105; yield=5.2
+North,N4,,,E,measured,1.897,0.068,121,8.0,Table 1,4,site=N4; CH4=1.897 ± 0.068; cult=121; yield=8.0
+North,N4,,,L,measured,3.404,0.078,107,5.8,Table 1,4,site=N4; CH4=3.404 ± 0.078; cult=107; yield=5.8
+North,N5,,,E,measured,3.331,,125,4.3,Table 1,5,site=N5; CH4=3.331 ± nd; cult=125; yield=4.3
+North,N5,,,L,measured,5.482,0.049,105,5.3,Table 1,5,site=N5; CH4=5.482 ± 0.049; cult=105; yield=5.3
+North,N6,,,E,measured,2.245,0.517,125,4.5,Table 1,6,site=N6; CH4=2.245 ± 0.517; cult=125; yield=4.5
+North,N6,,,L,measured,7.565,0.897,99,3.6,Table 1,6,site=N6; CH4=7.565 ± 0.897; cult=99; yield=3.6
+North,N7,,,E,measured,2.328,0.126,124,5.2,Table 1,7,site=N7; CH4=2.328 ± 0.126; cult=124; yield=5.2
+North,N7,,,L,measured,3.405,,105,4.8,Table 1,7,site=N7; CH4=3.405 ± nd; cult=105; yield=4.8
+North,N8,,,E,measured,4.763,,125,5.4,Table 1,8,site=N8; CH4=4.763 ± nd; cult=125; yield=5.4
+North,N8,,,L,measured,2.824,0.0,110,4.9,Table 1,8,site=N8; CH4=2.824 ± 0.000; cult=110; yield=4.9
+North,N9,,,E,measured,0.61,0.009,122,4.1,Table 1,9,site=N9; CH4=0.610 ± 0.009; cult=122; yield=4.1
+North,N9,,,L,measured,1.816,0.064,112,5.9,Table 1,9,site=N9; CH4=1.816 ± 0.064; cult=112; yield=5.9
+North,N10,,,E,measured,2.374,0.017,125,5.9,Table 1,10,site=N10; CH4=2.374 ± 0.017; cult=125; yield=5.9
+North,N10,,,L,measured,4.962,0.046,105,5.3,Table 1,10,site=N10; CH4=4.962 ± 0.046; cult=105; yield=5.3
+Central,C1,,,E,no rice crop grown (↔),,,,,Table 2,1,site=C1; CH4=↔; cult=–; yield=–
+Central,C1,,,M,measured,1.19,0.101,105,6.0,Table 2,1,site=C1; CH4=1.190 ± 0.101; cult=105; yield=6
+Central,C2,,,E,measured,1.444,0.058,109,7.6,Table 2,2,site=C2; CH4=1.444 ± 0.058; cult=109; yield=7.6
+Central,C2,,,M,measured,1.693,0.028,101,7.7,Table 2,2,site=C2; CH4=1.693 ± 0.028; cult=101; yield=7.7
+Central,C3,,,E,measured,1.948,0.019,110,7.5,Table 2,3,site=C3; CH4=1.948 ± 0.019; cult=110; yield=7.5
+Central,C3,,,M,measured,1.913,0.024,100,7.7,Table 2,3,site=C3; CH4=1.913 ± 0.024; cult=100; yield=7.7
+Central,C4,,,E,measured,1.853,0.088,108,7.3,Table 2,4,site=C4; CH4=1.853 ± 0.088; cult=108; yield=7.3
+Central,C4,,,M,measured,1.66,0.068,103,7.5,Table 2,4,site=C4; CH4=1.660 ± 0.068; cult=103; yield=7.5
+Central,C5,,,E,measured,2.542,0.216,127,7.9,Table 2,5,site=C5; CH4=2.542 ± 0.216; cult=127; yield=7.9
+Central,C5,,,M,no rice crop grown (↔),,,,,Table 2,5,site=C5; CH4=↔; cult=–; yield=–
+Central,C6,,,E,measured,3.657,0.51,128,8.8,Table 2,6,site=C6; CH4=3.657 ± 0.510; cult=128; yield=8.8
+Central,C6,,,M,no rice crop grown (↔),,,,,Table 2,6,site=C6; CH4=↔; cult=–; yield=–
+Central,C7,,,E,measured,0.954,0.377,143,6.7,Table 2,7,site=C7; CH4=0.954 ± 0.377; cult=143; yield=6.7
+Central,C7,,,M,no rice crop grown (↔),,,,,Table 2,7,site=C7; CH4=↔; cult=–; yield=–
+Central,C8,,,E,measured,3.246,1.221,140,6.1,Table 2,8,site=C8; CH4=3.246 ± 1.221; cult=140; yield=6.1
+Central,C8,,,M,not determined (nd),,,,,Table 2,8,site=C8; CH4=nd; cult=–; yield=–
+Central,C9,,,E,measured,1.333,0.023,111,7.4,Table 2,9,site=C9; CH4=1.333 ± 0.023; cult=111; yield=7.4
+Central,C9,,,M,measured,1.238,0.006,105,6.2,Table 2,9,site=C9; CH4=1.238 ± 0.006; cult=105; yield=6.2
+Central,C10,,,E,measured,2.459,0.001,111,7.2,Table 2,10,site=C10; CH4=2.459 ± 0.001; cult=111; yield=7.2
+Central,C10,,,M,measured,1.752,0.004,105,5.8,Table 2,10,site=C10; CH4=1.752 ± 0.004; cult=105; yield=5.8
+Central,C11,,,E,measured,2.721,0.007,111,6.9,Table 2,11,site=C11; CH4=2.721 ± 0.007; cult=111; yield=6.9
+Central,C11,,,M,measured,2.029,0.003,105,5.7,Table 2,11,site=C11; CH4=2.029 ± 0.003; cult=105; yield=5.7
+Central,C12,,,E,not determined (nd),,,,,Table 2,12,site=C12; CH4=nd; cult=–; yield=–
+Central,C12,,,M,measured,7.565,,92,5.5,Table 2,12,site=C12; CH4=7.565 ±nd; cult=92; yield=5.5
+Central,C12,,,E,measured,5.066,,91,5.7,Table 2,13,site=C12; CH4=5.066 ± nd; cult=91; yield=5.7
+Central,C12,,,M,measured,1.12,,92,5.5,Table 2,13,site=C12; CH4=1.120 ±nd; cult=92; yield=5.5
+Central,C13,,,E,not determined (nd),,,,,Table 2,14,site=C13; CH4=nd; cult=–; yield=–
+Central,C13,,,M,measured,2.435,,92,6.1,Table 2,14,site=C13; CH4=2.435 ±nd; cult=92; yield=6.1
+Central,C13,,,E,measured,3.341,,91,6.1,Table 2,15,site=C13; CH4=3.341 ± nd; cult=91; yield=6.1
+Central,C13,,,M,measured,0.902,,92,5.7,Table 2,15,site=C13; CH4=0.902 ±nd; cult=92; yield=5.7
+Central,C14,,,E,measured,4.482,0.085,114,5.5,Table 2,16,site=C14; CH4=4.482 ± 0.085; cult=114; yield=5.5
+Central,C14,,,M,measured,10.719,0.915,96,4.7,Table 2,16,site=C14; CH4=10.719 ± 0.915; cult=96; yield=4.7
+Central,C14,,,E,measured,4.663,1.019,104,4.5,Table 2,17,site=C14; CH4=4.663 ± 1.019; cult=104; yield=4.5
+Central,C14,,,M,measured,3.573,0.817,96,5.3,Table 2,17,site=C14; CH4=3.573 ± 0.817; cult=96; yield=5.3
+Central,C14,,,E,measured,4.183,1.21,120,3.3,Table 2,18,site=C14; CH4=4.183 ± 1.210; cult=120; yield=3.3
+Central,C14,,,M,measured,5.333,0.844,105,3.3,Table 2,18,site=C14; CH4=5.333 ± 0.844; cult=105; yield=3.3
+South,S1,,S,E,measured,1.752,0.109,109,5.7,Table 3,1,site=S1; zone=S; CH4=1.752 ± 0.109; cult=109; yield=5.7
+South,S1,,S,M,measured,1.667,0.044,102,5.4,Table 3,1,site=S1; zone=S; CH4=1.667 ± 0.044; cult=102; yield=5.4
+South,S1,,S,L,no rice crop grown (↔),,,,,Table 3,1,site=S1; zone=S; CH4=↔; cult=–; yield=–
+South,S2,,A,E,measured,1.463,0.008,108,5.4,Table 3,2,site=S2; zone=A; CH4=1.463 ± 0.008; cult=108; yield=5.4
+South,S2,,A,M,measured,3.079,0.153,101,5.1,Table 3,2,site=S2; zone=A; CH4=3.079 ± 0.153; cult=101; yield=5.1
+South,S2,,A,L,no rice crop grown (↔),,,,,Table 3,2,site=S2; zone=A; CH4=↔; cult=–; yield=–
+South,S3,,F,E,measured,1.156,0.063,109,5.2,Table 3,3,site=S3; zone=F; CH4=1.156 ± 0.063; cult=109; yield=5.2
+South,S3,,F,M,measured,2.039,0.041,102,5.5,Table 3,3,site=S3; zone=F; CH4=2.039 ± 0.041; cult=102; yield=5.5
+South,S3,,F,L,not determined (nd),,,,,Table 3,3,site=S3; zone=F; CH4=nd; cult=–; yield=–
+South,S4,,F,E,measured,1.464,0.088,110,5.6,Table 3,4,site=S4; zone=F; CH4=1.464 ± 0.088; cult=110; yield=5.6
+South,S4,,F,M,measured,1.235,0.037,102,5.7,Table 3,4,site=S4; zone=F; CH4=1.235 ± 0.037; cult=102; yield=5.7
+South,S4,,F,L,no rice crop grown (↔),,,,,Table 3,4,site=S4; zone=F; CH4=↔; cult=–; yield=–
+South,S5,,F,E,measured,3.41,0.395,100,,Table 3,5,site=S5; zone=F; CH4=3.410 ± 0.395; cult=100; yield=nd
+South,S5,,F,M,measured,1.59,0.504,100,,Table 3,5,site=S5; zone=F; CH4=1.590 ± 0.504; cult=100; yield=nd
+South,S5,,F,L,measured,9.14,1.227,100,,Table 3,5,site=S5; zone=F; CH4=9.140 ± 1.227; cult=100; yield=nd
+South,S6,,S,E,measured,0.918,0.107,98,,Table 3,6,site=S6; zone=S; CH4=0.918 ± 0.107; cult=98; yield=nd
+South,S6,,S,M,measured,3.571,0.282,98,,Table 3,6,site=S6; zone=S; CH4=3.571 ± 0.282; cult=98; yield=nd
+South,S6,,S,L,not determined (nd),,,,,Table 3,6,site=S6; zone=S; CH4=nd; cult=–; yield=–
+South,S7,*,S,E,not determined (nd),,,,,Table 3,7,site=S7 *; zone=S; CH4=nd; cult=–; yield=–
+South,S7,*,S,M,not determined (nd),,,,,Table 3,7,site=S7 *; zone=S; CH4=nd; cult=–; yield=–
+South,S7,*,S,L,measured,0.31,0.267,100,,Table 3,7,site=S7 *; zone=S; CH4=0.310 ± 0.267; cult=100; yield=nd
+South,S7,*,S,E,not determined (nd),,,,,Table 3,8,site=S7 *; zone=S; CH4=nd; cult=–; yield=–
+South,S7,*,S,M,not determined (nd),,,,,Table 3,8,site=S7 *; zone=S; CH4=nd; cult=–; yield=–
+South,S7,*,S,L,measured,1.3,0.023,100,,Table 3,8,site=S7 *; zone=S; CH4=1.300 ± 0.023; cult=100; yield=nd
+South,S8,*,A,E,measured,2.13,0.075,100,,Table 3,9,site=S8 *; zone=A; CH4=2.130 ± 0.075; cult=100; yield=nd
+South,S8,*,A,M,measured,4.442,0.132,95,,Table 3,9,site=S8 *; zone=A; CH4=4.442 ± 0.132; cult=95; yield=nd
+South,S8,*,A,L,not determined (nd),,,,,Table 3,9,site=S8 *; zone=A; CH4=nd; cult=–; yield=–
+South,S8,*,A,E,no rice crop grown (↔),,,,,Table 3,10,site=S8 *; zone=A; CH4=↔; cult=–; yield=–
+South,S8,*,A,M,measured,4.08,0.596,100,,Table 3,10,site=S8 *; zone=A; CH4=4.080 ± 0.596; cult=100; yield=nd
+South,S8,*,A,L,not determined (nd),,,,,Table 3,10,site=S8 *; zone=A; CH4=nd; cult=–; yield=–
+South,S9,,A,E,measured,2.65,0.664,95,,Table 3,11,site=S9; zone=A; CH4=2.650 ± 0.664; cult=95; yield=nd
+South,S9,,A,M,measured,3.76,0.349,95,,Table 3,11,site=S9; zone=A; CH4=3.760 ± 0.349; cult=95; yield=nd
+South,S9,,A,L,not determined (nd),,,,,Table 3,11,site=S9; zone=A; CH4=nd; cult=–; yield=–
+South,S10,,A,E,measured,1.67,0.765,100,,Table 3,12,site=S10; zone=A; CH4=1.670 ± 0.765; cult=100; yield=nd
+South,S10,,A,M,not determined (nd),,,,,Table 3,12,site=S10; zone=A; CH4=nd; cult=–; yield=–
+South,S10,,A,L,not determined (nd),,,,,Table 3,12,site=S10; zone=A; CH4=nd; cult=–; yield=–
+South,S10,,F,E,measured,0.789,0.123,95,6.5,Table 3,13,site=S10; zone=F; CH4=0.789 ± 0.123; cult=95; yield=6.5
+South,S10,,F,M,not determined (nd),,,,,Table 3,13,site=S10; zone=F; CH4=nd; cult=–; yield=–
+South,S10,,F,L,not determined (nd),,,,,Table 3,13,site=S10; zone=F; CH4=nd; cult=–; yield=–
+South,S11,,F,E,measured,2.41,0.261,100,4.3,Table 3,14,site=S11; zone=F; CH4=2.410 ± 0.261; cult=100; yield=4.3
+South,S11,,F,M,not determined (nd),,,,,Table 3,14,site=S11; zone=F; CH4=nd; cult=–; yield=–
+South,S11,,F,L,not determined (nd),,,,,Table 3,14,site=S11; zone=F; CH4=nd; cult=–; yield=–
+South,S12,,S,E,measured,0.82,0.295,100,6.7,Table 3,15,site=S12; zone=S; CH4=0.820 ± 0.295; cult=100; yield=6.7
+South,S12,,S,M,not determined (nd),,,,,Table 3,15,site=S12; zone=S; CH4=nd; cult=–; yield=–
+South,S12,,S,L,no rice crop grown (↔),,,,,Table 3,15,site=S12; zone=S; CH4=↔; cult=–; yield=–
