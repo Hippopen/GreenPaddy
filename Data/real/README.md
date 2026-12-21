@@ -123,3 +123,19 @@ The date and URL columns are empty, because the zip carries neither the registry
 **Known issues:**
 - The draft project description's file name says **5649**; the project is 5469 (VROD and the zip name agree), so the file name looks like a typo by the developer.
 - The registry may hold more documents than the zip has.
+
+## 6. Registry check of VROD transactions (`verra_registry_check/`)
+
+The VROD rows for VCS2634, VCS2771, VCS2910 and VCS2917 were checked against exports from the Verra Registry (registry.verra.org), downloaded by hand: for each project the project record, the issuances, and the retirements and cancellations lists, 12 CSV files in all (`raw/VCS<id>/`, listed in `MANIFEST.csv`; the date is the file's own modification time). Each project's document zip sits next to them in `raw/` but is not in the manifest or in git. `raw/` stays out of git. All 14 VROD rows match the registry on date, quantity, vintage and serial range. Each VROD retirement or cancellation date is a single event: a batch retired in steps is split into one row per step. VCS2917 shows this: one batch of 60,000 appears as 130 credits retired on 23 March 2023 and 59,870 cancelled on 16 September 2024.
+
+An empty registry list means there are no such events:
+- VCS2771: no retirements and no cancellations.
+- VCS2634: no cancellations (4 batches of 60,000, all retired on 15 November 2024).
+- VCS2910: no retirements (1 batch of 60,000, cancelled on 25 September 2024).
+
+**Licence:** Verra registry data, terms of use apply.
+
+**Known issues:**
+- VROD merges retirements and cancellations into one date column (`Retirement/Cancellation Date`), so VROD alone cannot tell them apart. The registry exports can.
+- The retirement and cancellation reason and beneficiary fields are empty in the registry exports as well as in VROD.
+- The VCU compensation statement for VCS2917 (9 January 2025, in the project's zip) names credits of project 1044 as cancelled to compensate, while the registry shows 2917's own 59,870 credits cancelled on 16 September 2024. This is unresolved.
