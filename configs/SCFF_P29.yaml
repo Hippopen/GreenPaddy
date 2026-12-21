@@ -1,0 +1,41 @@
+# SCFF27 P-29 (Q3): replay of the real VROD registry rows through GreenPaddyCredit (m2-freeze).
+# Mapping note: docs/scff27/P29_replay_mapping.md. Script: scripts/replay/replay_vrod.py.
+# Every value here is a replay convention, not a real field: the replay runs on Anvil only.
+config_id: SCFF_P29
+input: Data/real/vrod/vrod_rice_transactions.csv
+
+# One replay field per registry project. fieldHash = keccak256("<field_salt>:<vrod_project_id>").
+# Public salt, Anvil only; not the deployment salt (project IDs are not cadastral field IDs).
+field_salt: GP-REPLAY-NOT-REAL
+
+# season = vintage year x 10 + season_n. VROD has no crop season, so one key per project and
+# vintage year; a second issuance of the same project and vintage year would be refused
+# "already credited" (the once-per-season rule). The 154 rows have none (checked by the script).
+season_n: 1
+
+# Registered area until Loc's real areas (P-24, due Sun 10/01): a placeholder that never binds,
+# ceil(largest issuance of the project / 6 t) ha, logged as area_source = placeholder_nonbinding.
+# The cap test (P-32) replaces it with --areas <csv> (columns vrod_project_id, area_ha, source).
+area_placeholder: nonbinding
+
+# Retirement or cancellation, where a registry export says which (Verra Registry exports of
+# VCS2634, VCS2771, VCS2910, VCS2917, checked 21/12/2026; Data/real/README.md section 6).
+# ACR Retirements and Gold Retirements rows are retirements by their sheet. Every other dated
+# Verra row is "retirement or cancellation" (VROD merges both into one date column).
+event_types:
+  - {source_sheet: Verra VCUS, sheet_row: 36000, type: retirement}     # VCS2634, 15/11/2024
+  - {source_sheet: Verra VCUS, sheet_row: 36001, type: retirement}     # VCS2634
+  - {source_sheet: Verra VCUS, sheet_row: 36002, type: retirement}     # VCS2634
+  - {source_sheet: Verra VCUS, sheet_row: 37206, type: retirement}     # VCS2634
+  - {source_sheet: Verra VCUS, sheet_row: 32304, type: cancellation}   # VCS2910, 25/09/2024
+  - {source_sheet: Verra VCUS, sheet_row: 32438, type: retirement}     # VCS2917, 130 on 23/03/2023
+  - {source_sheet: Verra VCUS, sheet_row: 32439, type: cancellation}   # VCS2917, 59,870 on 16/09/2024
+
+# The G1 run (P-29): 5 real rows covering the three registries and every call type
+# (registerField, submitReport, approveAndMint, transfer, retire as retirement and as cancellation).
+pilot_rows:
+  - {source_sheet: ACR Issuances, sheet_row: 2233}     # ACR230, vintage 2013, 31 credits issued
+  - {source_sheet: ACR Retirements, sheet_row: 8401}   # ACR230, the same 31 credits retired
+  - {source_sheet: Verra VCUS, sheet_row: 32438}       # VCS2917 batch 14625: 130 retired
+  - {source_sheet: Verra VCUS, sheet_row: 32439}       # VCS2917 batch 14625: 59,870 cancelled
+  - {source_sheet: Gold Issuances, sheet_row: 134}     # GS12383, vintage 2023, 18,053 issued

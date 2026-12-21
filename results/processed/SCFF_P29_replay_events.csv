@@ -1,0 +1,219 @@
+event_id,date,kind,registry,project,batch,vintage,season,credits,retire_type,area_ha,area_source,evidence_text,source_rows,vrod_retirement_reason
+E001,2017-06-14,register,ACR,ACR205,,,,,,32.5,placeholder_nonbinding,,,
+E002,2017-06-14,register,ACR,ACR230,,,,,,32.34,placeholder_nonbinding,,,
+E003,2017-06-14,issuance,ACR,ACR205,2012,2012,20121,7,,,,ACR:ACR205:2262,ACR Issuances:2262,
+E004,2017-06-14,issuance,ACR,ACR205,2013,2013,20131,195,,,,ACR:ACR205:2232,ACR Issuances:2232,
+E005,2017-06-14,issuance,ACR,ACR230,2013,2013,20131,31,,,,ACR:ACR230:2233,ACR Issuances:2233,
+E006,2017-06-14,issuance,ACR,ACR230,2014,2014,20141,170,,,,ACR:ACR230:2200,ACR Issuances:2200,
+E007,2017-06-14,issuance,ACR,ACR230,2015,2015,20151,194,,,,ACR:ACR230:2154,ACR Issuances:2154,
+E008,2017-07-20,retirement,ACR,ACR205,2012,2012,20121,7,retirement,,,,ACR Retirements:8404,On Behalf of Third Party
+E009,2017-07-20,retirement,ACR,ACR205,2013,2013,20131,195,retirement,,,,ACR Retirements:8405,On Behalf of Third Party
+E010,2017-07-20,retirement,ACR,ACR230,2013,2013,20131,31,retirement,,,,ACR Retirements:8401,On Behalf of Third Party
+E011,2017-07-20,retirement,ACR,ACR230,2014,2014,20141,170,retirement,,,,ACR Retirements:8402,On Behalf of Third Party
+E012,2017-07-20,retirement,ACR,ACR230,2015,2015,20151,194,retirement,,,,ACR Retirements:8403,On Behalf of Third Party
+E013,2021-11-29,register,Verra,VCS2362,,,,,,10000.0,placeholder_nonbinding,,,
+E014,2021-11-29,issuance,Verra,VCS2362,11822,2020,20201,60000,,,,Verra:VCS2362:65274,Verra VCUS:65274;Verra VCUS:65275;Verra VCUS:65276,
+E015,2021-11-29,issuance,Verra,VCS2362,11823,2019,20191,60000,,,,Verra:VCS2362:65277,Verra VCUS:65277;Verra VCUS:65278,
+E016,2021-11-29,issuance,Verra,VCS2362,11824,2018,20181,60000,,,,Verra:VCS2362:65279,Verra VCUS:65279;Verra VCUS:65280;Verra VCUS:65281,
+E017,2022-01-15,register,Verra,VCS2396,,,,,,10000.0,placeholder_nonbinding,,,
+E018,2022-01-15,register,Verra,VCS2476,,,,,,10000.0,placeholder_nonbinding,,,
+E019,2022-01-15,register,Verra,VCS2506,,,,,,10000.0,placeholder_nonbinding,,,
+E020,2022-01-15,issuance,Verra,VCS2396,12222,2020,20201,60000,,,,Verra:VCS2396:60962,Verra VCUS:60962;Verra VCUS:60963;Verra VCUS:60964;Verra VCUS:60965;Verra VCUS:60966;Verra VCUS:60967;Verra VCUS:60968;Verra VCUS:60969;Verra VCUS:60970;Verra VCUS:60971;Verra VCUS:60972;Verra VCUS:60973;Verra VCUS:60974,
+E021,2022-01-15,issuance,Verra,VCS2396,12223,2019,20191,60000,,,,Verra:VCS2396:60975,Verra VCUS:60975,
+E022,2022-01-15,issuance,Verra,VCS2396,12224,2018,20181,60000,,,,Verra:VCS2396:60976,Verra VCUS:60976;Verra VCUS:60977,
+E023,2022-01-15,issuance,Verra,VCS2476,12219,2019,20191,60000,,,,Verra:VCS2476:60957,Verra VCUS:60957;Verra VCUS:60958,
+E024,2022-01-15,issuance,Verra,VCS2476,12220,2018,20181,60000,,,,Verra:VCS2476:60959,Verra VCUS:60959,
+E025,2022-01-15,issuance,Verra,VCS2476,12221,2020,20201,60000,,,,Verra:VCS2476:60960,Verra VCUS:60960;Verra VCUS:60961,
+E026,2022-01-15,issuance,Verra,VCS2506,12225,2020,20201,60000,,,,Verra:VCS2506:60978,Verra VCUS:60978,
+E027,2022-01-15,issuance,Verra,VCS2506,12226,2019,20191,60000,,,,Verra:VCS2506:60979,Verra VCUS:60979;Verra VCUS:60980,
+E028,2022-01-15,issuance,Verra,VCS2506,12227,2018,20181,60000,,,,Verra:VCS2506:60981,Verra VCUS:60981;Verra VCUS:60982,
+E029,2022-04-27,register,Verra,VCS2397,,,,,,10000.0,placeholder_nonbinding,,,
+E030,2022-04-27,register,Verra,VCS2398,,,,,,10000.0,placeholder_nonbinding,,,
+E031,2022-04-27,register,Verra,VCS2399,,,,,,10000.0,placeholder_nonbinding,,,
+E032,2022-04-27,register,Verra,VCS2477,,,,,,10000.0,placeholder_nonbinding,,,
+E033,2022-04-27,register,Verra,VCS2507,,,,,,10000.0,placeholder_nonbinding,,,
+E034,2022-04-27,issuance,Verra,VCS2397,12970,2020,20201,60000,,,,Verra:VCS2397:52726,Verra VCUS:52726,
+E035,2022-04-27,issuance,Verra,VCS2397,12971,2019,20191,60000,,,,Verra:VCS2397:52727,Verra VCUS:52727;Verra VCUS:52728,
+E036,2022-04-27,issuance,Verra,VCS2397,12972,2018,20181,60000,,,,Verra:VCS2397:52729,Verra VCUS:52729,
+E037,2022-04-27,issuance,Verra,VCS2398,12958,2020,20201,60000,,,,Verra:VCS2398:52713,Verra VCUS:52713,
+E038,2022-04-27,issuance,Verra,VCS2398,12959,2019,20191,60000,,,,Verra:VCS2398:52714,Verra VCUS:52714,
+E039,2022-04-27,issuance,Verra,VCS2398,12960,2018,20181,60000,,,,Verra:VCS2398:52715,Verra VCUS:52715,
+E040,2022-04-27,issuance,Verra,VCS2399,12961,2020,20201,60000,,,,Verra:VCS2399:52716,Verra VCUS:52716,
+E041,2022-04-27,issuance,Verra,VCS2399,12962,2019,20191,60000,,,,Verra:VCS2399:52717,Verra VCUS:52717,
+E042,2022-04-27,issuance,Verra,VCS2399,12963,2018,20181,60000,,,,Verra:VCS2399:52718,Verra VCUS:52718,
+E043,2022-04-27,issuance,Verra,VCS2477,12967,2020,20201,60000,,,,Verra:VCS2477:52723,Verra VCUS:52723,
+E044,2022-04-27,issuance,Verra,VCS2477,12968,2019,20191,60000,,,,Verra:VCS2477:52724,Verra VCUS:52724,
+E045,2022-04-27,issuance,Verra,VCS2477,12969,2018,20181,60000,,,,Verra:VCS2477:52725,Verra VCUS:52725,
+E046,2022-04-27,issuance,Verra,VCS2507,12964,2020,20201,60000,,,,Verra:VCS2507:52719,Verra VCUS:52719,
+E047,2022-04-27,issuance,Verra,VCS2507,12965,2019,20191,60000,,,,Verra:VCS2507:52720,Verra VCUS:52720,
+E048,2022-04-27,issuance,Verra,VCS2507,12966,2018,20181,60000,,,,Verra:VCS2507:52721,Verra VCUS:52721;Verra VCUS:52722,
+E049,2022-06-16,retirement,Verra,VCS2476,12219,2019,20191,4853,retirement or cancellation,,,,Verra VCUS:60957,Environmental Benefit
+E050,2022-06-16,retirement,Verra,VCS2476,12221,2020,20201,51613,retirement or cancellation,,,,Verra VCUS:60960,Environmental Benefit
+E051,2022-07-18,retirement,Verra,VCS2506,12226,2019,20191,4255,retirement or cancellation,,,,Verra VCUS:60979,Environmental Benefit
+E052,2022-07-18,retirement,Verra,VCS2506,12227,2018,20181,52616,retirement or cancellation,,,,Verra VCUS:60981,Environmental Benefit
+E053,2022-07-25,register,Verra,VCS2631,,,,,,10000.0,placeholder_nonbinding,,,
+E054,2022-07-25,issuance,Verra,VCS2631,13471,2021,20211,60000,,,,Verra:VCS2631:47160,Verra VCUS:47160;Verra VCUS:47161;Verra VCUS:47162;Verra VCUS:47163;Verra VCUS:47164;Verra VCUS:47165;Verra VCUS:47166;Verra VCUS:47167;Verra VCUS:47168;Verra VCUS:47169;Verra VCUS:47170,
+E055,2022-07-25,issuance,Verra,VCS2631,13472,2020,20201,60000,,,,Verra:VCS2631:47171,Verra VCUS:47171;Verra VCUS:47172,
+E056,2022-07-25,issuance,Verra,VCS2631,13473,2019,20191,60000,,,,Verra:VCS2631:47173,Verra VCUS:47173;Verra VCUS:47174;Verra VCUS:47175,
+E057,2022-07-25,issuance,Verra,VCS2631,13474,2018,20181,60000,,,,Verra:VCS2631:47176,Verra VCUS:47176;Verra VCUS:47177;Verra VCUS:47178,
+E058,2022-07-29,register,Verra,VCS2504,,,,,,10000.0,placeholder_nonbinding,,,
+E059,2022-07-29,issuance,Verra,VCS2504,13492,2021,20211,60000,,,,Verra:VCS2504:47002,Verra VCUS:47002;Verra VCUS:47003;Verra VCUS:47004,
+E060,2022-07-29,issuance,Verra,VCS2504,13493,2020,20201,60000,,,,Verra:VCS2504:47005,Verra VCUS:47005,
+E061,2022-07-29,issuance,Verra,VCS2504,13494,2019,20191,60000,,,,Verra:VCS2504:47006,Verra VCUS:47006;Verra VCUS:47007;Verra VCUS:47008,
+E062,2022-07-29,issuance,Verra,VCS2504,13495,2018,20181,60000,,,,Verra:VCS2504:47009,Verra VCUS:47009;Verra VCUS:47010;Verra VCUS:47011;Verra VCUS:47012;Verra VCUS:47013;Verra VCUS:47014,
+E063,2022-08-07,retirement,Verra,VCS2396,12222,2020,20201,189,retirement or cancellation,,,,Verra VCUS:60962,
+E064,2022-08-26,retirement,Verra,VCS2396,12222,2020,20201,168,retirement or cancellation,,,,Verra VCUS:60963,
+E065,2022-09-07,register,Verra,VCS2633,,,,,,10000.0,placeholder_nonbinding,,,
+E066,2022-09-07,issuance,Verra,VCS2633,13708,2018,20181,60000,,,,Verra:VCS2633:44222,Verra VCUS:44222,
+E067,2022-09-09,issuance,Verra,VCS2633,13719,2019,20191,60000,,,,Verra:VCS2633:44092,Verra VCUS:44092;Verra VCUS:44093,
+E068,2022-09-09,issuance,Verra,VCS2633,13720,2020,20201,60000,,,,Verra:VCS2633:44094,Verra VCUS:44094;Verra VCUS:44095;Verra VCUS:44096,
+E069,2022-09-09,issuance,Verra,VCS2633,13721,2021,20211,60000,,,,Verra:VCS2633:44097,Verra VCUS:44097;Verra VCUS:44098,
+E070,2022-09-29,register,Verra,VCS2629,,,,,,10000.0,placeholder_nonbinding,,,
+E071,2022-09-29,issuance,Verra,VCS2629,13806,2018,20181,60000,,,,Verra:VCS2629:43430,Verra VCUS:43430;Verra VCUS:43431;Verra VCUS:43432,
+E072,2022-10-14,register,Verra,VCS2632,,,,,,10000.0,placeholder_nonbinding,,,
+E073,2022-10-14,issuance,Verra,VCS2632,13858,2018,20181,60000,,,,Verra:VCS2632:43103,Verra VCUS:43103,
+E074,2022-10-22,issuance,Verra,VCS2629,13898,2019,20191,60000,,,,Verra:VCS2629:38922,Verra VCUS:38922;Verra VCUS:38923;Verra VCUS:38924,
+E075,2022-10-22,issuance,Verra,VCS2629,13899,2020,20201,60000,,,,Verra:VCS2629:38925,Verra VCUS:38925;Verra VCUS:38926;Verra VCUS:38927;Verra VCUS:38928;Verra VCUS:38929,
+E076,2022-10-22,issuance,Verra,VCS2629,13900,2021,20211,60000,,,,Verra:VCS2629:38930,Verra VCUS:38930,
+E077,2022-10-26,issuance,Verra,VCS2632,13907,2019,20191,60000,,,,Verra:VCS2632:37504,Verra VCUS:37504;Verra VCUS:37505,
+E078,2022-10-26,issuance,Verra,VCS2632,13908,2020,20201,60000,,,,Verra:VCS2632:37506,Verra VCUS:37506;Verra VCUS:37507,
+E079,2022-10-26,issuance,Verra,VCS2632,13909,2021,20211,60000,,,,Verra:VCS2632:37508,Verra VCUS:37508;Verra VCUS:37509,
+E080,2022-11-04,register,Verra,VCS2634,,,,,,10000.0,placeholder_nonbinding,,,
+E081,2022-11-04,issuance,Verra,VCS2634,13970,2018,20181,60000,,,,Verra:VCS2634:37206,Verra VCUS:37206,
+E082,2022-11-16,register,Verra,VCS2899,,,,,,10000.0,placeholder_nonbinding,,,
+E083,2022-11-16,register,Verra,VCS2902,,,,,,10000.0,placeholder_nonbinding,,,
+E084,2022-11-16,register,Verra,VCS2903,,,,,,10000.0,placeholder_nonbinding,,,
+E085,2022-11-16,register,Verra,VCS2909,,,,,,10000.0,placeholder_nonbinding,,,
+E086,2022-11-16,issuance,Verra,VCS2899,14019,2018,20181,60000,,,,Verra:VCS2899:36727,Verra VCUS:36727,
+E087,2022-11-16,issuance,Verra,VCS2902,14018,2018,20181,60000,,,,Verra:VCS2902:36726,Verra VCUS:36726,
+E088,2022-11-16,issuance,Verra,VCS2903,14017,2018,20181,60000,,,,Verra:VCS2903:36725,Verra VCUS:36725,
+E089,2022-11-16,issuance,Verra,VCS2909,14016,2018,20181,60000,,,,Verra:VCS2909:36724,Verra VCUS:36724,
+E090,2022-11-18,issuance,Verra,VCS2899,14057,2019,20191,60000,,,,Verra:VCS2899:36598,Verra VCUS:36598,
+E091,2022-11-18,issuance,Verra,VCS2899,14058,2020,20201,60000,,,,Verra:VCS2899:36599,Verra VCUS:36599,
+E092,2022-11-18,issuance,Verra,VCS2899,14059,2021,20211,60000,,,,Verra:VCS2899:36600,Verra VCUS:36600,
+E093,2022-11-18,issuance,Verra,VCS2902,14060,2019,20191,60000,,,,Verra:VCS2902:36601,Verra VCUS:36601,
+E094,2022-11-18,issuance,Verra,VCS2902,14061,2020,20201,60000,,,,Verra:VCS2902:36602,Verra VCUS:36602,
+E095,2022-11-28,issuance,Verra,VCS2902,14085,2021,20211,60000,,,,Verra:VCS2902:36383,Verra VCUS:36383,
+E096,2022-11-29,issuance,Verra,VCS2903,14086,2019,20191,60000,,,,Verra:VCS2903:36217,Verra VCUS:36217,
+E097,2022-11-29,issuance,Verra,VCS2903,14087,2020,20201,60000,,,,Verra:VCS2903:36226,Verra VCUS:36226,
+E098,2022-11-29,issuance,Verra,VCS2903,14088,2021,20211,60000,,,,Verra:VCS2903:36227,Verra VCUS:36227,
+E099,2022-11-30,issuance,Verra,VCS2909,14133,2019,20191,60000,,,,Verra:VCS2909:36101,Verra VCUS:36101,
+E100,2022-11-30,issuance,Verra,VCS2909,14134,2020,20201,60000,,,,Verra:VCS2909:36102,Verra VCUS:36102,
+E101,2022-11-30,issuance,Verra,VCS2909,14135,2021,20211,60000,,,,Verra:VCS2909:36103,Verra VCUS:36103,
+E102,2022-12-05,issuance,Verra,VCS2634,14152,2019,20191,60000,,,,Verra:VCS2634:36000,Verra VCUS:36000,
+E103,2022-12-05,issuance,Verra,VCS2634,14153,2020,20201,60000,,,,Verra:VCS2634:36001,Verra VCUS:36001,
+E104,2022-12-05,issuance,Verra,VCS2634,14154,2021,20211,60000,,,,Verra:VCS2634:36002,Verra VCUS:36002,
+E105,2022-12-20,retirement,Verra,VCS2504,13494,2019,20191,37891,retirement or cancellation,,,,Verra VCUS:47006,Environmental Benefit
+E106,2022-12-20,retirement,Verra,VCS2504,13495,2018,20181,27000,retirement or cancellation,,,,Verra VCUS:47010,Environmental Benefit
+E107,2022-12-20,retirement,Verra,VCS2631,13471,2021,20211,400,retirement or cancellation,,,,Verra VCUS:47160,Retirement for Person or Organization
+E108,2022-12-21,retirement,Verra,VCS2362,11822,2020,20201,20862,retirement or cancellation,,,,Verra VCUS:65275,Environmental Benefit
+E109,2022-12-21,retirement,Verra,VCS2396,12223,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:60975,Environmental Benefit
+E110,2022-12-21,retirement,Verra,VCS2396,12224,2018,20181,55000,retirement or cancellation,,,,Verra VCUS:60976,Environmental Benefit
+E111,2022-12-21,retirement,Verra,VCS2397,12971,2019,20191,48000,retirement or cancellation,,,,Verra VCUS:52727,Environmental Benefit
+E112,2022-12-21,retirement,Verra,VCS2504,13492,2021,20211,30271,retirement or cancellation,,,,Verra VCUS:47002,Environmental Benefit
+E113,2022-12-21,retirement,Verra,VCS2504,13494,2019,20191,4109,retirement or cancellation,,,,Verra VCUS:47007,Environmental Benefit
+E114,2022-12-21,retirement,Verra,VCS2504,13495,2018,20181,2504,retirement or cancellation,,,,Verra VCUS:47011,Environmental Benefit
+E115,2023-01-04,retirement,Verra,VCS2631,13471,2021,20211,23500,retirement or cancellation,,,,Verra VCUS:47164,Retirement for Person or Organization
+E116,2023-01-12,register,Verra,VCS2771,,,,,,10000.0,placeholder_nonbinding,,,
+E117,2023-01-12,issuance,Verra,VCS2771,14476,2018,20181,60000,,,,Verra:VCS2771:33724,Verra VCUS:33724,
+E118,2023-01-12,retirement,Verra,VCS2504,13492,2021,20211,4711,retirement or cancellation,,,,Verra VCUS:47003,
+E119,2023-01-12,retirement,Verra,VCS2504,13493,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:47005,
+E120,2023-01-18,issuance,Verra,VCS2771,14512,2021,20211,60000,,,,Verra:VCS2771:33228,Verra VCUS:33228,
+E121,2023-01-18,issuance,Verra,VCS2771,14513,2020,20201,60000,,,,Verra:VCS2771:33229,Verra VCUS:33229,
+E122,2023-01-18,issuance,Verra,VCS2771,14514,2019,20191,60000,,,,Verra:VCS2771:33230,Verra VCUS:33230,
+E123,2023-01-30,register,Verra,VCS2769,,,,,,10000.0,placeholder_nonbinding,,,
+E124,2023-01-30,issuance,Verra,VCS2769,14601,2020,20201,60000,,,,Verra:VCS2769:32558,Verra VCUS:32558,
+E125,2023-01-31,register,Verra,VCS2911,,,,,,10000.0,placeholder_nonbinding,,,
+E126,2023-01-31,register,Verra,VCS2917,,,,,,10000.0,placeholder_nonbinding,,,
+E127,2023-01-31,issuance,Verra,VCS2911,14628,2020,20201,60000,,,,Verra:VCS2911:32440,Verra VCUS:32440,
+E128,2023-01-31,issuance,Verra,VCS2917,14625,2018,20181,60000,,,,Verra:VCS2917:32438,Verra VCUS:32438;Verra VCUS:32439,
+E129,2023-02-01,register,Verra,VCS2910,,,,,,10000.0,placeholder_nonbinding,,,
+E130,2023-02-01,register,Verra,VCS2912,,,,,,10000.0,placeholder_nonbinding,,,
+E131,2023-02-01,issuance,Verra,VCS2910,14632,2021,20211,60000,,,,Verra:VCS2910:32304,Verra VCUS:32304,
+E132,2023-02-01,issuance,Verra,VCS2912,14633,2021,20211,60000,,,,Verra:VCS2912:32305,Verra VCUS:32305,
+E133,2023-02-27,retirement,Verra,VCS2631,13471,2021,20211,799,retirement or cancellation,,,,Verra VCUS:47166,Retirement for Person or Organization
+E134,2023-03-23,retirement,Verra,VCS2917,14625,2018,20181,130,retirement,,,,Verra VCUS:32438,
+E135,2023-03-29,retirement,Verra,VCS2396,12222,2020,20201,274,retirement or cancellation,,,,Verra VCUS:60964,
+E136,2023-05-25,retirement,Verra,VCS2396,12222,2020,20201,271,retirement or cancellation,,,,Verra VCUS:60965,Green-e Climate Certification
+E137,2023-05-25,retirement,Verra,VCS2396,12222,2020,20201,160,retirement or cancellation,,,,Verra VCUS:60966,Green-e Climate Certification
+E138,2023-08-14,retirement,Verra,VCS2629,13806,2018,20181,159,retirement or cancellation,,,,Verra VCUS:43430,
+E139,2023-08-28,retirement,Verra,VCS2396,12222,2020,20201,116,retirement or cancellation,,,,Verra VCUS:60967,
+E140,2023-11-01,retirement,Verra,VCS2631,13471,2021,20211,3000,retirement or cancellation,,,,Verra VCUS:47167,Retirement for Person or Organization
+E141,2023-11-14,retirement,Verra,VCS2504,13495,2018,20181,6487,retirement or cancellation,,,,Verra VCUS:47009,Retirement for Person or Organization
+E142,2024-01-09,retirement,Verra,VCS2362,11822,2020,20201,29138,retirement or cancellation,,,,Verra VCUS:65276,Environmental Benefit
+E143,2024-01-09,retirement,Verra,VCS2362,11823,2019,20191,7224,retirement or cancellation,,,,Verra VCUS:65278,Environmental Benefit
+E144,2024-01-09,retirement,Verra,VCS2396,12224,2018,20181,5000,retirement or cancellation,,,,Verra VCUS:60977,Environmental Benefit
+E145,2024-01-09,retirement,Verra,VCS2397,12970,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:52726,Environmental Benefit
+E146,2024-01-09,retirement,Verra,VCS2397,12971,2019,20191,12000,retirement or cancellation,,,,Verra VCUS:52728,Environmental Benefit
+E147,2024-01-09,retirement,Verra,VCS2397,12972,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:52729,Environmental Benefit
+E148,2024-01-09,retirement,Verra,VCS2398,12958,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:52713,Environmental Benefit
+E149,2024-01-09,retirement,Verra,VCS2398,12959,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:52714,Environmental Benefit
+E150,2024-01-09,retirement,Verra,VCS2398,12960,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:52715,Environmental Benefit
+E151,2024-01-09,retirement,Verra,VCS2399,12961,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:52716,Environmental Benefit
+E152,2024-01-09,retirement,Verra,VCS2399,12962,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:52717,Environmental Benefit
+E153,2024-01-09,retirement,Verra,VCS2399,12963,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:52718,Environmental Benefit
+E154,2024-01-09,retirement,Verra,VCS2476,12219,2019,20191,55147,retirement or cancellation,,,,Verra VCUS:60958,Environmental Benefit
+E155,2024-01-09,retirement,Verra,VCS2476,12220,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:60959,Environmental Benefit
+E156,2024-01-09,retirement,Verra,VCS2476,12221,2020,20201,8387,retirement or cancellation,,,,Verra VCUS:60961,Environmental Benefit
+E157,2024-01-09,retirement,Verra,VCS2477,12967,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:52723,Environmental Benefit
+E158,2024-01-09,retirement,Verra,VCS2477,12968,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:52724,Environmental Benefit
+E159,2024-01-09,retirement,Verra,VCS2477,12969,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:52725,Environmental Benefit
+E160,2024-01-09,retirement,Verra,VCS2504,13492,2021,20211,25018,retirement or cancellation,,,,Verra VCUS:47004,Environmental Benefit
+E161,2024-01-09,retirement,Verra,VCS2504,13494,2019,20191,18000,retirement or cancellation,,,,Verra VCUS:47008,Environmental Benefit
+E162,2024-01-09,retirement,Verra,VCS2506,12226,2019,20191,55745,retirement or cancellation,,,,Verra VCUS:60980,Environmental Benefit
+E163,2024-01-09,retirement,Verra,VCS2506,12227,2018,20181,7384,retirement or cancellation,,,,Verra VCUS:60982,Environmental Benefit
+E164,2024-01-09,retirement,Verra,VCS2507,12964,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:52719,Environmental Benefit
+E165,2024-01-09,retirement,Verra,VCS2507,12965,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:52720,Environmental Benefit
+E166,2024-01-09,retirement,Verra,VCS2507,12966,2018,20181,20000,retirement or cancellation,,,,Verra VCUS:52721,Environmental Benefit
+E167,2024-01-09,retirement,Verra,VCS2507,12966,2018,20181,40000,retirement or cancellation,,,,Verra VCUS:52722,Environmental Benefit
+E168,2024-01-17,retirement,Verra,VCS2629,13806,2018,20181,18341,retirement or cancellation,,,,Verra VCUS:43431,
+E169,2024-01-17,retirement,Verra,VCS2629,13898,2019,20191,9657,retirement or cancellation,,,,Verra VCUS:38922,
+E170,2024-03-27,retirement,Verra,VCS2396,12222,2020,20201,30,retirement or cancellation,,,,Verra VCUS:60968,Environmental Benefit
+E171,2024-04-09,retirement,Verra,VCS2396,12222,2020,20201,74,retirement or cancellation,,,,Verra VCUS:60969,Environmental Benefit
+E172,2024-05-10,retirement,Verra,VCS2396,12222,2020,20201,466,retirement or cancellation,,,,Verra VCUS:60970,Green-e Climate Certification
+E173,2024-05-10,retirement,Verra,VCS2396,12222,2020,20201,268,retirement or cancellation,,,,Verra VCUS:60971,Green-e Climate Certification
+E174,2024-05-23,retirement,Verra,VCS2362,11824,2018,20181,12798,retirement or cancellation,,,,Verra VCUS:65280,NCOS Programme
+E175,2024-09-11,retirement,Verra,VCS2396,12222,2020,20201,1,retirement or cancellation,,,,Verra VCUS:60972,
+E176,2024-09-16,retirement,Verra,VCS2917,14625,2018,20181,59870,cancellation,,,,Verra VCUS:32439,
+E177,2024-09-25,retirement,Verra,VCS2910,14632,2021,20211,60000,cancellation,,,,Verra VCUS:32304,
+E178,2024-09-25,retirement,Verra,VCS2911,14628,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:32440,
+E179,2024-09-25,retirement,Verra,VCS2912,14633,2021,20211,60000,retirement or cancellation,,,,Verra VCUS:32305,
+E180,2024-09-27,retirement,Verra,VCS2396,12222,2020,20201,168,retirement or cancellation,,,,Verra VCUS:60973,
+E181,2024-10-16,retirement,Verra,VCS2632,13858,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:43103,
+E182,2024-10-16,retirement,Verra,VCS2632,13907,2019,20191,20000,retirement or cancellation,,,,Verra VCUS:37504,
+E183,2024-10-16,retirement,Verra,VCS2632,13907,2019,20191,40000,retirement or cancellation,,,,Verra VCUS:37505,
+E184,2024-10-16,retirement,Verra,VCS2632,13908,2020,20201,20000,retirement or cancellation,,,,Verra VCUS:37506,
+E185,2024-10-16,retirement,Verra,VCS2632,13908,2020,20201,40000,retirement or cancellation,,,,Verra VCUS:37507,
+E186,2024-10-16,retirement,Verra,VCS2632,13909,2021,20211,25000,retirement or cancellation,,,,Verra VCUS:37508,
+E187,2024-10-16,retirement,Verra,VCS2632,13909,2021,20211,35000,retirement or cancellation,,,,Verra VCUS:37509,
+E188,2024-11-15,retirement,Verra,VCS2634,13970,2018,20181,60000,retirement,,,,Verra VCUS:37206,
+E189,2024-11-15,retirement,Verra,VCS2634,14152,2019,20191,60000,retirement,,,,Verra VCUS:36000,
+E190,2024-11-15,retirement,Verra,VCS2634,14153,2020,20201,60000,retirement,,,,Verra VCUS:36001,
+E191,2024-11-15,retirement,Verra,VCS2634,14154,2021,20211,60000,retirement,,,,Verra VCUS:36002,
+E192,2024-12-17,retirement,Verra,VCS2504,13495,2018,20181,5964,retirement or cancellation,,,,Verra VCUS:47012,Retirement for Person or Organization
+E193,2025-07-07,retirement,Verra,VCS2629,13899,2020,20201,3297,retirement or cancellation,,,,Verra VCUS:38925,
+E194,2025-07-08,retirement,Verra,VCS2629,13898,2019,20191,190,retirement or cancellation,,,,Verra VCUS:38923,
+E195,2025-10-07,retirement,Verra,VCS2899,14019,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:36727,
+E196,2025-10-07,retirement,Verra,VCS2899,14057,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:36598,
+E197,2025-10-07,retirement,Verra,VCS2899,14058,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:36599,
+E198,2025-10-07,retirement,Verra,VCS2899,14059,2021,20211,60000,retirement or cancellation,,,,Verra VCUS:36600,
+E199,2025-10-07,retirement,Verra,VCS2902,14018,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:36726,
+E200,2025-10-07,retirement,Verra,VCS2902,14060,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:36601,
+E201,2025-10-07,retirement,Verra,VCS2902,14061,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:36602,
+E202,2025-10-07,retirement,Verra,VCS2902,14085,2021,20211,60000,retirement or cancellation,,,,Verra VCUS:36383,
+E203,2025-10-07,retirement,Verra,VCS2903,14017,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:36725,
+E204,2025-10-07,retirement,Verra,VCS2903,14086,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:36217,
+E205,2025-10-07,retirement,Verra,VCS2903,14087,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:36226,
+E206,2025-10-07,retirement,Verra,VCS2903,14088,2021,20211,60000,retirement or cancellation,,,,Verra VCUS:36227,
+E207,2025-10-07,retirement,Verra,VCS2909,14016,2018,20181,60000,retirement or cancellation,,,,Verra VCUS:36724,
+E208,2025-10-07,retirement,Verra,VCS2909,14133,2019,20191,60000,retirement or cancellation,,,,Verra VCUS:36101,
+E209,2025-10-07,retirement,Verra,VCS2909,14134,2020,20201,60000,retirement or cancellation,,,,Verra VCUS:36102,
+E210,2025-10-07,retirement,Verra,VCS2909,14135,2021,20211,60000,retirement or cancellation,,,,Verra VCUS:36103,
+E211,2025-12-03,register,Gold,GS11709,,,,,,5974.5,placeholder_nonbinding,,,
+E212,2025-12-03,issuance,Gold,GS11709,29789,2022,20221,10867,,,,Gold:GS11709:368,Gold Issuances:368,
+E213,2025-12-03,issuance,Gold,GS11709,29790,2023,20231,35847,,,,Gold:GS11709:367,Gold Issuances:367,
+E214,2026-01-22,register,Gold,GS12383,,,,,,3008.84,placeholder_nonbinding,,,
+E215,2026-01-22,issuance,Gold,GS12383,30023,2023,20231,18053,,,,Gold:GS12383:134,Gold Issuances:134,
+E216,2026-01-27,retirement,Gold,GS12383,30023,2023,20231,2,retirement,,,,Gold Retirements:11,
+E217,2026-01-29,retirement,Verra,VCS2631,13473,2019,20191,3,retirement or cancellation,,,,Verra VCUS:47173,Retirement for Person or Organization
+E218,2026-01-29,retirement,Verra,VCS2633,13720,2020,20201,4,retirement or cancellation,,,,Verra VCUS:44094,Retirement for Person or Organization

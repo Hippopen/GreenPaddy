@@ -1,0 +1,26 @@
+[2026-12-21T14:29:08Z] replay_vrod.py run pilot5 | 9 events from 5 rows | anvil-amsterdam | anvil/v1.10.1 | hardfork Amsterdam | contracts 499c8e6 | commit 1f4d2aa | final | Linux 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 / x86_64 / 16 threads / 7.6GB
+set-up: GreenPaddyCredit at 0x5FbDB2315678afecb367f032d93F642f64180aa3, demo verifier 0x20301d8035c07CfAC7f324e83B08B412256a6220, admin 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266, test buyer 0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+  E002 2017-06-14 ACR230   registerField  ok      gas  240585
+  E005 2017-06-14 ACR230   submitReport   ok      gas  245596
+  E005 2017-06-14 ACR230   approveAndMint ok      gas  586613
+  E010 2017-07-20 ACR230   transfer       ok      gas  128869
+  E010 2017-07-20 ACR230   retire         ok      gas   36001
+  E126 2023-01-31 VCS2917  registerField  ok      gas  240609
+  E128 2023-01-31 VCS2917  submitReport   ok      gas  245608
+  E128 2023-01-31 VCS2917  approveAndMint ok      gas  586625
+  E134 2023-03-23 VCS2917  transfer       ok      gas  140473
+  E134 2023-03-23 VCS2917  retire         ok      gas   35992
+  E176 2024-09-16 VCS2917  transfer       ok      gas  128881
+  E176 2024-09-16 VCS2917  retire         ok      gas   36030
+  E214 2026-01-22 GS12383  registerField  ok      gas  240609
+  E215 2026-01-22 GS12383  submitReport   ok      gas  245608
+  E215 2026-01-22 GS12383  approveAndMint ok      gas  586625
+summary (gas of calls that succeeded):
+  registerField  n   3  mean  240601.0  min  240585  max  240609
+  submitReport   n   3  mean  245604.0  min  245596  max  245608
+  approveAndMint n   3  mean  586621.0  min  586613  max  586625
+  transfer       n   3  mean  132741.0  min  128869  max  140473
+  retire         n   3  mean   36007.7  min   35992  max   36030
+calls: 15 | ok 15 | revert 0 | skipped 0
+end state: totalSupply 18,053 t; buyer balance 0 t
+[2026-12-21T14:29:10Z] wrote results/raw/SCFF_P29_replay_pilot5.csv (15 rows)
