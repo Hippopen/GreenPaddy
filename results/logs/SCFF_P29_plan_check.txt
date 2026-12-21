@@ -1,0 +1,18 @@
+SCFF27 P-29 replay plan check
+input: Data/real/vrod/vrod_rice_transactions.csv ; config: configs/SCFF_P29.yaml
+events: 218 -> results/processed/SCFF_P29_replay_events.csv
+ok    every input row is in at least one event: 154 of 154
+ok    input rows: 154 (expected 154)
+ok    projects: 29 (expected 29, the projects with issued credits)
+ok    credits issued per registry: {'Verra': 4560000, 'ACR': 597, 'Gold': 64767} (expected {'ACR': 597, 'Gold': 64767, 'Verra': 4560000})
+ok    no batch retires more than it issued (0 do)
+ok    no retirement dated before its issuance (0 are)
+info  issuances sharing a project and season (refused 'already credited' by design): 0
+ok    every row in event_types exists (7 rows)
+info  register events: 29
+info  issuance events: 84
+info  retirement events: 105
+info  retirement types: {'retirement': 11, 'retirement or cancellation': 92, 'cancellation': 2}
+info  area sources: {'placeholder_nonbinding': 29}
+ok    credits retired or cancelled: 3,354,111 (expected 3,354,111, the database's retired total)
+all checks passed
