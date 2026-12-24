@@ -1,0 +1,11 @@
+part,owner,original_body_budget,proposed_budget,status
+Front matter and abstract,All,,0.50,Proposed
+1 Introduction,Phu,1.00,0.80,Draft
+2 Related work,Phu,1.25,0.95,Draft
+3 System,Dat and Bao,1.00,0.80,Awaiting owners
+4 Data,Phu,1.25,1.00,Awaiting data cards
+5 Method,Question owners,1.50,1.20,Awaiting owners
+6 Results,Dat and Nhi and Loc and Bao,2.50,2.10,Awaiting reviewed outputs
+7 Discussion and limits,Phu,1.00,0.85,Draft
+8 Conclusion,Phu,0.50,0.30,Awaiting reviewed results
+References,Phu,,1.50,Proposed
