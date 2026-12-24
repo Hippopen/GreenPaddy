@@ -1,0 +1,133 @@
+% P-35 working template. Owners edit only their assigned section.
+% Conference-specific Springer LNNS template confirmation remains open.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,array,amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{2em}
+\newif\ifdraftnotes
+\draftnotestrue
+\newcommand{\owner}[2]{\ifdraftnotes\par\smallskip\noindent\textit{Owner: #1. Working budget: #2 pages.}\par\smallskip\fi}
+\newcommand{\pending}[1]{\ifdraftnotes\par\noindent\textit{#1}\par\fi}
+\begin{document}
+\title{GreenPaddy: Evaluating Rice Carbon-Credit Screening and Ledger Controls with Real Data}
+\titlerunning{GreenPaddy: Evaluation with Real Data}
+\author{Le Thien Dat \and Nguyen Thi Quynh Nhi \and Nguyen Thanh Loc \and Nguyen Xuan Bao \and Huynh Le Duc Phu}
+\authorrunning{L. T. Dat et al.}
+\institute{University of Information Technology, Vietnam National University Ho Chi Minh City, Vietnam}
+\maketitle
+\pending{Internal G1 working draft, 24 December 2026. This is an outline and framing draft; experimental results await owner review. The target is 10 pages including front matter and references.}
+\begin{abstract}
+Rice carbon-credit systems need both credible field evidence and consistent credit accounting. GreenPaddy studies their different roles using measured rice-emission records, public registry activity and a blockchain prototype. The evaluation asks how default factors affect honest records, how screening responds to controlled synthetic anomalies added to real records, and what contract execution costs and refuses on mapped registry activity. Project rejections are treated as administrative outcomes, not field-level fraud labels. The scope excludes proof of a particular farmer's emissions or intent.
+\keywords{Rice methane \and Carbon accounting \and Screening}
+\end{abstract}
+
+% SECTION 1: PHU, P-38. Draft; reviewer Dat.
+\section{Introduction}\label{sec:intro}
+\owner{Phu}{0.8}
+A rice carbon credit depends on an estimate of an emission reduction and on a record of who can use that credit. These are separate problems. A ledger can record an approved quantity consistently while the assumptions behind that quantity remain uncertain. Conversely, a credible measurement does not prevent the same environmental benefit from being counted twice across separate accounting systems.
+
+Vo et al. report measured methane emission rates from Vietnamese rice sites and show variation across regions and seasons~\cite{vo2020}. Public registry records provide a different unit of observation: projects and credit batches~\cite{vrod2026}. Neither source supplies independently adjudicated fraud labels for individual rice fields. Verra's rejection of rice projects after review provides a documented administrative outcome, with concerns about additionality, scale, area and supporting evidence~\cite{verra2024rice}. It should not be recast as proof of an individual farmer's intent.
+
+We frame GreenPaddy around three questions. \textbf{Q1} asks whether default-factor screening treats measured records fairly. \textbf{Q2} asks how strong a controlled anomaly must be to be detected (Q2a), and what checks would have indicated for projects rejected after review (Q2b). \textbf{Q3} asks what mapped real registry activity costs on the contract and which calls it refuses. Injected anomalies are explicitly synthetic; they do not become observed misconduct. The intended contribution is an auditable separation of measurement variation, screening behaviour and ledger enforcement. Final effect sizes and contribution claims will be added after review of the corresponding experiments.
+
+% SECTION 2: PHU, P-37. P30 table adapted from Bao PR55.
+\section{Related Work}\label{sec:related}
+\owner{Phu; incident inputs from Bao}{0.95}
+\subsection{Rice measurement and monitoring}
+Vo et al.'s measurements provide baseline site-season observations, not paired evidence that a particular field achieved an alternate-wetting-and-drying reduction~\cite{vo2020}. A screening threshold must therefore be assessed against natural variation and measurement uncertainty before a flag is interpreted as a need for review. Regional inventories and field-level certification also address different units. A dedicated synthesis of AWD reduction factors will be added after the selected studies are read and their management assumptions are recorded.
+
+\subsection{Registry integrity and token accounting}
+Verra's rice review raised concerns about evidence, area and additionality~\cite{verra2024rice}. These are upstream validity questions. Its separate 2022 notice prohibited tokens based on retired credits because retirement consumes the environmental benefit~\cite{verra2022tokens}. This motivates a clear account of credit status and the boundary between registries and tokens. Table~\ref{tab:incidents} condenses Bao's incident inventory into four failure classes following Dat's review of PR~55. It does not equate every incident with an attack on a carbon contract.
+
+\begin{table}[t]
+\caption{Historical incidents and the evaluation question they motivate. Adapted from Bao's P-30 draft and Dat's PR~55 review; security mechanisms must be checked against the frozen implementation.}\label{tab:incidents}
+\centering\small
+\begin{tabular}{@{}L{.23\linewidth}L{.29\linewidth}L{.40\linewidth}@{}}
+\toprule
+Incident & Failure class & Evaluation question \\
+\midrule
+The DAO (2016)~\cite{dao2016} & Recursive external calls & Is the marketplace protected against re-entry? \\
+ETH/ETC; EIP-155~\cite{eip155} & Cross-chain replay & Are approvals bound to their chain and contract? \\
+Verra token notice (2022)~\cite{verra2022tokens} & Meaning of retirement across ledgers & Can a retired unit circulate again? \\
+AMS-III.AU (2024)~\cite{verra2024rice} & Rejected after review & Can a quantity cap detect invalid underlying evidence? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Blockchain and anomaly screening}
+The incident classes motivate separate checks of accounting rules, permissions and source evidence. A successful contract call is not a measurement of methane. An anomaly score is likewise a screening signal, not a finding of fraud. The final literature comparison must identify the data unit, labels, evaluation protocol and trust assumptions of each selected study. Its performance claims await Nhi's and Loc's methods and an independently checked bibliography; this draft makes no comparative superiority claim.
+
+% SECTION 3: DAT + BAO.
+\section{System}\label{sec:system}
+\owner{Dat and Bao}{0.8}
+\pending{Describe the existing workflow, signed approval, evidence commitment, issuance, transfer and retirement. Separate enforced conditions from trust in the field registry and verifier. Cite the frozen commit and match every mechanism to code.}
+
+% SECTION 4: PHU, P-39. Data-card integration remains pending.
+\section{Data}\label{sec:data}
+\owner{Phu; data cards from every owner}{1.0}
+The working inventory in Table~\ref{tab:data} is reconstructed from the pinned data branch. Counts describe that snapshot and must be reconciled with the final data cards before G3. Original downloads remain outside version control. Can Tho values are excluded while reuse permission is unresolved.
+\begin{table}[t]
+\caption{Working data inventory. A batch record is not an individual transaction or a field observation.}\label{tab:data}
+\centering\small
+\begin{tabular}{@{}L{.22\linewidth}L{.25\linewidth}L{.20\linewidth}L{.25\linewidth}@{}}
+\toprule
+Source & Working unit and size & Licence/access & Intended role \\
+\midrule
+Vo 2020~\cite{vo2020} & 73 measured site-seasons; 36 sites & CC BY 4.0 & Variation in honest baseline records \\
+VROD v2026-02~\cite{vrod2026} & 382 rice projects; 154 batch records & CC BY 4.0 & Registry inventory and mapped replay \\
+Verra AMS-III.AU~\cite{verra2024rice} & 37 rejected projects; 25 with issuance & Public notice; terms apply & Project-level retrospective checks \\
+VCS 5469 & Three listed documents & Registry terms; raw files local & Project context; final card pending \\
+Can Tho study & Excluded from analyses here & Reuse unresolved & No derived values in this draft \\
+\bottomrule
+\end{tabular}
+\end{table}
+Repeated seasons at one site require stable row identifiers and site-aware uncertainty analysis. The year and residue annotations remain pending visual review of supplement Tables S4--S6 (P-36); they are not inferred from row order. Controlled anomalies must preserve a link to their real parent record and store the operation, magnitude, seed and synthetic label. The current Q2a update reports one type and intensity per injected set, a phantom-AWD negative control with unchanged numbers, and a temporary repeat-order year proxy. These author-reported choices await verification of the Q2a code and card; the proxy must not be reported as a calendar year. Project-level rejection labels must remain separate from field-level injected labels.
+
+% SECTION 5: EACH QUESTION OWNER.
+\section{Method}\label{sec:method}
+\owner{Each question owner}{1.2}
+\subsection{Q1: Treatment of measured baseline records}
+\pending{Dat: factors, honest-claim assumption, flag definition, uncertainty, site dependence and sensitivity analyses. Do not screen Vo's observations with factors fitted on the same observations without explicitly treating this as in-sample.}
+\subsection{Q2a and Q2b: Screening and retrospective project checks}
+\pending{Nhi and Loc: real base records; controlled synthetic anomalies; parent-preserving split; frozen thresholds; project-level labels and geographical limits. Report synthetic and observed labels separately. Verify the Q2a update against its branch: 73 real records, 200 seeds, one type and level per set, unchanged phantom-AWD negative control, Isolation Forest features limited to claim, Tier~2 ratio and days, and false alarms conditioned on the injected sets. P-20 awaits project-level claims from Loc.}
+\subsection{Q3: Mapped activity and enforcement}
+\pending{Bao: mapping from registry batches to contract calls, artificial mapping assumptions, chain and hardfork, repeated calls, refused-call accounting and costs. A replay is an experiment using real source activity, not an historical transaction trace from this contract. Follow Dat's PR~55 review: distinguish the strict one-key-per-year cap from documented seasons or explicit k-season bounds; never present the split as observed. Final cap outputs must exclude placeholder areas, and the exact-cap boundary must be stated.}
+
+% SECTION 6: OWNER RESULTS ONLY.
+\section{Results}\label{sec:results}
+\owner{Dat; Nhi and Loc; Bao}{2.1}
+\subsection{Q1: Measured-record fairness}
+\pending{Dat: insert reviewed E1--E3 outputs and manifest entries.}
+\subsection{Q2: Anomaly response and rejected projects}
+\pending{Nhi and Loc: insert reviewed outputs; retain synthetic labels and project-level units.}
+\subsection{Q3: Execution cost and refused calls}
+\pending{Bao: insert reviewed full replay and enforcement results. Do not promote the five-row pilot to the full 154-row run.}
+
+% SECTION 7: PHU, P-40.
+\section{Discussion and Limits}\label{sec:limits}
+\owner{Phu}{0.85}
+The field-level boundary is central. Measured baseline records do not establish the reduction achieved by a specific farmer. The available Vo records are research-site observations, with repeated sites and small regional-seasonal groups, rather than a random sample of farms~\cite{vo2020}. They predominantly describe baseline flooded management, while residue practices require record-level checking. Missing standard errors and uncertain seasonal totals must remain visible in the analysis.
+
+The Verra labels concern Chinese projects rejected after review~\cite{verra2024rice}. They neither adjudicate every underlying record nor establish intent. Geographical coverage and project-level aggregation limit transfer to Vietnamese field screening. Controlled anomalies provide known labels only for the modifications we create. They measure response to those modifications, not detection rates for unobserved misconduct in practice. Repeating injection seeds does not create new independent field observations. A phantom-AWD case with unchanged numeric features is a negative control, not an expected positive detection. False alarms measured on injected sets describe that setting rather than an untouched clean population.
+
+A blockchain preserves the consequences of accepted inputs under its rules; it cannot independently validate field measurements, registered area, additionality or verifier judgement. A compromised trusted role and cross-registry duplication therefore remain separate limits. Following Dat's PR~55 review, Ronin is retained here as context rather than a claimed GreenPaddy defence: the FBI attributes the reported theft~\cite{fbi2022}, while the detailed validator and allowlist account still needs its primary postmortem. Registry replay also depends on the project-to-field and batch-to-season mapping. Gas depends on state and hardfork; testnet latency and fees do not establish production performance or viable farmer income. Final interpretation will be tied to the reviewed results and their exact manifest entries.
+
+% SECTION 8: PHU, P-41. Conclusion is deliberately deferred until results.
+\section{Conclusion}\label{sec:conclusion}
+\owner{Phu}{0.3}
+\pending{After G3 review, answer Q1--Q3 with their measured outcomes and uncertainty, then state the field-level boundary. Do not import simulated course performance or claim achieved mitigation, certified credits or practical fraud detection.}
+
+\begin{thebibliography}{00}
+\bibitem{vo2020} T. B. T. Vo et al., ``Methane Emission Factors from Vietnamese Rice Production: Pooling Data of 36 Field Sites for Meta-Analysis,'' \emph{Climate}, vol. 8, no. 6, art. 74, 2020. doi: \url{10.3390/cli8060074}.
+\bibitem{vrod2026} B. K. Haya et al., \emph{Voluntary Registry Offsets Database v2026-02}, Berkeley Carbon Trading Project, University of California, Berkeley, 2026. [Online]. Available: \url{https://gspp.berkeley.edu/berkeley-carbon-trading-project/offsets-database}. Pinned release; metadata to be reconciled with its archived workbook.
+\bibitem{verra2024rice} Verra, ``Verra Rejects Projects Using Inactivated UNFCCC CDM Rice Cultivation Methodology,'' Aug. 28, 2024. [Online]. Available: \url{https://verra.org/program-notice/verra-rejects-projects-using-inactivated-unfccc-cdm-rice-cultivation-methodology/}.
+\bibitem{verra2022tokens} Verra, ``Verra Addresses Crypto Instruments and Tokens,'' May 25, 2022. [Online]. Available: \url{https://verra.org/verra-addresses-crypto-instruments-and-tokens/}.
+\bibitem{dao2016} V. Buterin, ``CRITICAL UPDATE Re: DAO Vulnerability,'' Ethereum Foundation Blog, Jun. 17, 2016. [Online]. Available: \url{https://blog.ethereum.org/2016/06/17/critical-update-re-dao-vulnerability/}.
+\bibitem{eip155} V. Buterin, ``EIP-155: Simple Replay Attack Protection,'' Ethereum Improvement Proposals, Oct. 14, 2016. [Online]. Available: \url{https://eips.ethereum.org/EIPS/eip-155}.
+\bibitem{fbi2022} Federal Bureau of Investigation, ``FBI Statement on Attribution of Malicious Cyber Activity Posed by the Democratic People's Republic of Korea,'' Apr. 14, 2022. [Online]. Available: \url{https://www.fbi.gov/news/press-releases/fbi-statement-on-attribution-of-malicious-cyber-activity-posed-by-the-democratic-peoples-republic-of-korea}.
+\end{thebibliography}
+\end{document}
