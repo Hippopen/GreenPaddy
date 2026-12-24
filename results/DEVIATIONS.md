@@ -88,3 +88,9 @@ Record changes when they are proposed or adopted, including changes before M2. A
 - W5-25 reads only through observed head minus 3 on both networks, retries the specified lagging-head error after 5 s and bisects on a second error; maximum chunk 2000. Incomplete scans still fail rather than report partial totals. Added contract supply, ReportSubmitted event count and the latest 20 activity events with Sepolia transaction links. This UI/read-only change does not change frozen contracts or experimental configuration.
 - H1/H1b/H2a-d/H3a-d verdicts remain **Pending** for the scheduled Wednesday 09/12/2026 12:00 (Saigon) results review. Only H3e, H3f and H3g currently have Supported verdicts from retained outputs.
 - R12/R13/R15/R16 are hand-authored context/status/verdict tables formatted by the paper script; they are not independent experimental results.
+
+## SCFF27 P-35/P-36 working-package note (D34, 24 December 2026)
+
+| ID | Date | Scope | Original plan | Implementation / proposal | Reason | Effect | Status |
+|---|---|---|---|---|---|---|---|
+| D34 | 24/12/2026 | Phu P-35 template and P-36 audit | Section budgets sum to 10 body pages; P-36 wording says year labels | Proposed 8.0 body + 0.5 front matter + 1.5 references, preserving the 10-page team target and fonts; P-36 also prepares residue cells required by PR54. Separate SCFF27 Overleaf project; original course report untouched. | Reserve space for abstract/references and align the year/residue hand-off with the current E1 dependency. | No experimental values, factors, thresholds, contracts or source data changed. P-36 is pending access to the supplement: 0/73 visually verified; year/residue blank. No sensitivity run is claimed. | Proposed budget for Dat review. P-35 style/template ready for review, member adoption pending. P-36 blocked. |
