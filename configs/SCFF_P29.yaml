@@ -8,15 +8,31 @@ input: Data/real/vrod/vrod_rice_transactions.csv
 # Public salt, Anvil only; not the deployment salt (project IDs are not cadastral field IDs).
 field_salt: GP-REPLAY-NOT-REAL
 
-# season = vintage year x 10 + season_n. VROD has no crop season, so one key per project and
-# vintage year; a second issuance of the same project and vintage year would be refused
-# "already credited" (the once-per-season rule). The 154 rows have none (checked by the script).
-season_n: 1
+# Seasons per year (k), written on 27/12/2026, before Loc's real areas (P-24, due Sun 10/01), so the
+# choice cannot follow the cap results (Dat's review of PR #55; DEVIATIONS D32).
+# The contract's cap is 6 t/ha per season; VROD gives only a vintage year. season = vintage year x 10 + n.
+#   strict      main run: one mint per vintage, n = 1. The per-season cap acts as a per-YEAR cap.
+#   pdd_else_1  k from the project document (pdd_seasons), k = 1 where the document does not say.
+#   pdd_else_2  the same, with k = 2 where the document does not say.
+# The two pdd_else runs are the bounds reported next to the main run.
+# Split rule: a vintage's credits are divided evenly over n = 1..k in whole credits, the first
+# keys taking the remainder. Partial vintage years (22 of the 76 Verra batches) follow the same rule.
+season_rules:
+  strict:     {k: 1, use_pdd: false}
+  pdd_else_1: {k: 1, use_pdd: true}
+  pdd_else_2: {k: 2, use_pdd: true}
 
-# Registered area until Loc's real areas (P-24, due Sun 10/01): a placeholder that never binds,
-# ceil(largest issuance of the project / 6 t) ha, logged as area_source = placeholder_nonbinding.
-# The cap test (P-32) replaces it with --areas <csv> (columns vrod_project_id, area_ha, source).
-area_placeholder: nonbinding
+# k (1 to 3) read from a project's own document: VCS1234: {k: 2, source: "PDD v3, section 1.8, p. 7"}.
+# Add an entry only with its source. Empty until the documents are read, so today pdd_else_1 = strict.
+pdd_seasons: {}
+
+# Registered area until Loc's real areas: ceil(largest issuance of the project / 6 t) ha, rounded up
+# to 0.01 ha and logged as area_source = placeholder_at_cap. With k = 1 the project's largest batch
+# sits exactly at the cap (60,000 t on 10,000 ha for every Verra project; at most 0.06 t of margin
+# elsewhere), so it is accepted by construction and says nothing about the cap.
+# The script never writes a final result with a placeholder; real areas come from --areas <csv>
+# (columns vrod_project_id, area_ha, source), committed to git.
+area_placeholder: at_cap
 
 # Retirement or cancellation, where a registry export says which (Verra Registry exports of
 # VCS2634, VCS2771, VCS2910, VCS2917, checked 21/12/2026; Data/real/README.md section 6).

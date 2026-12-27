@@ -4,15 +4,20 @@ SCFF27 P-29 (Q3): replay the real VROD rice registry rows through GreenPaddyCred
 
     python scripts/replay/replay_vrod.py plan                          # all 154 rows: event plan + checks, no chain
     python scripts/replay/replay_vrod.py run --hardfork amsterdam      # the 5 pilot rows (configs/SCFF_P29.yaml)
-    python scripts/replay/replay_vrod.py run --all --hardfork amsterdam    # every row (P-31)
-    python scripts/replay/replay_vrod.py run --all --areas areas.csv ...   # real areas (P-32)
+    python scripts/replay/replay_vrod.py run --all --areas areas.csv --hardfork amsterdam      # P-31, P-32
+    ... --season-rule pdd_else_1 | pdd_else_2                          # k seasons per year (P-32 bounds)
+    ... run --all --pilot                                              # trial run without real areas
 
 Mapping (docs/scff27/P29_replay_mapping.md; configs/SCFF_P29.yaml):
   project     -> registerField(keccak256("<salt>:<project id>"), its own cooperative account, area)
   issuance    -> submitReport + approveAndMint, one per registry batch (a Verra batch is split into
-                 several VROD rows when it was retired in steps; the batch is minted once, in full).
+                 several VROD rows when it was retired in steps; the batch is never minted per row).
                  season = vintage year x 10 + n; amount = credits x 10^18;
                  evidence = SHA-256 of "<registry>:<project>:<first sheet row of the batch>".
+                 Season rule (season_rules in the config, fixed before the real areas arrived):
+                 "strict" (main) mints a vintage once with n = 1, so the per-season cap acts as a
+                 per-year cap; "pdd_else_1" and "pdd_else_2" split it evenly over k season keys
+                 (n = 1..k; evidence + ":s<n>"), k from the project document, else 1 or 2.
   retirement  -> transfer(cooperative -> test buyer) + retire(amount, "<type> (replay)"), one per
                  dated row. type is retirement, cancellation, or "retirement or cancellation" where
                  no registry export says which (VROD merges both in one date column).
@@ -21,11 +26,16 @@ chain state builds up as it did on the registry. A contract check is never chang
 every revert is logged with its message; an approveAndMint whose report was refused is not sent
 (logged as skipped).
 
-Outputs
+Placeholder areas put each project's largest batch at the cap (rounded up to 0.01 ha), so they say
+nothing about the cap. A run is "final" only if every registered area comes from an areas file that
+is committed to git; "run --all" stops without one unless --pilot is given.
+
+Outputs (a season rule other than strict adds _<rule> to the names)
   plan: results/processed/SCFF_P29_replay_events.csv, results/logs/SCFF_P29_plan_check.txt
   run:  results/raw/SCFF_P29_replay_<label>.csv (one row per call) and
-        results/logs/SCFF_P29_replay_<label>.log; a pilot run (dirty checkout or contracts not
-        equal to m2-freeze) writes to results/logs/pilot/ instead.
+        results/logs/SCFF_P29_replay_<label>.log; a pilot run (--pilot, a placeholder or
+        uncommitted area, a dirty checkout, or contracts not equal to m2-freeze) writes both to
+        results/logs/pilot/ instead.
 Only public Anvil values are used (demo verifier key, the replay salt in the config).
 """
 import argparse
@@ -33,6 +43,7 @@ import csv
 import hashlib
 import math
 import os
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -46,8 +57,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 
 CONFIG = ROOT / "configs" / "SCFF_P29.yaml"
-OUT_EVENTS = ROOT / "results" / "processed" / "SCFF_P29_replay_events.csv"
-OUT_PLAN_LOG = ROOT / "results" / "logs" / "SCFF_P29_plan_check.txt"
+PLACEHOLDER = "placeholder_at_cap"
+MAX_SEASONS = 3                       # season codes 1-3 (docs/interfaces.md, section 1)
 CREDIT = 10**18
 MAX_PER_HA_T = 6                      # GreenPaddyCredit.MAX_PER_HA, in t CO2e per ha per season
 KIND_ORDER = {"register": 0, "issuance": 1, "retirement": 2}
@@ -76,7 +87,32 @@ def as_int(x, what):
     return int(f)
 
 
+def suffix(rule):
+    return "" if rule == "strict" else f"_{rule}"
+
+
 # ------------------------------------------------------------------ event plan (no chain)
+def seasons_per_year(cfg, rule, project):
+    """k for one project: how many season keys its vintage is split over."""
+    r = cfg["season_rules"][rule]
+    pdd = (cfg.get("pdd_seasons") or {}).get(project)
+    if r["use_pdd"] and pdd:
+        if not str(pdd.get("source") or "").strip():
+            raise SystemExit(f"pdd_seasons {project}: no source")
+        k = pdd["k"]
+    else:
+        k = r["k"]
+    if not isinstance(k, int) or not 1 <= k <= MAX_SEASONS:
+        raise SystemExit(f"{project}: k = {k}, expected 1 to {MAX_SEASONS}")
+    return k
+
+
+def split_even(credits, k):
+    """Whole credits, as even as possible; the first keys take the remainder. No zero parts."""
+    q, r = divmod(credits, k)
+    return [c for c in (q + (i < r) for i in range(k)) if c]
+
+
 def batches_and_retirements(t, types):
     """-> (issuance batches, retirement rows). Every batch: registry, project, batch, vintage,
     date, credits, rows; every retirement: the same keys plus its own row, date and type."""
@@ -133,11 +169,10 @@ def batches_and_retirements(t, types):
     return issues, rets
 
 
-def build_plan(cfg, areas):
+def build_plan(cfg, areas, rule="strict"):
     t = pd.read_csv(ROOT / cfg["input"], low_memory=False)
     types = {rowkey(e["source_sheet"], e["sheet_row"]): e["type"] for e in cfg["event_types"]}
     issues, rets = batches_and_retirements(t, types)
-    n = cfg["season_n"]
     by_batch = {(i["registry"], i["project"], i["batch"]): i for i in issues}
 
     # Registration: one field per project, at its first issuance, with the real or placeholder area.
@@ -152,32 +187,36 @@ def build_plan(cfg, areas):
         if p in areas:
             area_ha, source = areas[p]
         else:
-            area_ha, source = math.ceil(largest[p] * 100 / MAX_PER_HA_T) / 100, "placeholder_nonbinding"
+            area_ha, source = math.ceil(largest[p] * 100 / MAX_PER_HA_T) / 100, PLACEHOLDER
         events.append(dict(date=first[p], kind="register", registry=next(i["registry"] for i in issues if i["project"] == p),
                            project=p, batch="", vintage="", season="", credits="", retire_type="",
                            area_ha=area_ha, area_source=source, evidence_text="", rows=[], reason=""))
     for i in issues:
-        events.append(dict(date=i["date"], kind="issuance", registry=i["registry"], project=i["project"],
-                           batch=i["batch"], vintage=i["vintage"], season=i["vintage"] * 10 + n,
-                           credits=i["credits"], retire_type="", area_ha="", area_source="",
-                           evidence_text=f"{i['registry']}:{i['project']}:{i['evidence_row']}",
-                           rows=i["rows"], reason=""))
+        k = seasons_per_year(cfg, rule, i["project"])
+        for n, credits in enumerate(split_even(i["credits"], k), 1):
+            events.append(dict(date=i["date"], kind="issuance", registry=i["registry"], project=i["project"],
+                               batch=i["batch"], vintage=i["vintage"], season=i["vintage"] * 10 + n,
+                               credits=credits, retire_type="", area_ha="", area_source="",
+                               evidence_text=f"{i['registry']}:{i['project']}:{i['evidence_row']}"
+                                             + (f":s{n}" if k > 1 else ""),
+                               rows=i["rows"], reason=""))
     for r in rets:
         b = by_batch.get((r["registry"], r["project"], r["batch"]))
         if b is None:
             raise SystemExit(f"{r['rows'][0]}: no issuance batch {r['project']}/{r['batch']}")
         events.append(dict(date=r["date"], kind="retirement", registry=r["registry"], project=r["project"],
-                           batch=r["batch"], vintage=b["vintage"], season=b["vintage"] * 10 + n,
+                           batch=r["batch"], vintage=b["vintage"],
+                           season=b["vintage"] * 10 + 1 if seasons_per_year(cfg, rule, r["project"]) == 1 else "",
                            credits=r["credits"], retire_type=r["retire_type"], area_ha="", area_source="",
                            evidence_text="", rows=r["rows"], reason=r["reason"]))
     events.sort(key=lambda e: (e["date"], KIND_ORDER[e["kind"]], e["project"], str(e["batch"]),
-                               e["rows"][0] if e["rows"] else ""))
+                               e["rows"][0] if e["rows"] else "", e["season"] or 0))
     for k, e in enumerate(events, 1):
         e["event_id"] = f"E{k:03d}"
     return t, issues, rets, events
 
 
-def check_plan(t, issues, rets, events, cfg):
+def check_plan(t, issues, rets, events, cfg, rule="strict"):
     """Lines of the check log and whether every check passed."""
     lines, ok = [], True
 
@@ -196,6 +235,12 @@ def check_plan(t, issues, rets, events, cfg):
     for i in issues:
         issued[i["registry"]] += i["credits"]
     check(dict(issued) == EXPECTED_ISSUED, f"credits issued per registry: {dict(issued)} (expected {EXPECTED_ISSUED})")
+    split = Counter()
+    for e in events:
+        if e["kind"] == "issuance":
+            split[(e["registry"], e["project"], e["batch"])] += e["credits"]
+    check(split == Counter({(i["registry"], i["project"], i["batch"]): i["credits"] for i in issues}),
+          f"the season keys of each batch add up to the batch ({len(split)} batches)")
     ret_by_batch = Counter()
     for r in rets:
         ret_by_batch[(r["registry"], r["project"], r["batch"])] += r["credits"]
@@ -214,6 +259,13 @@ def check_plan(t, issues, rets, events, cfg):
     for kind in ("register", "issuance", "retirement"):
         lines.append(f"info  {kind} events: {sum(e['kind'] == kind for e in events)}")
     lines.append("info  retirement types: " + str(dict(Counter(e["retire_type"] for e in events if e["kind"] == "retirement"))))
+    k_of = {p: seasons_per_year(cfg, rule, p) for p in projects}
+    lines.append(f"info  season rule: {rule}; projects per k: {dict(sorted(Counter(k_of.values()).items()))}; "
+                 f"k from a project document: {sum(p in (cfg.get('pdd_seasons') or {}) for p in projects)} projects")
+    sizes = Counter(i["credits"] for i in issues if i["registry"] == "Verra")
+    need = sorted({max(split_even(i["credits"], k_of[i["project"]])) / MAX_PER_HA_T for i in issues if i["registry"] == "Verra"})
+    lines.append(f"info  Verra batch sizes: {dict(sizes)}; area at which the cap accepts them: "
+                 + " / ".join(f"{x:,.0f}" for x in need) + " ha")
     lines.append("info  area sources: " + str(dict(Counter(e["area_source"] for e in events if e["kind"] == "register"))))
     retired = sum(r["credits"] for r in rets)
     check(retired == EXPECTED_RETIRED, f"credits retired or cancelled: {retired:,} (expected {EXPECTED_RETIRED:,}, "
@@ -234,22 +286,51 @@ def read_areas(path):
     missing = {"vrod_project_id", "area_ha", "source"} - set(a.columns)
     if missing:
         raise SystemExit(f"{path}: missing columns {sorted(missing)}")
+    if a.vrod_project_id.duplicated().any():
+        raise SystemExit(f"{path}: a project has more than one area")
+    bad = a[~(a.area_ha > 0) | a.source.isna() | (a.source.astype(str).str.strip() == "")]
+    if len(bad):
+        raise SystemExit(f"{path}: no positive area or no source for {bad.vrod_project_id.tolist()}")
     return {r.vrod_project_id: (float(r.area_ha), str(r.source)) for r in a.itertuples()}
 
 
+def committed(path):
+    """True if the file is in this repository's HEAD and unchanged since."""
+    try:
+        rel = Path(path).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return False
+    git = lambda *x: subprocess.run(["git", *x], cwd=ROOT, capture_output=True, text=True)
+    return (git("cat-file", "-e", f"HEAD:{rel}").returncode == 0
+            and git("status", "--porcelain", "--", rel).stdout.strip() == "")
+
+
+def area_problem(events, areas_path):
+    """'' if every area these events register may enter a final result, else the reason."""
+    tmp = [e["project"] for e in events if e["kind"] == "register"
+           and str(e["area_source"]).strip().lower().startswith("placeholder")]
+    if tmp:
+        return f"{len(tmp)} project(s) still have a placeholder area: {', '.join(tmp)}"
+    if not committed(areas_path):
+        return f"the areas file {areas_path} is not committed to this repository"
+    return ""
+
+
 def cmd_plan(cfg, a):
-    t, issues, rets, events = build_plan(cfg, read_areas(a.areas))
-    lines, ok = check_plan(t, issues, rets, events, cfg)
-    OUT_EVENTS.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT_EVENTS, "w", newline="", encoding="utf-8") as f:
+    t, issues, rets, events = build_plan(cfg, read_areas(a.areas), a.season_rule)
+    lines, ok = check_plan(t, issues, rets, events, cfg, a.season_rule)
+    out_events = ROOT / "results" / "processed" / f"SCFF_P29_replay_events{suffix(a.season_rule)}.csv"
+    out_log = ROOT / "results" / "logs" / f"SCFF_P29_plan_check{suffix(a.season_rule)}.txt"
+    out_events.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_events, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=EVENT_COLS, lineterminator="\n")
         w.writeheader()
         w.writerows(plan_rows(events))
     head = ["SCFF27 P-29 replay plan check", f"input: {cfg['input']} ; config: configs/SCFF_P29.yaml",
-            f"events: {len(events)} -> {OUT_EVENTS.relative_to(ROOT).as_posix()}"]
+            f"events: {len(events)} -> {out_events.relative_to(ROOT).as_posix()}"]
     text = "\n".join(head + lines + ["all checks passed" if ok else "CHECK FAILED"]) + "\n"
-    OUT_PLAN_LOG.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PLAN_LOG.write_text(text, encoding="utf-8")
+    out_log.parent.mkdir(parents=True, exist_ok=True)
+    out_log.write_text(text, encoding="utf-8")
     print(text, end="")
     if not ok:
         sys.exit(1)
@@ -258,7 +339,7 @@ def cmd_plan(cfg, a):
 # ------------------------------------------------------------------ replay on Anvil
 RUN_COLS = ["event_id", "event_date", "kind", "registry", "project", "batch", "season", "credits",
             "retire_type", "function", "status", "revert_message", "gas_used", "input_size", "tx_hash",
-            "area_ha", "area_source", "source_rows",
+            "area_ha", "area_source", "season_rule", "source_rows",
             "network", "anvil_version", "hardfork", "contracts_commit", "git_commit", "run_date",
             "machine", "run_type"]
 
@@ -294,12 +375,16 @@ def cmd_run(cfg, a):
     from eth_utils import keccak
     from greenpaddy.onchain import sign_approval
 
-    t, issues, rets, all_events = build_plan(cfg, read_areas(a.areas))
-    lines, ok = check_plan(t, issues, rets, all_events, cfg)
+    t, issues, rets, all_events = build_plan(cfg, read_areas(a.areas), a.season_rule)
+    lines, ok = check_plan(t, issues, rets, all_events, cfg, a.season_rule)
     if not ok:
         raise SystemExit("plan checks failed:\n" + "\n".join(lines))
     events = select(all_events, cfg, a.all)
-    label = a.label or ("all" if a.all else f"pilot{len({k for e in events for k in e['rows']})}")
+    label = (a.label or ("all" if a.all else f"pilot{len({k for e in events for k in e['rows']})}")) + suffix(a.season_rule)
+    not_final = "--pilot was given" if a.pilot else area_problem(events, a.areas)
+    if a.all and not_final and not a.pilot:
+        raise SystemExit(f"no final result: {not_final}. Give --areas with a committed file of real areas, "
+                         "or --pilot for a trial run.")
     problem = frozen_contracts()
     if problem:
         raise SystemExit(f"contracts/ or greenpaddy/: {problem}. Refusing to run.")
@@ -314,6 +399,8 @@ def cmd_run(cfg, a):
         meta = run_meta(provider, a.network_label)
         if a.hardfork and meta["hardfork"].lower() != a.hardfork.lower():
             raise SystemExit(f"Anvil runs hardfork {meta['hardfork']}, not {a.hardfork}")
+        if not_final:
+            meta["run_type"] = "pilot"
         final = meta["run_type"] == "final"
         raw_dir = ROOT / "results" / ("raw" if final else "logs/pilot")
         log_dir = ROOT / "results" / ("logs" if final else "logs/pilot")
@@ -323,6 +410,7 @@ def cmd_run(cfg, a):
                   f"hardfork {meta['hardfork']} | contracts {meta['contracts_commit']} | commit {meta['git_commit']} | "
                   f"{meta['run_type']} | {meta['machine']}")
 
+        log(f"season rule: {a.season_rule}" + (f" | pilot, not a final result: {not_final}" if not_final else ""))
         acc = ape.accounts.test_accounts
         admin, buyer = acc[0], acc[1]
         credit = ape.project.GreenPaddyCredit.deploy(sender=admin)
@@ -343,7 +431,8 @@ def cmd_run(cfg, a):
                 "gas_used": rec.gas_used if rec is not None else "",
                 "input_size": len(bytes(rec.transaction.data)) if rec is not None else "",
                 "tx_hash": tx_hash(rec) if rec is not None else "",
-                "area_ha": e["area_ha"], "area_source": e["area_source"], "source_rows": ";".join(e["rows"]),
+                "area_ha": e["area_ha"], "area_source": e["area_source"],
+                "season_rule": a.season_rule, "source_rows": ";".join(e["rows"]),
                 **{k: meta[k] for k in ("network", "anvil_version", "hardfork", "contracts_commit",
                                         "git_commit", "run_date", "machine", "run_type")},
             })
@@ -418,12 +507,16 @@ def main():
     r = sub.add_parser("run", help="replay on a fresh Anvil")
     r.add_argument("--all", action="store_true", help="every row (default: the pilot rows of the config)")
     r.add_argument("--areas", default="", help="CSV with vrod_project_id, area_ha, source (default: placeholder)")
+    r.add_argument("--pilot", action="store_true", help="trial run: never final, writes to results/logs/pilot/")
     r.add_argument("--network", default="ethereum:local:foundry")
     r.add_argument("--hardfork", default="", help="Anvil --hardfork, e.g. amsterdam (default: Anvil's own)")
     r.add_argument("--network-label", default="anvil", help="value of the network column")
     r.add_argument("--label", default="", help="output name part (default: pilot<rows> or all)")
-    a = ap.parse_args()
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    for x in (p, r):
+        x.add_argument("--season-rule", default="strict", choices=list(cfg["season_rules"]),
+                       help="seasons per vintage year (config season_rules; default: strict)")
+    a = ap.parse_args()
     (cmd_plan if a.cmd == "plan" else cmd_run)(cfg, a)
 
 
