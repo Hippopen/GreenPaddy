@@ -150,7 +150,7 @@ def inject(base, seed, rate, atype, k):
 
 
 def set_hash(d):
-    return hashlib.sha256(d[SET_COLS].round(10).to_csv(index=False).encode()).hexdigest()
+    return hashlib.sha256(d[SET_COLS].round(10).to_csv(index=False, lineterminator="\n").encode()).hexdigest()
 
 
 # ----------------------------------------------------------------------------- detectors (P-19)

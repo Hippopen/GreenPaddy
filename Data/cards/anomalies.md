@@ -1,6 +1,6 @@
 # Anomaly card: controlled synthetic anomalies on real records (SCFF27 Q2a)
 
-Card for the SCFF27 paper, task P-17. Owner: Nguyễn Thị Quỳnh Nhi; reviewer: Nguyễn Thanh Lộc. Status: draft, 21/12/2026, for review by Lộc (G1, Sun 27/12).
+Card for the SCFF27 paper, task P-17. Owner: Nguyễn Thị Quỳnh Nhi; reviewer: Nguyễn Thanh Lộc. Status: approved by Lộc 28/12/2026 (his rerun of P-17 matched); rerun on paper/e1 986b494 (N8 an uncertain total).
 
 | | |
 |---|---|
@@ -82,7 +82,14 @@ Reused from the course fraud code (`Data/generate_reports.py`, `inject_fraud`), 
 
 ## 8. Interface for P-20 (project level, after Lộc's P-24)
 
-P-20 needs one row per real project claim with: `project_id`, `registry`, `area_ha` (reported), `claim_t` (credits claimed or issued for the period), `period_start`, `period_end`, `seasons` in the period (or crop cycles per year), and the region or country. Planned injections: `inflated_area` (× 1.3, 1.5, 2) and `inflated_claim` (× 1.1 to 3). Planned detectors: the 6 t CO2e/ha/season cap from the contract (`MAX_PER_HA`), the same registry checks and Isolation Forest with the settings above. Same output format as P-19.
+P-20 reads Lộc's P-23/P-24 extraction (`Data/real/verra_amsiiiau/p23_template/`), one row per monitoring period in `p23_monitoring_periods`: `project_id`, `period_id`, `period_start`, `period_end`, `area_ha`, `area_basis`, `seasons`, `seasons_per_year`, `er_claimed_tco2e`, with `country` and `region` from `p23_projects`.
+
+- **Claim per season = `er_claimed_tco2e` / `seasons`** (Lộc, 28/12). The claimed emission reductions are the claim; `credits_issued` and `credits_issued_total` are what the registry issued, a different value, and are **not** used as the claim.
+- Claim per hectare per season (for the cap) = `er_claimed_tco2e` / `seasons` / `area_ha`.
+- `seasons` is the total in the period as stated in the ER tables (guide P-23), not `seasons_per_year` × period length.
+- Open point for Lộc: rows with `area_basis` = `cumulative_seasons` (area already summed over seasons) or `unclear`; dividing by `seasons` again would count the seasons twice. Until agreed, these rows are reported separately.
+
+Planned injections: `inflated_area` (× 1.3, 1.5, 2) and `inflated_claim` (× 1.1 to 3) on `area_ha` and `er_claimed_tco2e`. Planned detectors: the 6 t CO2e/ha/season cap from the contract (`MAX_PER_HA`), the same registry checks and Isolation Forest with the settings above. Same output format as P-19.
 
 ## Maintenance
 

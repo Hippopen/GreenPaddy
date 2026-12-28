@@ -13,8 +13,8 @@ row_id,site,region,zone,season,days,ch4_rate,uncertain_total,source_ref,year_pro
 11,N6,North,,late,99,7.565,False,Table 1 row 6,1,9.436581,multiple_drainage,multiple_drainage,031947d16d916ade,11.0,none,1.0,-1
 12,N7,North,,early,124,2.328,True,Table 1 row 7,1,3.6372671999999993,multiple_drainage,multiple_drainage,2ec5d0dac52d70e4,12.0,none,1.0,-1
 13,N7,North,,late,105,3.405,False,Table 1 row 7,1,4.504814999999999,multiple_drainage,multiple_drainage,52af1275b79a031c,13.0,none,1.0,-1
-14,N8,North,,early,125,4.763,False,Table 1 row 8,1,7.5017249999999995,multiple_drainage,multiple_drainage,5422570375c6e749,14.0,none,1.0,-1
-15,N8,North,,late,110,2.824,False,Table 1 row 8,1,3.9140639999999993,multiple_drainage,multiple_drainage,dd7ac56adf79112c,15.0,none,1.0,-1
+14,N8,North,,early,125,4.763,True,Table 1 row 8,1,7.5017249999999995,multiple_drainage,multiple_drainage,5422570375c6e749,14.0,none,1.0,-1
+15,N8,North,,late,110,2.824,True,Table 1 row 8,1,3.9140639999999993,multiple_drainage,multiple_drainage,dd7ac56adf79112c,15.0,none,1.0,-1
 16,N9,North,,early,122,0.61,False,Table 1 row 9,1,0.9376919999999999,multiple_drainage,multiple_drainage,bcae04fc7a673819,16.0,none,1.0,-1
 17,N9,North,,late,112,1.816,False,Table 1 row 9,1,2.5627391999999998,multiple_drainage,multiple_drainage,d1d6206467eb3255,17.0,none,1.0,-1
 18,N10,North,,early,125,2.374,False,Table 1 row 10,1,3.7390499999999998,multiple_drainage,multiple_drainage,614ee4c9ad046292,18.0,none,1.0,-1

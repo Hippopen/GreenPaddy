@@ -25,7 +25,8 @@ injection:
     duplicate_field_season:
       strengths: [1.0]        # the row claims the field-season key of another real row (same region and season
                               # when possible, else same season), submitted after it; its own numbers are kept
-  # inflated_area (x 1.3 to 2.0) is project level only (P-20, after Loc's P-24).
+  # inflated_area (x 1.3 to 2.0) is project level only (P-20, after Loc's P-24). Project claim per season =
+  # er_claimed_tco2e / seasons (Loc, 28/12); credits_issued is never used as the claim.
 detectors:
   rule:
     threshold: 1.5            # strict, claim / expected > 1.5 (contract and E1)
