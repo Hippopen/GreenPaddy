@@ -25,6 +25,14 @@ sensitivity:
     label: Tier 2, Central swapped
     base: tier2
     override: {Central: {early: 1.91, mid: 1.92}}
+  tier2_supplement_labels: # N8 and S6: the article (Tables 1 and 3) and supplement (S4, S6) disagree on the season. The main runs
+                          # keep the article; this run uses the supplement (N8 early <-> late, S6 mid -> late).
+    label: Tier 2, supplement season labels (N8, S6)
+    base: tier2
+    relabel:
+      - {site: N8, from: early, to: late}
+      - {site: N8, from: late, to: early}
+      - {site: S6, from: mid, to: late}
   tier2_without_overlap:  # N2-N4: the Vo sites in the national dataset (Nguyen et al. 2026, Table 1, note c). Supplement
                           # Table S4 lists one season per site and season, all 2018 (E_'18, L_'18), so this drops the
                           # overlapping site-seasons (to be confirmed with the years, P-36). Runs now.
@@ -36,7 +44,8 @@ sensitivity:
     base: tier2
     drop_year: 2018
   tier2_residue_removed:  # TODO (P-36): runs once every residue entry is filled (supplement Tables S4-S6, read with the
-                          # years); keeps only rows whose residues were removed, i.e. no burnt, incorporated or compost
+                          # years); keeps only rows whose residues were removed, i.e. no burnt, incorporated or compost,
+                          # and no nd ("n.d." in the supplement: checked, not determined)
     label: Tier 2, residues removed only
     base: tier2
     keep_residue: [removed]
