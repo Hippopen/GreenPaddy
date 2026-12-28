@@ -21,8 +21,8 @@ the median over all rows and the pooled ratio sum(factor x days) / sum(rate x da
 Factor sets (configs/SCFF_E1.yaml, DEVIATIONS D31):
   main: Tier 2 national (MONRE Decision 2626/QD-BTNMT 2020, via Nguyen et al. 2026 Sect. 2.2) for all
         three regions; Tier 1 (IPCC 2019 Vol. 4 Ch. 5 Table 5.11, 1.22); field study (Vo et al. 2024, 2.96).
-  sensitivity: Tier 2 South only (option A); Central seasons swapped; without N2-N4 (the overlap with
-        the national dataset); without the 2018 rows and residues-removed only (TODO P-36: run only
+  sensitivity: Tier 2 South only (option A); Central seasons swapped; N8 and S6 with the supplement's
+        season labels; without N2-N4 (the overlap with the national dataset); without the 2018 rows and residues-removed only (TODO P-36: run only
         once every year / residue entry is filled).
 Vo et al. 2020's own Table 4 factors are never used: they were fitted on these same rows.
 
@@ -30,9 +30,12 @@ Intervals: share flagged, exact (Clopper-Pearson) 95 %; medians, distribution-fr
 interval with exact coverage >= 95 % (empty when n <= 5). Both treat the records as independent; they
 come from 36 sites and repeat sites across seasons and years, so for region totals and All the script
 also gives the number of sites with at least one flag and a site-cluster bootstrap interval (seeded).
+Per region that interval rests on 10-14 sites and is only approximate (it can be narrower than
+Clopper-Pearson), so the paper table shows it for All only; the CSV keeps every region.
+A site is identified by dataset + site name, so a same-named site in emailed data stays separate.
 Measurement uncertainty: flags recomputed at rate - SE and rate + SE (rows without SE keep their flag).
-Every result is given with and without the 4 rows whose seasonal totals are uncertain
-(N6 early, N7 early, S9 early, S9 mid; Data/real/README.md, section 4).
+Every result is given with and without the 6 rows whose seasonal totals are uncertain
+(N6 early, N7 early, N8 early, N8 late, S9 early, S9 mid; Data/real/README.md, section 4).
 
 --extra: CSV files in the standard-table columns (STD_COLS), appended as more rows (emailed data).
 Outputs: results/processed/SCFF_E1_standard_table.csv, results/tables/Tab_SCFF_E1_false_alarms.csv
@@ -60,12 +63,14 @@ OUT_LOG = ROOT / "results" / "logs" / "SCFF_E1_check.txt"
 GWP_CH4 = 28
 SF_CHECK = 0.55            # any SF works: it cancels (IPCC Table 5.12 multiple drainage used for the check)
 SEASON = {"E": "early", "M": "mid", "L": "late"}
-UNCERTAIN = {("North", "N6", "early"), ("North", "N7", "early"), ("South", "S9", "early"), ("South", "S9", "mid")}
+# supplement total differs from rate x days by more than 1 kg/ha; N8: the two totals are swapped between seasons
+UNCERTAIN = {("North", "N6", "early"), ("North", "N7", "early"), ("North", "N8", "early"), ("North", "N8", "late"),
+             ("South", "S9", "early"), ("South", "S9", "mid")}
 STD_COLS = ["dataset", "site", "region", "zone", "season", "year", "days", "ch4_rate", "ch4_se",
             "water_regime", "residue", "measured_reduction", "uncertain_total", "source_ref"]
 REGIONS = ["North", "Central", "South"]
 SEASONS = ["early", "mid", "late"]
-RESIDUE = {"removed", "burnt", "incorporated", "compost"}
+RESIDUE = {"removed", "burnt", "incorporated", "compost", "nd"}   # nd = "n.d." in the supplement: checked, not determined
 MAIN_TEX = ["Tier 2 (national)", "Tier 1", "Field study"]
 BOOL = {"true": True, "false": False, "1": True, "0": False}
 
@@ -85,6 +90,10 @@ def validate_extra(more, path):
     more["uncertain_total"] = flag.astype(bool)
     for c in ["days", "ch4_rate", "ch4_se", "year"]:
         more[c] = pd.to_numeric(more[c], errors="raise")
+    if more.days.isna().any() or (more.days <= 0).any():
+        sys.exit(f"{path}: days must be a positive number on every row")
+    if more.dataset.isna().any() or (more.dataset.astype(str).str.strip().isin(["", "vo2020"])).any():
+        sys.exit(f"{path}: dataset must be filled and must not be vo2020 (sites are grouped by dataset + site)")
     if more.ch4_rate.isna().any() or (more.ch4_rate <= 0).any():
         sys.exit(f"{path}: ch4_rate must be a positive number on every row")
     res = set(more.residue.dropna().astype(str).str.lower()) - RESIDUE
@@ -136,7 +145,7 @@ def factor_sets(cfg):
             ef = {r: ef[r] for r in v["regions"]}
         for r, seasons in v.get("override", {}).items():
             ef[r].update(seasons)
-        spec = {k: v[k] for k in ("drop_sites", "drop_year", "keep_residue") if k in v}
+        spec = {k: v[k] for k in ("relabel", "drop_sites", "drop_year", "keep_residue") if k in v}
         out.append((v["label"], "sensitivity", ef, spec))
     return out
 
@@ -144,10 +153,20 @@ def factor_sets(cfg):
 def select_rows(std, spec):
     """Apply a sensitivity run's row filter. Returns (rows, note); rows is None when the run must wait
     because the column it needs is not filled on every row (no silent keeping of unlabelled rows)."""
-    keep = pd.Series(True, index=std.index)
+    std = std.copy()
     notes = []
+    if "relabel" in spec:
+        season = std.season.copy()     # read the old labels, so that a swap within a site works
+        for r in spec["relabel"]:
+            hit = (std.dataset == "vo2020") & (std.site == r["site"]) & (std.season == r["from"])
+            if hit.sum() != 1:
+                sys.exit(f"relabel {r}: expected 1 row, found {int(hit.sum())}")
+            season[hit] = r["to"]
+        std["season"] = season
+        notes.append(f"relabelled {len(spec['relabel'])} rows")
+    keep = pd.Series(True, index=std.index)
     if "drop_sites" in spec:
-        drop = std.site.isin(spec["drop_sites"])
+        drop = (std.dataset == "vo2020") & std.site.isin(spec["drop_sites"])
         keep &= ~drop
         notes.append(f"dropped {int(drop.sum())} rows of sites {spec['drop_sites']}")
     if "drop_year" in spec:
@@ -163,7 +182,8 @@ def select_rows(std, spec):
             return None, f"skipped, residue filled on {filled} of {len(std)} rows (TODO P-36)"
         drop = ~std.residue.astype(str).str.lower().isin(spec["keep_residue"])
         keep &= ~drop
-        notes.append(f"dropped {int(drop.sum())} rows with residue not in {spec['keep_residue']}")
+        nd = int((std.residue.astype(str).str.lower() == "nd").sum())
+        notes.append(f"dropped {int(drop.sum())} rows with residue not in {spec['keep_residue']} ({nd} of them nd)")
     return std[keep], "; ".join(notes)
 
 
@@ -198,9 +218,14 @@ def median_interval(x, conf=0.95):
     return x[r - 1], x[n - r], cover
 
 
+def n_sites(g):
+    """Distinct sites, identified by dataset + site name."""
+    return len(g[["dataset", "site"]].drop_duplicates())
+
+
 def cluster_interval(g, draws, seed, conf=0.95):
     """Percentile interval of the share flagged when whole sites are resampled with replacement."""
-    per_site = g.groupby("site").agg(k=("flag", "sum"), n=("flag", "size"))
+    per_site = g.groupby(["dataset", "site"]).agg(k=("flag", "sum"), n=("flag", "size"))
     k, n = per_site.k.to_numpy(), per_site.n.to_numpy()
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(k), size=(draws, len(k)))
@@ -260,7 +285,7 @@ def evaluate(std, sets, threshold, boot):
                     "factor_set": label, "kind": kind, "rows": subset, "region": region, "season": season,
                     "factor": g.factor.iloc[0] if g.factor.nunique() == 1 else np.nan,
                     "n": n, "flagged": k, "share_flagged": k / n, "share_ci_lo": lo, "share_ci_hi": hi,
-                    "sites": g.site.nunique(), "sites_flagged": g[g.flag].site.nunique(),
+                    "sites": n_sites(g), "sites_flagged": n_sites(g[g.flag]),
                     "cluster_ci_lo": c_lo, "cluster_ci_hi": c_hi,
                     "n_no_se": int(g.ch4_se.isna().sum()),
                     "flagged_minus_se": int(g.flag_minus_se.sum()), "flagged_plus_se": int(g.flag_plus_se.sum()),
@@ -318,11 +343,11 @@ def write_tex(tab):
         "% flagged [95% CI]": [fmt_ci(a, b, c, pct=True) for a, b, c in zip(main.share_flagged, main.share_ci_lo, main.share_ci_hi)],
         "Flagged at rate -/+ 1 SE": [f"{a}--{b}" for a, b in zip(main.flagged_minus_se, main.flagged_plus_se)],
         "Sites flagged": [f"{a}/{b}" if tt else "" for a, b, tt in zip(main.sites_flagged, main.sites, total)],
-        "% flagged, site-cluster CI": [f"[{100 * a:.0f}, {100 * b:.0f}]" if tt else "" for a, b, tt in zip(main.cluster_ci_lo, main.cluster_ci_hi, total)],
+        "% flagged, site-cluster CI": [f"[{100 * a:.0f}, {100 * b:.0f}]" if r == "All" else "" for a, b, r in zip(main.cluster_ci_lo, main.cluster_ci_hi, main.region)],
     })
     head = ("% SCFF27 E1 (P-09): share of honest fields flagged by the 1.5 rule; main factor sets, all 73 rows.\n"
             "% Built by scripts/paper/scff_e1_false_alarms.py. CI: Clopper-Pearson, records treated as independent;\n"
-            "% site-cluster CI: bootstrap over sites (totals only). -/+ 1 SE: flags at rate - SE and rate + SE.\n")
+            "% site-cluster CI: bootstrap over sites, All only (10-14 sites per region are too few). -/+ 1 SE: flags at rate - SE and rate + SE.\n")
     OUT_TAB.with_suffix(".tex").write_text(head + t.to_latex(index=False, escape=True), encoding="utf-8")
 
     p = main[total]
@@ -334,11 +359,13 @@ def write_tex(tab):
         "Median ratio [95% CI]": [fmt_ci(a, b, c) for a, b, c in zip(p.median_paid_under, p.median_under_ci_lo, p.median_under_ci_hi)],
         "Over-credited n": p.n_over,
         "Median ratio [95% CI] ": [fmt_ci(a, b, c) for a, b, c in zip(p.median_paid_over, p.median_over_ci_lo, p.median_over_ci_hi)],
+        "All-row median [95% CI]": [fmt_ci(a, b, c) for a, b, c in zip(p.median_paid_all, p.median_all_ci_lo, p.median_all_ci_hi)],
         "Pooled ratio": [f"{v:.2f}" for v in p.pooled_paid_ratio],
     })
     head = ("% SCFF27 E1 (P-09): paid ratio = factor / measured rate (not capped), i.e. a credit from the default factor\n"
             "% relative to a credit from the field's own baseline at the same SF and days. Under-credited: rate > factor;\n"
-            "% over-credited: rate < factor. Pooled: sum(factor x days) / sum(rate x days). All 73 rows.\n"
+            "% over-credited: rate < factor. Caption must say: rows are split by whether the ratio is below or above 1, so\n"
+            "% the under- and over-credited medians and their CIs cannot cross 1; the all-row median can. Pooled: sum(factor x days) / sum(rate x days). All 73 rows.\n"
             "% Built by scripts/paper/scff_e1_false_alarms.py.\n")
     OUT_PAID.write_text(head + t.to_latex(index=False, escape=True), encoding="utf-8")
 
@@ -361,9 +388,9 @@ def main():
     log = [
         "SCFF27 E1 (P-09) check log",
         f"input: {VO.relative_to(ROOT).as_posix()} ; factors: {CONFIG.relative_to(ROOT).as_posix()}",
-        f"rows in standard table: {len(std)} (vo2020 {len(vo)}; extra {len(std) - len(vo)}); sites: {std.site.nunique()}",
+        f"rows in standard table: {len(std)} (vo2020 {len(vo)}; extra {len(std) - len(vo)}); sites: {n_sites(std)}",
         f"vo2020 measured rows by region: {counts} (expected North 20, Central 29, South 24)",
-        f"uncertain seasonal totals flagged: {int(vo.uncertain_total.sum())} (expected 4)",
+        f"uncertain seasonal totals flagged: {int(vo.uncertain_total.sum())} (expected 6)",
         f"rows without SE: {int(std.ch4_se.isna().sum())}",
         f"year filled: {int(std.year.notna().sum())} of {len(std)}; residue filled: "
         f"{int(std.residue.notna().sum())} of {len(std)} (both pending P-36)",
@@ -380,7 +407,7 @@ def main():
             f"({r.n_flip_1se} rows flip, {r.n_no_se} without SE); sites flagged {r.sites_flagged}/{r.sites}"
             for r in t.itertuples()]
     log.append(f"site-cluster bootstrap: {cfg['bootstrap']['draws']} draws, seed {cfg['bootstrap']['seed']}")
-    ok = (counts == {"Central": 29, "North": 20, "South": 24} and int(vo.uncertain_total.sum()) == 4
+    ok = (counts == {"Central": 29, "North": 20, "South": 24} and int(vo.uncertain_total.sum()) == 6
           and bad_full == 0 and bad_e5 == 0 and same_as_course)
     log.append("all checks passed" if ok else "CHECK FAILED")
 

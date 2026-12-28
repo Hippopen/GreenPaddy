@@ -13,8 +13,8 @@ vo2020,N6,North,,early,,125.0,2.245,0.517,,,,True,Table 1 row 6
 vo2020,N6,North,,late,,99.0,7.565,0.897,,,,False,Table 1 row 6
 vo2020,N7,North,,early,,124.0,2.328,0.126,,,,True,Table 1 row 7
 vo2020,N7,North,,late,,105.0,3.405,,,,,False,Table 1 row 7
-vo2020,N8,North,,early,,125.0,4.763,,,,,False,Table 1 row 8
-vo2020,N8,North,,late,,110.0,2.824,0.0,,,,False,Table 1 row 8
+vo2020,N8,North,,early,,125.0,4.763,,,,,True,Table 1 row 8
+vo2020,N8,North,,late,,110.0,2.824,0.0,,,,True,Table 1 row 8
 vo2020,N9,North,,early,,122.0,0.61,0.009,,,,False,Table 1 row 9
 vo2020,N9,North,,late,,112.0,1.816,0.064,,,,False,Table 1 row 9
 vo2020,N10,North,,early,,125.0,2.374,0.017,,,,False,Table 1 row 10
