@@ -78,7 +78,7 @@ The working inventory in Table~\ref{tab:data} is reconstructed from the pinned d
 Source & Working unit and size & Licence/access & Intended role \\
 \midrule
 Vo 2020~\cite{vo2020} & 73 measured site-seasons; 36 sites & CC BY 4.0 & Variation in honest baseline records \\
-VROD v2026-02~\cite{vrod2026} & 382 rice projects; 154 batch records & CC BY 4.0 & Registry inventory and mapped replay \\
+VROD v2026-02~\cite{vrod2026} & 382 rice projects; 154 rows forming 84 issuance batches & CC BY 4.0 & Registry inventory and mapped replay \\
 Verra AMS-III.AU~\cite{verra2024rice} & 37 rejected projects; 25 with issuance & Public notice; terms apply & Project-level retrospective checks \\
 VCS 5469 & Three listed documents & Registry terms; raw files local & Project context; final card pending \\
 Can Tho study & Excluded from analyses here & Reuse unresolved & No derived values in this draft \\
@@ -114,7 +114,7 @@ The field-level boundary is central. Measured baseline records do not establish 
 
 The Verra labels concern Chinese projects rejected after review~\cite{verra2024rice}. They neither adjudicate every underlying record nor establish intent. Geographical coverage and project-level aggregation limit transfer to Vietnamese field screening. Controlled anomalies provide known labels only for the modifications we create. They measure response to those modifications, not detection rates for unobserved misconduct in practice. Repeating injection seeds does not create new independent field observations. A phantom-AWD case with unchanged numeric features is a negative control, not an expected positive detection. False alarms measured on injected sets describe that setting rather than an untouched clean population.
 
-A blockchain preserves the consequences of accepted inputs under its rules; it cannot independently validate field measurements, registered area, additionality or verifier judgement. A compromised trusted role and cross-registry duplication therefore remain separate limits. Following Dat's PR~55 review, Ronin is retained here as context rather than a claimed GreenPaddy defence: the FBI attributes the reported theft~\cite{fbi2022}, while the detailed validator and allowlist account still needs its primary postmortem. Registry replay also depends on the project-to-field and batch-to-season mapping. Gas depends on state and hardfork; testnet latency and fees do not establish production performance or viable farmer income. Final interpretation will be tied to the reviewed results and their exact manifest entries.
+A blockchain preserves the consequences of accepted inputs under its rules; it cannot independently validate field measurements, registered area, additionality or verifier judgement. A compromised trusted role and cross-registry duplication therefore remain separate limits. One verifier signature is enough to mint. In the 2022 Ronin bridge theft, five of nine validator signatures sufficed, and the attacker held five keys, one of them through a permission that was never revoked~\cite{belenkov2025bridges}. A stolen GreenPaddy verifier key could likewise approve false reports, but only reports a cooperative has published, up to the reported amount and the cap, once per field-season, and the credits go only to the registered cooperative. The admin can revoke the key; nothing revokes it automatically. Registry replay also depends on the project-to-field and batch-to-season mapping. Gas depends on state and hardfork; testnet latency and fees do not establish production performance or viable farmer income. Final interpretation will be tied to the reviewed results and their exact manifest entries.
 
 % SECTION 8: PHU, P-41. Conclusion is deliberately deferred until results.
 \section{Conclusion}\label{sec:conclusion}
@@ -129,5 +129,6 @@ A blockchain preserves the consequences of accepted inputs under its rules; it c
 \bibitem{dao2016} V. Buterin, ``CRITICAL UPDATE Re: DAO Vulnerability,'' Ethereum Foundation Blog, Jun. 17, 2016. [Online]. Available: \url{https://blog.ethereum.org/2016/06/17/critical-update-re-dao-vulnerability/}.
 \bibitem{eip155} V. Buterin, ``EIP-155: Simple Replay Attack Protection,'' Ethereum Improvement Proposals, Oct. 14, 2016. [Online]. Available: \url{https://eips.ethereum.org/EIPS/eip-155}.
 \bibitem{fbi2022} Federal Bureau of Investigation, ``FBI Statement on Attribution of Malicious Cyber Activity Posed by the Democratic People's Republic of Korea,'' Apr. 14, 2022. [Online]. Available: \url{https://www.fbi.gov/news/press-releases/fbi-statement-on-attribution-of-malicious-cyber-activity-posed-by-the-democratic-peoples-republic-of-korea}.
+\bibitem{belenkov2025bridges} N.~Belenkov, V.~Callens, A.~Murashkin, K.~Bak, M.~Derka, J.~Gorzny, and S.-S.~Lee, ``{SoK}: A Review of Cross-Chain Bridge Hacks in 2023,'' arXiv:2501.03423, Jan. 2025. [Online]. Available: \url{https://arxiv.org/abs/2501.03423}
 \end{thebibliography}
 \end{document}
