@@ -10,7 +10,7 @@ Code/data base: `paper/real-data` at `e421e2ec9792a0df79679903a504fd72bc48336d`.
 | Verra 25 May 2022 notice | Prohibits tokens based on retired credits; explores immobilization | This page does not name Toucan; the compact table is labelled Verra token notice |
 | Ethereum Foundation 17 Jun 2016 DAO notice | Recursive calling vulnerability | No drained-ETH total is asserted |
 | EIP-155 | Chain-specific signed transaction domain | Analogy for domain separation, not evidence that GreenPaddy implements EIP-155 for application approvals |
-| FBI 14 Apr 2022 statement | Theft attribution and report date | Does not establish Ronin's 5-of-9 configuration, allowlist chronology or precise asset amounts; those are omitted pending the primary postmortem |
+| belenkov2025bridges — N. Belenkov et al., "SoK: A Review of Cross-Chain Bridge Hacks in 2023", arXiv:2501.03423, Jan. 2025, Sect. 4.1.3 (preprint, accessed 27 Dec 2026), https://arxiv.org/abs/2501.03423 | PR #55 commit 56a00aa Ronin bridge theft (five of nine validator signatures; one key held through an unrevoked permission) used in Discussion and Limits | Preprint source (Sect. 4.1.3); replaces the previous pending-postmortem note for Ronin |
 | Bao P30 incident draft and Dat review, PR55 | Four-row taxonomy per reviewer: DAO, ETH/ETC, Toucan/Verra, AMS-III.AU; Ronin moved to limits | Not merged; reviewer requests about season mapping, exact-cap placeholders and final-result guards still need owner implementation |
 
 Public source URLs are in the working paper bibliography. The source manifest remains the authority for the frozen datasets. No original raw files, blocked PDF, Can Tho values or locally downloaded registry document packs are added to the repository.
@@ -18,7 +18,7 @@ Public source URLs are in the working paper bibliography. The source manifest re
 ## Gaps retained for P-37 / P-39
 
 - Read selected AWD studies and their management assumptions; complete the blockchain-carbon and anomaly-screening research comparison with primary papers.
-- Verify the Ronin postmortem if detailed validator/allowlist claims are needed; keep the FBI-supported short wording until then.
+- Ronin / PR 55 updated to Bao's commit 56a00aa using belenkov2025bridges (N. Belenkov et al., "SoK: A Review of Cross-Chain Bridge Hacks in 2023", arXiv:2501.03423, Jan. 2025, Sect. 4.1.3, preprint, accessed 27 Dec 2026, https://arxiv.org/abs/2501.03423).
 - Reconcile final data cards and the archived VROD v2026-02 author order/citation.
 - Keep the Q2a injected labels distinct from Q2b project rejections. Review parent-preserving splits before any performance claim.
 
