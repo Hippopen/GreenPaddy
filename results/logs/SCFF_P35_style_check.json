@@ -1,0 +1,16 @@
+{
+  "purpose": "style QA on real input counts, not experimental performance",
+  "input": "Data/real/vo2020/vo2020_sites.csv",
+  "measured_rows": 73,
+  "counts": {
+    "North": 20,
+    "Central": 29,
+    "South": 24
+  },
+  "width_in": 4.8,
+  "min_text_pt": 8,
+  "outputs": [
+    "results/figures/Fig_SCFF_P35_style_demo.pdf",
+    "results/figures/Fig_SCFF_P35_style_demo.png"
+  ]
+}
