@@ -1,0 +1,36 @@
+SCFF27 Q2a check log (scripts/paper/scff_q2a_anomalies.py)
+base records: 73 (Vo et al. 2020 measured site-seasons via E1 standard table); sites 36
+seeds: 1-200 (200); rates [0.05, 0.1] -> rows injected [4, 7]
+labelled sets: 3200; runtime 1661 s
+base records unchanged after all injections: True
+same seed gives the same set (50 sets rebuilt): True
+IF features: claim_per_ha, ratio_tier2, days (+ one-hot season, region in the sensitivity run); label, strength, type, evidence_id, site never in X; fit() receives no y: True
+rule flags on unmodified records {'tier2': 22, 'tier1': 46, 'field_study': 12} (E1 log: tier2 22, tier1 46, field_study 12): True
+injected rows per set always = round(rate x 73): True
+(site, season) repeats on unmodified records: 16 rows (C12 M, C13 M, C14 E x3, C14 M x3, S7 L, S8 M, S10 E); key with year_proxy unique: True
+  registry false alarms on unmodified records: 0 of 73
+  registry_field_season_no_year false alarms on unmodified records: 9 of 73
+IF contamination chosen on validation (all injected sets): 0.01: 1629, 0.03: 218, 0.05: 88, 0.08: 310, 0.1: 189, 0.15: 428, 0.2: 338
+IF settings for Loc (P-20): n_estimators 300, max_samples auto, grid [0.01, 0.02, 0.03, 0.05, 0.08, 0.1, 0.15, 0.2], split by site 50/50, tie-break higher validation recall, then smaller contamination
+rule, exact share of the 73 records flagged after x k (no sampling):
+  tier2        k=1.0: 0.301 (22/73)
+  tier2        k=1.1: 0.384 (28/73)
+  tier2        k=1.2: 0.438 (32/73)
+  tier2        k=1.5: 0.548 (40/73)
+  tier2        k=2.0: 0.781 (57/73)
+  tier2        k=3.0: 0.890 (65/73)
+  tier2        k=min k to flag every record: 10.645
+  tier1        k=1.0: 0.630 (46/73)
+  tier1        k=1.1: 0.712 (52/73)
+  tier1        k=1.2: 0.740 (54/73)
+  tier1        k=1.5: 0.849 (62/73)
+  tier1        k=2.0: 0.918 (67/73)
+  tier1        k=3.0: 0.973 (71/73)
+  tier1        k=min k to flag every record: 5.903
+  field_study  k=1.0: 0.164 (12/73)
+  field_study  k=1.1: 0.192 (14/73)
+  field_study  k=1.2: 0.205 (15/73)
+  field_study  k=1.5: 0.370 (27/73)
+  field_study  k=2.0: 0.534 (39/73)
+  field_study  k=3.0: 0.753 (55/73)
+  field_study  k=min k to flag every record: 14.323

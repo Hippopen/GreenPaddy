@@ -99,7 +99,9 @@ It changes no value in Tables 1–3.
 
 **One row is one season of one year.** All 73 measured rows are single seasons (the paper's Methods: "73 individual growing seasons"); none is an average over seasons or years. The SE is the standard error among three replicates within that season. The year is not in Tables 1–3; it is in supplement Tables S4–S6, so the unique key of a measured row is site + season + year. The same site and season can repeat in different years (sites marked * in Table 3, and C12–C14). The supplement gives no per-replicate values and no sampling dates.
 
-**Uncertain totals:** for 4 seasons the supplement's seasonal total does not equal the daily rate × cultivation days (the other 69 agree within 1 kg ha⁻¹): N6 early, N7 early, S9 early and S9 mid. They are treated as uncertain.
+**Uncertain totals:** for 6 seasons the supplement's seasonal total does not equal the daily rate × cultivation days (the other 67 agree within 1 kg ha⁻¹): N6 early, N7 early, N8 early, N8 late, S9 early and S9 mid. For N8 the two totals are swapped: rate × days gives 595 early and 311 late, Table S4 gives 311 and 595. They are treated as uncertain.
+
+**Season label:** S6's second season is mid-year in the article (Table 3) but late-year in the supplement (L_'12, September to December); its total agrees. The CSV keeps the article's label.
 
 **Licence:** CC BY 4.0, as the article page states.
 
