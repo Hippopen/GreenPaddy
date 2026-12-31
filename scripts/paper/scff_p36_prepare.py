@@ -1,10 +1,14 @@
-"""Prepare 73 stable review rows. This does not perform visual verification.
+"""Prepare 73 blank review rows. This does not perform visual verification.
+
+Refuses to run when the sheet already holds a year, a residue or a review: those were
+entered by hand from the supplement and this script cannot rebuild them.
 
 The pending CSV must not be passed to E1 as --extra: that would append and
 repeat the original observations. Final annotations must be joined by
 (source_table, source_row, season) after an approved supplement is available.
 """
 import csv
+import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -18,6 +22,12 @@ def main():
                'ch4_kg_ha_day','cultivation_days','year','residue',
                'supplement_table','supplement_page','source_label','review_status','note']
     dst = ROOT / 'Data/real/vo2020/vo2020_p36_review_pending.csv'
+    if dst.exists():
+        with dst.open(newline='', encoding='utf-8') as f:
+            done = sum(1 for r in csv.DictReader(f)
+                       if r['year'] or r['residue'] or r['review_status'] != 'pending_source_access')
+        if done:
+            sys.exit(f'{dst.name}: {done} rows already reviewed; not overwritten.')
     with dst.open('w',newline='',encoding='utf-8') as f:
         w=csv.DictWriter(f,fieldnames=columns,lineterminator="\n");w.writeheader()
         for i,r in enumerate(rows,1):
