@@ -22,8 +22,8 @@ Factor sets (configs/SCFF_E1.yaml, DEVIATIONS D31):
   main: Tier 2 national (MONRE Decision 2626/QD-BTNMT 2020, via Nguyen et al. 2026 Sect. 2.2) for all
         three regions; Tier 1 (IPCC 2019 Vol. 4 Ch. 5 Table 5.11, 1.22); field study (Vo et al. 2024, 2.96).
   sensitivity: Tier 2 South only (option A); Central seasons swapped; N8 and S6 with the supplement's
-        season labels; without N2-N4 (the overlap with the national dataset); without the 2018 rows and residues-removed only (TODO P-36: run only
-        once every year / residue entry is filled).
+        season labels; without N2-N4 (the overlap with the national dataset); without the 2018 rows and
+        residues-removed only (year and residue labels from P-36; run only if every row has one).
 Vo et al. 2020's own Table 4 factors are never used: they were fitted on these same rows.
 
 Intervals: share flagged, exact (Clopper-Pearson) 95 %; medians, distribution-free order-statistic
@@ -59,6 +59,8 @@ OUT_STD = ROOT / "results" / "processed" / "SCFF_E1_standard_table.csv"
 OUT_TAB = ROOT / "results" / "tables" / "Tab_SCFF_E1_false_alarms.csv"
 OUT_PAID = ROOT / "results" / "tables" / "Tab_SCFF_E1_paid_ratio.tex"
 OUT_LOG = ROOT / "results" / "logs" / "SCFF_E1_check.txt"
+LABELS = ROOT / "Data" / "real" / "vo2020" / "vo2020_p36_review_pending.csv"   # year and residue (P-36, Phu)
+LABEL_KEY = ["source_table", "source_row", "season"]
 
 GWP_CH4 = 28
 SF_CHECK = 0.55            # any SF works: it cancels (IPCC Table 5.12 multiple drainage used for the check)
@@ -102,26 +104,46 @@ def validate_extra(more, path):
     return more
 
 
+def p36_labels(vo):
+    """Year and residue per measured row, joined one-to-one on (source_table, source_row, season).
+    The article's own season label is the key; the supplement's label stays in the sheet's source_label."""
+    lab = pd.read_csv(LABELS, dtype={"year": "Int64"})
+    keys = lab[LABEL_KEY].astype(str).agg("|".join, axis=1)
+    want = vo[LABEL_KEY].astype(str).agg("|".join, axis=1)
+    if keys.duplicated().any() or want.duplicated().any() or set(keys) != set(want):
+        sys.exit(f"{LABELS.name}: keys do not match the {len(vo)} measured rows one-to-one")
+    lab = lab.set_index(keys).loc[want]
+    if not np.allclose(lab.ch4_kg_ha_day.to_numpy(float), vo.ch4_kg_ha_day.to_numpy(float), atol=1e-9) or \
+            not (lab.cultivation_days.to_numpy(float) == vo.cultivation_days.to_numpy(float)).all():
+        sys.exit(f"{LABELS.name}: rates or days differ from {VO.name}")
+    if lab.year.isna().any() or not lab.residue.isin(RESIDUE).all() or not lab.review_status.str.startswith("verified").all():
+        sys.exit(f"{LABELS.name}: a row has no year, an unknown residue or no review")
+    return lab
+
+
 def standard_table(extra):
     vo = pd.read_csv(VO)
     vo = vo[vo.status == "measured"].copy()
+    lab = p36_labels(vo)
     std = pd.DataFrame({
         "dataset": "vo2020",
         "site": vo.site,
         "region": vo.region,
         "zone": vo.zone,
         "season": vo.season.map(SEASON),
-        "year": pd.NA,                 # from supplement Tables S4-S6 after Phu's check (P-36)
+        "year": lab.year.to_numpy(),   # supplement Tables S4-S6 (P-36)
         "days": vo.cultivation_days,
         "ch4_rate": vo.ch4_kg_ha_day,
         "ch4_se": vo.se_kg_ha_day,
         "water_regime": pd.NA,         # not reported per row in Vo et al. 2020
-        "residue": pd.NA,              # supplement Tables S4-S6, read with the years (P-36)
+        "residue": lab.residue.to_numpy(),   # supplement Tables S4-S6 (P-36)
         "measured_reduction": pd.NA,   # Vo et al. 2020 has baseline rates only
         "source_ref": vo.source_table + " row " + vo.source_row.astype(str),
     })
     std["uncertain_total"] = [(r, s, se) in UNCERTAIN for r, s, se in zip(std.region, std.site, std.season)]
     std = std[STD_COLS]
+    if std.duplicated(["region", "site", "season", "year"]).any():
+        sys.exit("site + season + year is not a unique key")
     for path in extra:
         std = pd.concat([std, validate_extra(pd.read_csv(path), path)], ignore_index=True)
     return std.reset_index(drop=True)
@@ -172,14 +194,14 @@ def select_rows(std, spec):
     if "drop_year" in spec:
         filled = int(std.year.notna().sum())
         if filled < len(std):
-            return None, f"skipped, year filled on {filled} of {len(std)} rows (TODO P-36)"
+            return None, f"skipped, year filled on {filled} of {len(std)} rows"
         drop = pd.to_numeric(std.year) == spec["drop_year"]
         keep &= ~drop
         notes.append(f"dropped {int(drop.sum())} rows of year {spec['drop_year']}")
     if "keep_residue" in spec:
         filled = int(std.residue.notna().sum())
         if filled < len(std):
-            return None, f"skipped, residue filled on {filled} of {len(std)} rows (TODO P-36)"
+            return None, f"skipped, residue filled on {filled} of {len(std)} rows"
         drop = ~std.residue.astype(str).str.lower().isin(spec["keep_residue"])
         keep &= ~drop
         nd = int((std.residue.astype(str).str.lower() == "nd").sum())
@@ -393,7 +415,7 @@ def main():
         f"uncertain seasonal totals flagged: {int(vo.uncertain_total.sum())} (expected 6)",
         f"rows without SE: {int(std.ch4_se.isna().sum())}",
         f"year filled: {int(std.year.notna().sum())} of {len(std)}; residue filled: "
-        f"{int(std.residue.notna().sum())} of {len(std)} (both pending P-36)",
+        f"{int(std.residue.notna().sum())} of {len(std)} (labels: {LABELS.name}, P-36)",
         f"Tier 1, Tier 2 South and field study equal configs/T7-03.yaml: {same_as_course}",
     ]
     log += [f"factor set {label} ({kind}): {ef}" + (f" rows: {spec}" if spec else "") for label, kind, ef, spec in sets]

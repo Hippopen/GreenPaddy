@@ -139,3 +139,45 @@ Field study,main,without uncertain totals,All,all,2.96,67,11,0.1642,0.0849,0.274
 "Tier 2, without N2-N4 (overlap)",sensitivity,without uncertain totals,Central,all,,29,11,0.3793,0.2069,0.5774,14,5,0.087,0.641,6,9,11,2,0.7844,0.5346,1.1282,0.9759,18,0.5546,0.4118,0.7808,11,1.4404,1.0902,2.0126,0.6495
 "Tier 2, without N2-N4 (overlap)",sensitivity,without uncertain totals,South,all,,22,6,0.2727,0.1073,0.5022,11,4,0.0556,0.4583,0,6,6,0,1.132,0.5943,1.6869,0.9831,9,0.5718,0.412,0.8975,13,1.4818,1.1509,2.378,0.8525
 "Tier 2, without N2-N4 (overlap)",sensitivity,without uncertain totals,All,all,,61,20,0.3279,0.2131,0.46,31,11,0.1579,0.494,8,18,20,2,0.9856,0.7056,1.1506,0.9604,32,0.5733,0.4534,0.7056,29,1.4818,1.1677,1.8888,0.7411
+"Tier 2, without 2018 rows",sensitivity,all rows,North,early,1.61,1,0,0.0,0.0,0.975,1,0,,,0,0,0,0,2.4394,,,,0,,,,1,2.4394,,,2.4394
+"Tier 2, without 2018 rows",sensitivity,all rows,North,late,3.43,1,0,0.0,0.0,0.975,1,0,,,0,0,0,0,1.218,,,,0,,,,1,1.218,,,1.218
+"Tier 2, without 2018 rows",sensitivity,all rows,Central,early,1.92,9,7,0.7778,0.3999,0.9719,7,5,,,2,6,7,1,0.525,0.4118,0.7553,0.9609,8,0.492,0.379,0.7553,1,2.0126,,,0.5573
+"Tier 2, without 2018 rows",sensitivity,all rows,Central,mid,1.91,7,4,0.5714,0.1841,0.901,3,2,,,4,3,4,1,0.5346,0.1782,2.1175,0.9844,5,0.3581,,,2,1.9114,,,0.4181
+"Tier 2, without 2018 rows",sensitivity,all rows,South,early,1.95,8,1,0.125,0.0032,0.5265,7,1,,,0,1,2,1,1.0416,0.5718,2.4715,0.9922,4,0.7725,,,4,2.2511,,,1.052
+"Tier 2, without 2018 rows",sensitivity,all rows,South,mid,1.83,5,4,0.8,0.2836,0.9949,4,3,,,0,4,4,0,0.4867,,,,4,0.4676,,,1,1.1509,,,0.5265
+"Tier 2, without 2018 rows",sensitivity,all rows,South,late,2.2,3,1,0.3333,0.0084,0.9057,2,1,,,0,1,1,0,1.6923,,,,1,0.2407,,,2,4.3945,,,0.614
+"Tier 2, without 2018 rows",sensitivity,all rows,North,all,,2,0,0.0,0.0,0.8419,1,0,0.0,0.0,0,0,0,0,1.8287,,,,0,,,,2,1.8287,,,1.5115
+"Tier 2, without 2018 rows",sensitivity,all rows,Central,all,,16,11,0.6875,0.4134,0.8898,7,5,0.3333,0.9167,6,9,11,2,0.5298,0.379,0.7844,0.9787,13,0.459,0.3581,0.5915,3,2.0126,,,0.494
+"Tier 2, without 2018 rows",sensitivity,all rows,South,all,,16,6,0.375,0.152,0.6457,8,4,0.1333,0.5556,0,6,7,1,0.8623,0.4867,2.1242,0.9787,9,0.5125,0.412,0.8091,7,2.1242,1.1509,7.0968,0.7301
+"Tier 2, without 2018 rows",sensitivity,all rows,All,all,,34,17,0.5,0.3243,0.6757,16,9,0.2692,0.6977,6,15,18,3,0.6637,0.4867,1.1677,0.9757,22,0.4996,0.4118,0.5915,12,2.065,1.218,2.4394,0.6109
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,North,early,1.61,1,0,0.0,0.0,0.975,1,0,,,0,0,0,0,2.4394,,,,0,,,,1,2.4394,,,2.4394
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,North,late,3.43,1,0,0.0,0.0,0.975,1,0,,,0,0,0,0,1.218,,,,0,,,,1,1.218,,,1.218
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,Central,early,1.92,9,7,0.7778,0.3999,0.9719,7,5,,,2,6,7,1,0.525,0.4118,0.7553,0.9609,8,0.492,0.379,0.7553,1,2.0126,,,0.5573
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,Central,mid,1.91,7,4,0.5714,0.1841,0.901,3,2,,,4,3,4,1,0.5346,0.1782,2.1175,0.9844,5,0.3581,,,2,1.9114,,,0.4181
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,South,early,1.95,7,1,0.1429,0.0036,0.5787,6,1,,,0,1,1,0,1.1677,0.5718,2.4715,0.9844,3,0.8091,,,4,2.2511,,,1.1178
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,South,mid,1.83,4,3,0.75,0.1941,0.9937,3,2,,,0,3,3,0,0.4805,,,,3,0.4485,,,1,1.1509,,,0.5371
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,South,late,2.2,3,1,0.3333,0.0084,0.9057,2,1,,,0,1,1,0,1.6923,,,,1,0.2407,,,2,4.3945,,,0.614
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,North,all,,2,0,0.0,0.0,0.8419,1,0,0.0,0.0,0,0,0,0,1.8287,,,,0,,,,2,1.8287,,,1.5115
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,Central,all,,16,11,0.6875,0.4134,0.8898,7,5,0.3333,0.9167,6,9,11,2,0.5298,0.379,0.7844,0.9787,13,0.459,0.3581,0.5915,3,2.0126,,,0.494
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,South,all,,14,5,0.3571,0.1276,0.6486,7,3,0.0833,0.5625,0,5,5,0,1.0332,0.4485,2.378,0.9871,7,0.5125,0.2407,0.9155,7,2.1242,1.1509,7.0968,0.7537
+"Tier 2, without 2018 rows",sensitivity,without uncertain totals,All,all,,32,16,0.5,0.3189,0.6811,15,8,0.24,0.7143,6,14,16,2,0.6734,0.459,1.218,0.9799,20,0.4857,0.4118,0.5747,12,2.065,1.218,2.4394,0.6122
+"Tier 2, residues removed only",sensitivity,all rows,North,early,1.61,6,2,0.3333,0.0433,0.7772,6,2,,,2,2,4,2,0.6794,0.338,2.6393,0.9688,4,0.5753,,,2,2.5394,,,0.6742
+"Tier 2, residues removed only",sensitivity,all rows,North,late,3.43,5,0,0.0,0.0,0.5218,5,0,,,1,0,0,0,1.2146,,,,1,0.991,,,4,1.2163,,,1.2022
+"Tier 2, residues removed only",sensitivity,all rows,Central,early,1.92,8,5,0.625,0.2449,0.9148,6,3,,,2,5,5,0,0.5168,0.379,1.3296,0.9922,7,0.459,0.379,0.7808,1,1.3296,,,0.5455
+"Tier 2, residues removed only",sensitivity,all rows,Central,mid,1.91,12,4,0.3333,0.0992,0.6511,8,2,,,4,3,4,1,0.9699,0.3581,1.605,0.9614,7,0.5346,0.1782,0.9984,5,1.605,,,0.5751
+"Tier 2, residues removed only",sensitivity,all rows,South,early,1.95,4,0,0.0,0.0,0.6024,4,0,,,0,0,0,0,1.5099,,,,0,,,,4,1.5099,,,1.4914
+"Tier 2, residues removed only",sensitivity,all rows,South,mid,1.83,3,1,0.3333,0.0084,0.9057,3,1,,,0,1,1,0,0.8975,,,,2,0.7459,,,1,1.0978,,,0.8101
+"Tier 2, residues removed only",sensitivity,all rows,North,all,,11,2,0.1818,0.0228,0.5178,6,2,0.0,0.4444,3,2,4,2,1.0073,0.4833,2.4394,0.9883,5,0.6672,,,6,1.5534,1.0073,2.6393,0.9156
+"Tier 2, residues removed only",sensitivity,all rows,Central,all,,20,9,0.45,0.2306,0.6847,8,3,0.0588,0.75,6,8,9,1,0.7432,0.4284,1.0902,0.9586,14,0.4968,0.3581,0.7844,6,1.4673,1.0902,2.1175,0.5623
+"Tier 2, residues removed only",sensitivity,all rows,South,all,,7,1,0.1429,0.0036,0.5787,4,1,0.0,0.375,0,1,1,0,1.113,0.5943,2.378,0.9844,2,0.7459,,,5,1.3329,,,1.1147
+"Tier 2, residues removed only",sensitivity,all rows,All,all,,38,12,0.3158,0.175,0.4865,18,6,0.0882,0.5455,9,11,14,3,0.9662,0.6672,1.1282,0.9664,21,0.5747,0.4118,0.7808,17,1.3329,1.1282,1.8888,0.7227
+"Tier 2, residues removed only",sensitivity,without uncertain totals,North,early,1.61,4,1,0.25,0.0063,0.8059,4,1,,,1,1,2,1,1.5533,,,,2,0.5753,,,2,2.5394,,,0.9001
+"Tier 2, residues removed only",sensitivity,without uncertain totals,North,late,3.43,4,0,0.0,0.0,0.6024,4,0,,,1,0,0,0,1.1127,,,,1,0.991,,,3,1.218,,,1.1989
+"Tier 2, residues removed only",sensitivity,without uncertain totals,Central,early,1.92,8,5,0.625,0.2449,0.9148,6,3,,,2,5,5,0,0.5168,0.379,1.3296,0.9922,7,0.459,0.379,0.7808,1,1.3296,,,0.5455
+"Tier 2, residues removed only",sensitivity,without uncertain totals,Central,mid,1.91,12,4,0.3333,0.0992,0.6511,8,2,,,4,3,4,1,0.9699,0.3581,1.605,0.9614,7,0.5346,0.1782,0.9984,5,1.605,,,0.5751
+"Tier 2, residues removed only",sensitivity,without uncertain totals,South,early,1.95,4,0,0.0,0.0,0.6024,4,0,,,0,0,0,0,1.5099,,,,0,,,,4,1.5099,,,1.4914
+"Tier 2, residues removed only",sensitivity,without uncertain totals,South,mid,1.83,3,1,0.3333,0.0084,0.9057,3,1,,,0,1,1,0,0.8975,,,,2,0.7459,,,1,1.0978,,,0.8101
+"Tier 2, residues removed only",sensitivity,without uncertain totals,North,all,,8,1,0.125,0.0032,0.5265,5,1,0.0,0.5,2,1,2,1,1.1127,0.4833,2.6393,0.9922,3,0.6672,,,5,1.8888,,,1.0715
+"Tier 2, residues removed only",sensitivity,without uncertain totals,Central,all,,20,9,0.45,0.2306,0.6847,8,3,0.0588,0.75,6,8,9,1,0.7432,0.4284,1.0902,0.9586,14,0.4968,0.3581,0.7844,6,1.4673,1.0902,2.1175,0.5623
+"Tier 2, residues removed only",sensitivity,without uncertain totals,South,all,,7,1,0.1429,0.0036,0.5787,4,1,0.0,0.375,0,1,1,0,1.113,0.5943,2.378,0.9844,2,0.7459,,,5,1.3329,,,1.1147
+"Tier 2, residues removed only",sensitivity,without uncertain totals,All,all,,35,11,0.3143,0.1685,0.4929,17,5,0.0667,0.5556,8,10,12,2,0.991,0.6672,1.1282,0.959,19,0.5747,0.4118,0.7844,16,1.469,1.113,2.1175,0.7311
