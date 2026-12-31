@@ -1,5 +1,5 @@
 % SCFF27 paper -- Q2a (Nhi): Method paragraph and Results 6.2a. DRAFT 21/12/2026 for P-22 (due 14/02).
-% Numbers: results/tables/Tab_SCFF_Q2a_summary.csv and results/logs/SCFF_Q2a_check.txt (R82--R88),
+% Numbers: results/tables/Tab_SCFF_Q2a_summary.csv and results/logs/SCFF_Q2a_check.txt (R87--R93),
 % 10 % injection share, 200 seeds. Field level only; project level (P-20) follows after Loc's P-24.
 % Wording rule: "injected anomaly", never "fraud"; Verra projects are "rejected after review".
 
@@ -40,7 +40,8 @@ real records (22 of 73, Section~\ref{sec:res-e1}), and an injected inflation has
 line that honest records straddle. At the rule's own threshold ($k = 1.5$) it flags 54\,\% of the
 inflated records, but only 34\,\% of those it had not flagged before (Table~\ref{tab:q2a-recall},
 Fig.~\ref{fig:q2a-strength}). Inflations of 10--20\,\% are barely separated from the false-alarm rate
-(12--19\,\% of newly flagged records); doubling a claim is caught in 70\,\% and tripling it in 86\,\%.
+(12--19\,\% of newly flagged records). Doubling a claim is caught in 78\,\% of cases and tripling it in
+90\,\%; among the records not flagged before the injection the shares are 70\,\% and 86\,\%.
 Because honest ratios to the Tier~2 factor range widely, an inflation of $\times 10.6$ is needed before
 every one of the 73 records would be flagged. The factor set moves the whole curve: Tier~1 catches more
 (85\,\% at $k = 1.5$) only because it flags 63\,\% of honest records, and the field-study factor flags
@@ -60,7 +61,8 @@ years. Phantom AWD claims are flagged by the rule and by Isolation Forest exactl
 records (30\,\% and 9\,\% against 30\,\% and 10\,\% false alarms), confirming that nothing in the
 field-level numbers reveals them. Combined, the three checks catch 78\,\% of doubled claims and all
 duplicates, at the cost of sending 31\,\% of honest records to review, almost all of them through the
-rule. Results at a 5\,\% share are within 6 percentage points of these.
+rule. At a 5\,\% share, recall differs from these values by at most 9.2 percentage points (Isolation
+Forest with season and region, $k = 3$), and by at most 6 points for every other detector.
 
 \paragraph{Limits.} These records describe research sites, not a sample of farms, and the anomalies are
 synthetic: they show how strong a numeric anomaly must be, not how often real claims are wrong. At field
