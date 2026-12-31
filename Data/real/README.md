@@ -82,7 +82,7 @@ The table has 37 projects, 25 of them issued. All 37 match `vrod_rice_projects.c
 
 ## 4. Vo et al. 2020 (`vo2020/`)
 
-This paper pools field measurements of daily CH4 emission rates from 36 sites in Viet Nam. `vo2020_sites.csv` holds its Tables 1–3 (North, Central, South) with one row per site row and season, 101 rows in all. The columns are:
+This paper pools field measurements of daily CH4 emission rates from 36 sites in Viet Nam. `vo2020_p36_review_pending.csv` holds the year and residue of the 73 measured rows, read by hand from supplement Tables S4–S6 (P-36). `vo2020_sites.csv` holds its Tables 1–3 (North, Central, South) with one row per site row and season, 101 rows in all. The columns are:
 - region, site, site mark (*) and zone (South only);
 - season (E/M/L = early-, mid- and late-year) and a status: measured, "not determined (nd)" or "no rice crop grown (↔)";
 - CH4 rate and its SE (kg ha⁻¹ d⁻¹), cultivation days and yield (t ha⁻¹);
